@@ -44,7 +44,6 @@ not_in_nav: |
   freecad.md
   fusion360.md
   customizer.md
-  cyberdeck-conventions.md
 
 hooks:
   - .github/hooks.py
