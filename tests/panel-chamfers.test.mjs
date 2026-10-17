@@ -22,6 +22,7 @@ const direct = [
 ];
 const extruded = [
     ['mount_panel/mount_panel.scad', 'mount_panel_2d'],
+    ['grid_plate/GridPlate.scad', 'grid_plate_2d'],
     ['Antenna/antenna.scad', 'antenna_maker_panel_2d'],
     ['joystick/design/joystick.scad', 'joystick_panel_2d'],
     ['power_panel/PowerPanel.scad', 'power_panel_2d'],
