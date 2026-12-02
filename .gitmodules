@@ -4,3 +4,6 @@
 [submodule "makerpanel/BOSL2"]
 	path = makerpanel/BOSL2
 	url = https://github.com/BelfrySCAD/BOSL2.git
+[submodule "examples/stud_compatible_panel/MCAD"]
+	path = examples/stud_compatible_panel/MCAD
+	url = https://github.com/openscad/MCAD.git
