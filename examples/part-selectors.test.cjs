@@ -30,6 +30,8 @@ const samples = [
     ['mouse_panel/MousePadPanel.scad', 'makerpanel',
         ['mousepad_panel_laser', 'assembly'],
         'mousepad_panel', 'mousepad_assembly'],
+    ['mount_panel/mount_panel.scad', 'makerpanel', ['panel_2d'],
+        'mount_panel', null],
     ['power_panel/PowerPanel.scad', 'makerpanel', ['panel_2d'],
         'power_panel', null],
     ['prime79_panel/prime97_panel.scad', 'assembly',

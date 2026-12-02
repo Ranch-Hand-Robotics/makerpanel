@@ -21,6 +21,7 @@ const direct = [
     'streamdeck_panel/streamdeck_panel.scad',
 ];
 const extruded = [
+    ['mount_panel/mount_panel.scad', 'mount_panel_2d'],
     ['Antenna/antenna.scad', 'antenna_maker_panel_2d'],
     ['joystick/design/joystick.scad', 'joystick_panel_2d'],
     ['power_panel/PowerPanel.scad', 'power_panel_2d'],

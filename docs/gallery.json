@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-11-25T18:40:17Z",
+  "updated_at": "2026-12-02T02:56:10Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -218,6 +218,25 @@
         "rack"
       ],
       "updated_at": "2026-09-12T05:35:24Z"
+    },
+    {
+      "slug": "mount_panel",
+      "title": "Mount Panel",
+      "category": "Other",
+      "horizontalPitch": 35.0,
+      "verticalUnits": 4.0,
+      "contributor": "Ranch Hand Robotics",
+      "description": "3 mm-thick mounting panel with mod-grid-compatible 5 mm square holes, 3 mm gaps, and a solid rail-mounting border.",
+      "thumbnail": "images/makerpanel.png",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/mount_panel",
+      "buy_url": "",
+      "issue_number": 0,
+      "scadFile": "examples/mount_panel/mount_panel.scad",
+      "scadParts": [
+        "makerpanel",
+        "panel_2d"
+      ],
+      "updated_at": "2026-12-02T02:56:10Z"
     },
     {
       "slug": "mouse_panel",

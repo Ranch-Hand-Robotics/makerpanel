@@ -18,6 +18,7 @@ the shared library already defines `makerpanel()`.
 | [Fixed monitor](fixed_monitor_panel/fixed_monitor_panel.scad) | `assembly` | `assembly`, `bottom` |
 | [Generic keyboard](generic_keyboard_panel/generic_keyboard_panel.scad) | `assembly` | `assembly`, `bottom` |
 | [Mouse pad](mouse_panel/MousePadPanel.scad) | `makerpanel` | `mousepad_panel_laser`, `assembly` |
+| [Mount panel](mount_panel/mount_panel.scad) | `makerpanel` | `panel_2d` |
 | [Power](power_panel/PowerPanel.scad) | `makerpanel` | `panel_2d` |
 | [Prime79](prime79_panel/prime97_panel.scad) | `assembly` | `assembly`, `prime79_keyboard_laser` |
 | [Rack faceplate](rail_panel/RailPanel.scad) | `makerpanel` | `rail_panel_2d` |

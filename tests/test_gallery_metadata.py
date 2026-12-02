@@ -180,7 +180,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
                 'Antenna', 'iris_keyboard', 'joystick',
                 'lilygo_screen_4_7_s3', 'lilygo_t-encoder-pro', 'measure',
                 'articulated_monitor_panel', 'fixed_monitor_panel',
-                'generic_keyboard_panel', 'mouse_panel',
+                'generic_keyboard_panel', 'mouse_panel', 'mount_panel',
                 'prime79_panel', 'rail_panel',
                 'power_panel',
                 'streamdeck_panel', 'stud_compatible_panel',
