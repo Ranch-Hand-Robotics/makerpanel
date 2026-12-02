@@ -179,9 +179,12 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             mounting_samples = {
                 'Antenna', 'iris_keyboard', 'joystick',
                 'lilygo_screen_4_7_s3', 'lilygo_t-encoder-pro', 'measure',
-                'monitor_panel', 'mouse_panel', 'prime79_panel', 'rail_panel',
+                'articulated_monitor_panel', 'fixed_monitor_panel',
+                'generic_keyboard_panel', 'mouse_panel',
+                'prime79_panel', 'rail_panel',
                 'power_panel',
-                'streamdeck_panel', 'switch_panel', 'trackball_panel', 'vent_panel',
+                'streamdeck_panel', 'stud_compatible_panel',
+                'switch_panel', 'trackball_panel', 'vent_panel',
             }
             self.assertEqual(set(entries), mounting_samples | {'keyboard'})
             for slug in mounting_samples:
@@ -190,7 +193,40 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
                     self.assertNotIn('mountingPart', entries[slug])
             self.assertNotIn('makerpanel', entries['keyboard']['scadParts'])
             self.assertIn('mx_switch_3d', entries['keyboard']['scadParts'])
-            self.assertIn('assembly', entries['monitor_panel']['scadParts'])
+            monitor = entries['articulated_monitor_panel']
+            self.assertEqual(monitor['title'], 'Articulated Monitor Panel')
+            self.assertEqual(monitor['scadFile'],
+                             'examples/articulated_monitor_panel/monitor.scad')
+            self.assertEqual(monitor['scadParts'],
+                             ['assembly', 'makerpanel', 'vesa_panel',
+                              'brace', 'brace_2d'])
+            self.assertNotIn('monitor_panel', entries)
+            fixed = entries['fixed_monitor_panel']
+            self.assertEqual(fixed['title'], 'Fixed Monitor Panel')
+            self.assertEqual(fixed['category'], 'Visual Feedback')
+            self.assertEqual(fixed['horizontalPitch'], 53)
+            self.assertEqual(fixed['verticalUnits'], 4)
+            self.assertEqual(fixed['scadFile'],
+                             'examples/fixed_monitor_panel/fixed_monitor_panel.scad')
+            self.assertEqual(fixed['scadParts'], ['assembly', 'makerpanel', 'bottom'])
+            keyboard = entries['generic_keyboard_panel']
+            self.assertEqual(keyboard['title'], 'Generic Keyboard Panel')
+            self.assertEqual(keyboard['category'], 'Input')
+            self.assertEqual(keyboard['horizontalPitch'], 66)
+            self.assertEqual(keyboard['verticalUnits'], 3.5)
+            self.assertEqual(keyboard['scadFile'],
+                             'examples/generic_keyboard_panel/generic_keyboard_panel.scad')
+            self.assertEqual(keyboard['scadParts'], ['assembly', 'makerpanel', 'bottom'])
+            stud = entries['stud_compatible_panel']
+            self.assertEqual(stud['title'], 'Stud Compatible Panel')
+            self.assertEqual(stud['category'], 'Other')
+            self.assertEqual(stud['horizontalPitch'], 35)
+            self.assertEqual(stud['verticalUnits'], 4)
+            self.assertEqual(stud['scadFile'],
+                             'examples/stud_compatible_panel/StudCompatiblePanel.scad')
+            self.assertEqual(stud['scadParts'], ['makerpanel', 'panel_2d'])
+            self.assertIn('selectable 8 mm-pitch studs or retaining pin holes',
+                          stud['description'])
             power = entries['power_panel']
             self.assertEqual(power['category'], 'Power')
             self.assertEqual(power['horizontalPitch'], 20)

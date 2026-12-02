@@ -229,7 +229,7 @@ test('floor opening is unconditional and cuts the base, not the roof', () => {
 
 test('catalog selectors match the two-piece source outputs', () => {
     const catalog = JSON.parse(fs.readFileSync(path.join(root,
-        'docs/gallery.json'), 'utf8')).panels.find(p => p.slug === 'monitor_panel');
+        'docs/gallery.json'), 'utf8')).panels.find(p => p.slug === 'articulated_monitor_panel');
     assert.deepEqual(catalog.scadParts,
         ['assembly', 'makerpanel', 'vesa_panel']);
     assert.equal(catalog.verticalUnits, 2);

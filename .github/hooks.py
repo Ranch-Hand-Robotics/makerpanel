@@ -76,6 +76,9 @@ EXAMPLE_OVERRIDES = {
             'slot rows and standard MakerPanel corner mounting holes.'
         )
     },
+    'stud_compatible_panel': {
+        'scadFile': 'examples/stud_compatible_panel/StudCompatiblePanel.scad',
+    },
     'vent_panel': {
         'title': 'Vent Panel',
         'category': 'Other',

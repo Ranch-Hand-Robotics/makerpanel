@@ -1,29 +1,71 @@
 {
   "version": 1,
-  "updated_at": "2026-09-15T19:30:49Z",
+  "updated_at": "2026-11-25T18:40:17Z",
   "panels": [
     {
-      "slug": "monitor_panel",
-      "title": "Fixed-Angle Monitor Mount",
+      "slug": "articulated_monitor_panel",
+      "title": "Articulated Monitor Panel",
       "category": "Visual Feedback",
       "horizontalPitch": 35.0,
       "verticalUnits": 2.0,
       "contributor": "Ranch Hand Robotics",
-      "description": "Two-piece fixed-angle monitor support with a tabbed VESA plate, side-screwed wedge sockets, an open underside, and IsoGrid skins.",
+      "description": "Articulated monitor support with pivoting braces, paired hook racks, a folding VESA plate, and IsoGrid panel skins.",
       "thumbnail": "images/makerpanel.png",
-      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/monitor_panel",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/articulated_monitor_panel",
       "buy_url": "",
       "issue_number": 0,
-      "scadFile": "examples/monitor_panel/monitor.scad",
+      "scadFile": "examples/articulated_monitor_panel/monitor.scad",
       "scadParts": [
         "assembly",
         "makerpanel",
-        "vesa_panel"
+        "vesa_panel",
+        "brace",
+        "brace_2d"
       ],
       "scadAssets": [
         "monitor.brace_2d.svg"
       ],
       "updated_at": "2026-09-12T05:35:24Z"
+    },
+    {
+      "slug": "fixed_monitor_panel",
+      "title": "Fixed Monitor Panel",
+      "category": "Visual Feedback",
+      "horizontalPitch": 53,
+      "verticalUnits": 4,
+      "contributor": "Ranch Hand Robotics",
+      "description": "Two-piece fixed-tilt monitor enclosure with configurable frame and PCB clearance, side HDMI/USB openings, and concealed cable pockets.",
+      "thumbnail": "images/makerpanel.png",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/fixed_monitor_panel",
+      "buy_url": "",
+      "issue_number": 0,
+      "scadFile": "examples/fixed_monitor_panel/fixed_monitor_panel.scad",
+      "scadParts": [
+        "assembly",
+        "makerpanel",
+        "bottom"
+      ],
+      "updated_at": "2026-11-24T23:30:46Z"
+    },
+    {
+      "slug": "generic_keyboard_panel",
+      "title": "Generic Keyboard Panel",
+      "category": "Input",
+      "horizontalPitch": 66,
+      "verticalUnits": 3.5,
+      "contributor": "Ranch Hand Robotics",
+      "description": "Flat keyboard clamshell with rounded-case presets, a narrow shoulder grip, an open-backed retaining frame, and a flush-bottom mounting option.",
+      "thumbnail": "images/makerpanel.png",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/generic_keyboard_panel",
+      "buy_url": "",
+      "issue_number": 0,
+      "scadFile": "examples/generic_keyboard_panel/generic_keyboard_panel.scad",
+      "scadParts": [
+        "assembly",
+        "makerpanel",
+        "bottom"
+      ],
+      "updated_at": "2026-11-25T18:40:17Z"
     },
     {
       "slug": "iris_keyboard",
@@ -67,9 +109,11 @@
         "panel_2d"
       ],
       "scadAssets": [
-        "design/joystick.panel_2d.svg"
+        "design/joystick.panel_2d.svg",
+        "images/ads1219-wiring.svg",
+        "images/controller-wiring.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-11-25T18:40:17Z"
     },
     {
       "slug": "keyboard",
@@ -261,7 +305,7 @@
       "slug": "streamdeck_panel",
       "title": "Stream Deck Module Panel",
       "category": "Digital I/O",
-      "horizontalPitch": 43.0,
+      "horizontalPitch": 35.0,
       "verticalUnits": 2.5,
       "contributor": "Ranch Hand Robotics",
       "description": "Tild MakerPanel mount for 6-, 15-, or 32-key Stream Deck OEM modules.",
@@ -275,7 +319,26 @@
         "makerpanel",
         "bottom"
       ],
-      "updated_at": "2026-09-15T19:30:49Z"
+      "updated_at": "2026-11-25T18:40:17Z"
+    },
+    {
+      "slug": "stud_compatible_panel",
+      "title": "Stud Compatible Panel",
+      "category": "Other",
+      "horizontalPitch": 35.0,
+      "verticalUnits": 4.0,
+      "contributor": "Ranch Hand Robotics",
+      "description": "MakerPanel with selectable 8 mm-pitch studs or retaining pin holes, adjustable print fit, and a flat printed underside.",
+      "thumbnail": "images/makerpanel.png",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/stud_compatible_panel",
+      "buy_url": "",
+      "issue_number": 0,
+      "scadFile": "examples/stud_compatible_panel/StudCompatiblePanel.scad",
+      "scadParts": [
+        "makerpanel",
+        "panel_2d"
+      ],
+      "updated_at": "2026-11-25T18:40:17Z"
     },
     {
       "slug": "switch_panel",

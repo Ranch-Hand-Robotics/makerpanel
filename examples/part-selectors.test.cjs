@@ -20,9 +20,13 @@ const samples = [
         'makerpanel', [], 'lilygo_panel', null],
     ['measure/measure.scad', 'makerpanel', ['rail', 'rack'],
         'panel_ruler', null],
-    ['monitor_panel/monitor.scad', 'assembly',
-        ['assembly', 'vesa_panel'],
+    ['articulated_monitor_panel/monitor.scad', 'assembly',
+        ['assembly', 'vesa_panel', 'brace', 'brace_2d'],
         'maker_panel', 'assembly'],
+    ['fixed_monitor_panel/fixed_monitor_panel.scad', 'assembly',
+        ['assembly', 'bottom'], 'fixed_monitor_panel', 'fixed_monitor_assembly'],
+    ['generic_keyboard_panel/generic_keyboard_panel.scad', 'assembly',
+        ['assembly', 'bottom'], 'generic_keyboard_panel', 'generic_keyboard_assembly'],
     ['mouse_panel/MousePadPanel.scad', 'makerpanel',
         ['mousepad_panel_laser', 'assembly'],
         'mousepad_panel', 'mousepad_assembly'],
@@ -35,6 +39,8 @@ const samples = [
         'rail_panel', null],
     ['streamdeck_panel/streamdeck_panel.scad', 'assembly',
         ['assembly', 'bottom'], 'streamdeck_panel', 'streamdeck_assembly'],
+    ['stud_compatible_panel/StudCompatiblePanel.scad', 'makerpanel', ['panel_2d'],
+        'stud_compatible_panel', null],
     ['switch_panel/switch_panel.scad', 'assembly', ['assembly', 'panel_2d'],
         'switch_panel', null],
     ['trackball_panel/trackball_panel.scad', 'makerpanel',
@@ -74,7 +80,7 @@ function branch(source, selector) {
 
 function scadFiles(dir = __dirname, prefix = '') {
     // Never traverse vendored code, firmware dependencies, or Git internals.
-    const ignored = new Set(['IsoGridScad', 'software', '.git', 'node_modules']);
+    const ignored = new Set(['IsoGridScad', 'MCAD', 'software', '.git', 'node_modules']);
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
         if (ignored.has(entry.name)) return [];
         const relative = prefix + entry.name;
@@ -190,10 +196,9 @@ test('trackball opening and module bolts move together within a fixed panel',
         assert.equal(branch(source, 'footprint'), 'trackball_footprint_2d();');
     });
 
-test('monitor exposes separate fixed base and VESA plate plus preview', () => {
-    const source = uncomment(read('monitor_panel/monitor.scad'));
+test('articulated monitor retains base, VESA plate, and brace outputs', () => {
+    const source = uncomment(read('articulated_monitor_panel/monitor.scad'));
     assert.deepEqual([...source.matchAll(/part == "([^"]+)"/g)]
-        .map(match => match[1]), ['assembly', 'makerpanel', 'vesa_panel']);
-    assert.doesNotMatch(source,
-        /\b(?:deployment|slider|brace|clevis|magnet|stow)\w*\b/);
+        .map(match => match[1]),
+        ['assembly', 'makerpanel', 'vesa_panel', 'brace', 'brace_2d']);
 });

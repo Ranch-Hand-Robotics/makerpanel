@@ -7,15 +7,15 @@ include <makerpanel/panel.scad>
 
 /* [Customization] */
 part = "makerpanel"; // [makerpanel]
-verticalUnits = 1; //[1:1:8] MakerPanel vertical units (U) for panel height
-horizontalPitch = 35; // [4:1:40] MakerPanel horizontal pitch (HP) for panel width
+verticalUnits = 4; //[1:1:8] MakerPanel vertical units (U) for panel height
+horizontalPitch = 17; // [4:1:40] MakerPanel horizontal pitch (HP) for panel width
 
 /* [Hidden] */
 module hidden() {}
 
 panel_depth = 3; // mm.
 
-lilygo_radius = 35.5/2; // mm, radius of the circular area for the encoder
+lilygo_radius = 37/2; // mm, radius of the circular area for the encoder
 
 module lilygo_panel() {
     // 3D printable panel (same XY geometry as laser version, extruded in Z)

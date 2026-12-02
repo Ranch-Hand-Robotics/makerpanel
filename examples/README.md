@@ -14,18 +14,21 @@ the shared library already defines `makerpanel()`.
 | [LilyGo screen](lilygo_screen_4_7_s3/lilygo_screen.scad) | `assembly` | `assembly`, `lilygo_screen`, `lilygo_pcb` |
 | [LilyGo encoder](lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad) | `makerpanel` | None |
 | [Measurement gauge](measure/measure.scad) | `makerpanel` | `rail`, `rack` (not implemented) |
-| [Monitor](monitor_panel/monitor.scad) | `assembly` | `assembly`, `vesa_panel`, `brace`, `brace_2d` |
+| [Articulated monitor](articulated_monitor_panel/monitor.scad) | `assembly` | `assembly`, `vesa_panel`, `brace`, `brace_2d` |
+| [Fixed monitor](fixed_monitor_panel/fixed_monitor_panel.scad) | `assembly` | `assembly`, `bottom` |
+| [Generic keyboard](generic_keyboard_panel/generic_keyboard_panel.scad) | `assembly` | `assembly`, `bottom` |
 | [Mouse pad](mouse_panel/MousePadPanel.scad) | `makerpanel` | `mousepad_panel_laser`, `assembly` |
 | [Power](power_panel/PowerPanel.scad) | `makerpanel` | `panel_2d` |
 | [Prime79](prime79_panel/prime97_panel.scad) | `assembly` | `assembly`, `prime79_keyboard_laser` |
 | [Rack faceplate](rail_panel/RailPanel.scad) | `makerpanel` | `rail_panel_2d` |
 | [Stream Deck](streamdeck_panel/streamdeck_panel.scad) | `assembly` | `assembly`, `bottom` |
+| [Stud / pin compatible](stud_compatible_panel/StudCompatiblePanel.scad) | `makerpanel` | `panel_2d` |
 | [Switch](switch_panel/switch_panel.scad) | `assembly` | `assembly`, `panel_2d` |
 | [Trackball](trackball_panel/trackball_panel.scad) | `makerpanel` | `panel_2d`, `assembly`, `footprint` |
 | [Vent](vent_panel/VentPanel.scad) | `makerpanel` | `panel_2d` |
 
 The monitor also retains its scripted pose, hardware, and pad outputs listed
-in its [README](monitor_panel/README.md#exports-and-validation). All existing
+in its [README](articulated_monitor_panel/README.md#exports-and-validation). All existing
 2D selector names remain unchanged. Former 3D base selector names are not
 aliases; use `makerpanel` when scripting these samples.
 
@@ -40,7 +43,8 @@ footprint sits below the panel. The measurement gauge keeps its existing
 corner origin and is a reference tool, not a rail-mountable panel.
 
 `keyboard/cmx.scad` and `keyboard/kinst_mf34.scad` are keycap/keyboard helpers,
-not mounting panels. They and vendored `vent_panel/IsoGridScad` are excluded.
+not mounting panels. They and vendored `vent_panel/IsoGridScad` and
+`stud_compatible_panel/MCAD` are excluded.
 No HP/U dimensions, mounting holes, clearances, or fabrication geometry are
 redefined by this selector convention.
 
@@ -67,6 +71,10 @@ edge land. Standard 3 mm plates retain approximately 1.95 mm between a
 3.5 mm rail hole and the top perimeter (slightly below the specification's
 2 mm guideline). At 6 mm thickness the requested 4.8 mm inset can open those
 bores into the outside edge. The bevel is not silently capped to avoid this.
+
+The fixed monitor and generic keyboard are explicit exceptions in
+`top_mount_only` mode: their thicker recessed bases retain the original
+1.8 mm outside inset to preserve rail-hole bearing land.
 
 ## Source regression checks
 
