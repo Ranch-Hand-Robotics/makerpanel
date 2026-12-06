@@ -207,6 +207,9 @@ out submodules (`git submodule update --init --recursive`). Then run:
 5. `python -m mkdocs serve` previews the result, or `npm run build` generates
     thumbnails and builds the strict production site.
 
+The deployment build job uses Ubuntu 24.04, supported by the pinned Playwright
+version. Keep this runner explicit: `ubuntu-latest` can move to an unsupported OS.
+
 To use your own WASM build instead of downloading one, pass its directory:
 `npm run thumbnails -- --wasm-dir ../babylon_ros/openscad-wasm-build/build`.
 It must contain `openscad.js`, `openscad.wasm.js`, `openscad.wasm`, and
