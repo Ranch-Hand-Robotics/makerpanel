@@ -4,17 +4,21 @@
 
 // Reference: https://www.elgato.com/us/en/p/stream-deck-module-32-keys
 // All rectangular device envelopes and bezel overlaps are provisional.
-// The supplied 32-key DXF is retained as a reference, not used for this fit:
-// its extents differ from the current envelope. Measure before fabrication.
+// The numeric 32-key cutout helper describes an opening and mounting holes,
+// not the device envelope; it is not used for this fit. Measure before fabrication.
 include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
+use <makerpanel/rails.scad>
 
 /* [Customization] */
 part = "assembly"; // [assembly, makerpanel, bottom]
 verticalUnits = 2.5; // [2:0.5:8] Panel height (U); adds 0.5U flange margin
 horizontalPitch = 35; // [16:1:80] Panel width (HP); adds 4HP flange margin
 tilt_angle = 15; // [0:1:25] positive raises the +Y edge
-module_type = "15_key"; // [6_key, 15_key, 32_key]
+module_type = "32_key"; // [6_key, 15_key, 32_key]
+// Recess four simple capture clips so the complete mount stays above Z=0.
+top_mount_only = true;
+top_mount_max_depth = 30;
 
 /* [Hidden] */
 module hidden() {}
@@ -40,9 +44,27 @@ rear_tab_drop = 5; // behind the device rear face (-Z)
 rear_tab_end_inset = 10; // tab centers from the top/bottom device edges
 rear_tab_clearance = 0.3; // axial clearance at each end of the tab relief
 rear_tab_side_clearance = 2; // generous X/Y clearance on each tab face
+capture_tab_length = 5; // corner bearing length; avoids the device's metal tabs
+rear_tab_overlap = 1;
+clip_screw_diameter = 2.5; // blind M3 pilot in the fixed panel
+clip_screw_depth = 6;
+clip_head_diameter = 6.7;
+clip_head_depth = 2.6;
+clip_mount_skin = 1.2;
+clip_corner_radius = 2; // vertical corner rounding; mating faces remain flat
+clip_boss_top_radius = 2;
+// Measured from the reference drawing; offsets center its combined bounds.
+cutout_32_width = 158.756;
+cutout_32_height = 81.524;
+cutout_32_corner_radius = 7;
+cutout_32_hole_diameter = 4;
+cutout_32_hole_pitch_x = 151.2;
+cutout_32_hole_pitch_y = 89;
+cutout_32_opening_offset_y = 1.58;
+cutout_32_hole_offset_x = 0.34;
 epsilon = 0.01;
 
-// Provisional device dimensions; no scale is inferred from the reference DXF.
+// Provisional device dimensions; a panel cutout does not define the body size.
 function module_width_mm(kind) =
 	kind == "6_key" ? 72 :
 	kind == "15_key" ? 108 :
@@ -67,10 +89,11 @@ function streamdeck_outer_width() = streamdeck_bore_width() + 2*tray_wall;
 function streamdeck_outer_height() = streamdeck_bore_height() + 2*tray_wall;
 
 // Device front seats at local Z=0, rear at local Z=-module_depth().
-// Raise the tilted seat so its lowest outer edge reaches the panel underside.
-// At zero tilt the seat and the rear flange mating faces are all world Z=0.
+// Top-only mode preserves the raised seat while only the clip bosses are thick.
+// Legacy mode keeps the original underside seat and rear flange plane.
 function streamdeck_seat_z() =
-	streamdeck_outer_height()/2 * sin(tilt_angle);
+	(top_mount_only ? streamdeck_panel_depth() : 0)
+	+ streamdeck_outer_height()/2 * sin(tilt_angle);
 // Center the sleeve at the panel underside, not at its raised front face.
 function streamdeck_seat_y() = -streamdeck_seat_z() * tan(tilt_angle);
 // Intersection of the straight, tilted sleeve with the flat panel plane.
@@ -81,13 +104,16 @@ function streamdeck_foot_depth() =
 function streamdeck_rear_depth() =
 	streamdeck_foot_depth() - 2*rear_rail_trim;
 function minimum_horizontal_pitch() =
-	// Reserve side flanges plus a separate rail-mounting strip on each side.
-	ceil((streamdeck_outer_width() + 2*rear_flange_width
+	top_mount_only
+	? ceil(2*(streamdeck_bolt_x() + rear_flange_width/2
+		+ rear_insert_clearance + panel_depth)/HP)
+	: ceil((streamdeck_outer_width() + 2*rear_flange_width
 		+ 2*RACK_RAIL_HEIGHT) / HP);
 function minimum_vertical_units() =
-	// Reserve rail strips around the footprint; round up in half-U increments.
-	ceil(4*(abs(streamdeck_foot_y()) + streamdeck_foot_depth()/2
-		+ RACK_RAIL_HEIGHT) / U) / 2;
+	ceil(4*(max(streamdeck_foot_depth()/2,
+		top_mount_only ? max(abs(streamdeck_clip_bolt_y(-1)),
+			abs(streamdeck_clip_bolt_y(1))) + rear_flange_width/2
+			+ rear_insert_clearance + panel_depth : 0) + RACK_RAIL_HEIGHT) / U) / 2;
 function effective_horizontal_pitch() =
 	max(horizontalPitch, minimum_horizontal_pitch());
 function effective_vertical_units() =
@@ -100,9 +126,54 @@ function streamdeck_cut_span() =
 function streamdeck_rear_seat_z() =
 	-module_depth() - rear_seat_clearance + rear_seat_recess;
 function streamdeck_bolt_x() =
-	streamdeck_outer_width()/2 + rear_flange_width/2;
+	(top_mount_only ? streamdeck_bore_width()/2 + rear_insert_clearance
+		: streamdeck_outer_width()/2) + rear_flange_width/2;
 function streamdeck_bolt_y_offset() =
 	streamdeck_foot_depth()/2 - rear_bolt_end_inset;
+function streamdeck_world_y(y, z) =
+	streamdeck_seat_y() + y*cos(tilt_angle) - z*sin(tilt_angle);
+function streamdeck_world_z(y, z) =
+	streamdeck_seat_z() + y*sin(tilt_angle) + z*cos(tilt_angle);
+function streamdeck_capture_y(end) = end*(module_height() - capture_tab_length)/2;
+function streamdeck_clip_bolt_y(end) =
+	streamdeck_world_y(streamdeck_capture_y(end),
+		streamdeck_rear_seat_z() - rear_plate_depth/2);
+function streamdeck_flange_depth() =
+	top_mount_only ? max(rear_flange_depth, clip_head_depth + clip_mount_skin)
+		: rear_flange_depth;
+function streamdeck_flange_top_z() =
+	top_mount_only ? streamdeck_flange_depth() : 0;
+function streamdeck_clip_screw_start_z() =
+	streamdeck_flange_top_z() + rear_insert_clearance;
+function streamdeck_required_depth(y, z) =
+	-z*cos(tilt_angle) - (streamdeck_outer_height()/2 + y)*sin(tilt_angle);
+function streamdeck_minimum_panel_depth() = max(panel_depth,
+	streamdeck_required_depth(-module_height()/2,
+		-module_depth() - rear_seat_clearance),
+	streamdeck_required_depth(-module_height()/2,
+		streamdeck_rear_seat_z() - rear_plate_depth),
+	module_type == "15_key" ? streamdeck_required_depth(
+		-module_height()/2 + rear_tab_end_inset
+			- rear_tab_length/2 - rear_tab_side_clearance,
+		-module_depth() - rear_tab_drop - rear_tab_clearance) : 0,
+	streamdeck_clip_screw_start_z() + clip_screw_depth + clip_mount_skin);
+function streamdeck_panel_depth() = top_mount_only
+	? ceil(10*streamdeck_minimum_panel_depth())/10 : panel_depth;
+function streamdeck_clip_boss_width() =
+	rear_flange_width + 2*(rear_insert_clearance + panel_depth);
+function streamdeck_clip_boss_radius() =
+	clip_corner_radius + rear_insert_clearance + panel_depth;
+function streamdeck_boss_top_inset(angle) =
+	panel_round_top_inset(clip_boss_top_radius, angle);
+function streamdeck_boss_top_z(angle) =
+	panel_round_top_z(streamdeck_panel_depth(), clip_boss_top_radius, angle);
+function streamdeck_clip_print_half_width() = max(
+	streamdeck_bolt_x() - (module_width()/2 - rear_support_width),
+	rear_flange_width/2 + rear_plate_depth - rear_tab_overlap);
+function streamdeck_clip_print_pitch_x() = 2*streamdeck_clip_print_half_width() + 3;
+function streamdeck_clip_print_pitch_y() = 2*max(rear_flange_width/2,
+	capture_tab_length/2*cos(tilt_angle)
+		+ rear_plate_depth/2*sin(tilt_angle)) + 3;
 
 module streamdeck_placement() {
 	translate([0, streamdeck_seat_y(), streamdeck_seat_z()])
@@ -110,10 +181,16 @@ module streamdeck_placement() {
 }
 
 module streamdeck_32_cutout_2d() {
-	// DXF extents: X=-176.256..165.743, Y=-95.036..75.018 mm.
-	// Center explicitly because some renderers ignore import(center=true).
-	translate([5.2565, 10.0088])
-		import("32_cutout.dxf");
+	union() {
+		translate([-cutout_32_width/2,
+			cutout_32_opening_offset_y - cutout_32_height/2])
+			rounded_square([cutout_32_width, cutout_32_height],
+				r=cutout_32_corner_radius, $fn=96);
+		for (side = [-1, 1], end = [-1, 1])
+			translate([cutout_32_hole_offset_x + side*cutout_32_hole_pitch_x/2,
+				end*cutout_32_hole_pitch_y/2])
+				circle(d=cutout_32_hole_diameter, $fn=48);
+	}
 }
 
 module streamdeck_module_cutout_2d() {
@@ -148,14 +225,20 @@ module streamdeck_device_clearance_3d() {
 	}
 }
 
-module streamdeck_rear_bolt_holes() {
+module streamdeck_rear_bolt_holes(in_shell=false) {
 	// One shared pattern for the panel and the removable retainer flanges.
 	// Bolts are normal to the MakerPanel regardless of the device tilt.
 	for (side = [-1, 1], end = [-1, 1])
-		translate([side*streamdeck_bolt_x(),
-			streamdeck_foot_y() + end*streamdeck_bolt_y_offset(), 0])
-			cylinder(d=rear_bolt_diameter,
-				h=2*streamdeck_cut_span(), center=true, $fn=32);
+		if (top_mount_only && in_shell)
+			translate([side*streamdeck_bolt_x(), streamdeck_clip_bolt_y(end),
+				streamdeck_clip_screw_start_z() - epsilon])
+				cylinder(d=clip_screw_diameter, h=clip_screw_depth + epsilon, $fn=32);
+		else
+			translate([side*streamdeck_bolt_x(),
+				top_mount_only ? streamdeck_clip_bolt_y(end)
+					: streamdeck_foot_y() + end*streamdeck_bolt_y_offset(), 0])
+				cylinder(d=rear_bolt_diameter,
+					h=2*streamdeck_cut_span(), center=true, $fn=32);
 }
 
 // Preserve the standard rail-hole profile through any added host geometry.
@@ -184,7 +267,10 @@ module streamdeck_subtractions() {
 	union() {
 		streamdeck_device_subtractions();
 		streamdeck_panel_mount_subtractions();
-		streamdeck_rear_bolt_holes();
+		streamdeck_rear_bolt_holes(in_shell=true);
+		if (top_mount_only)
+			for (side = [-1, 1], end = [-1, 1])
+				streamdeck_capture_clip_solid(side, end, rear_insert_clearance);
 	}
 }
 
@@ -224,10 +310,29 @@ module streamdeck_panel_solid() {
 	);
 }
 
+module streamdeck_rounded_block(size, radius) {
+	panel_rounded_block(size, radius);
+}
+
+module streamdeck_clip_boss_solid() {
+	panel_rounded_top_block(
+		[streamdeck_clip_boss_width(), streamdeck_clip_boss_width(),
+			streamdeck_panel_depth()], streamdeck_clip_boss_radius(), clip_boss_top_radius);
+}
+
+module streamdeck_clip_mount_bosses() {
+	if (top_mount_only)
+		for (side = [-1, 1], end = [-1, 1])
+			translate([side*streamdeck_bolt_x(), streamdeck_clip_bolt_y(end),
+				streamdeck_panel_depth()/2])
+				streamdeck_clip_boss_solid();
+}
+
 module streamdeck_solids() {
 	union() {
 		streamdeck_panel_solid();
 		streamdeck_box_solid();
+		streamdeck_clip_mount_bosses();
 	}
 }
 
@@ -235,6 +340,35 @@ module streamdeck_panel() {
 	streamdeck_subtract() {
 		streamdeck_solids();
 		children();
+	}
+}
+
+module streamdeck_capture_clip_solid(side, end, clearance=0) {
+	inner_x = side*(module_width()/2 - rear_support_width);
+	outer_x = side*(streamdeck_bore_width()/2 - rear_insert_clearance);
+	union() {
+		translate([side*streamdeck_bolt_x(), streamdeck_clip_bolt_y(end),
+			streamdeck_flange_top_z() - streamdeck_flange_depth()/2])
+			streamdeck_rounded_block([rear_flange_width + 2*clearance,
+				rear_flange_width + 2*clearance,
+				streamdeck_flange_depth() + 2*clearance],
+				clip_corner_radius + clearance);
+		hull() {
+			streamdeck_placement()
+				translate([(inner_x + outer_x)/2, streamdeck_capture_y(end),
+					streamdeck_rear_seat_z() - rear_plate_depth/2])
+					cube([abs(outer_x - inner_x) + 2*clearance,
+						capture_tab_length + 2*clearance,
+						rear_plate_depth + 2*clearance], center=true);
+			translate([side*(streamdeck_bolt_x() - rear_flange_width/2
+					- rear_plate_depth/2 + rear_tab_overlap),
+				streamdeck_clip_bolt_y(end),
+				streamdeck_flange_top_z() - streamdeck_flange_depth()/2])
+				streamdeck_rounded_block([rear_plate_depth + 2*clearance,
+					rear_flange_width + 2*clearance,
+					streamdeck_flange_depth() + 2*clearance],
+					min(clip_corner_radius, rear_plate_depth/3) + clearance);
+		}
 	}
 }
 
@@ -306,24 +440,44 @@ module streamdeck_rear_subtractions() {
 		translate([0, 0, (streamdeck_rear_seat_z() + span)/2])
 			cube([streamdeck_bore_width(), streamdeck_bore_height(),
 				span - streamdeck_rear_seat_z()], center=true);
-		// Cable/vent access retains a perimeter that traps the device.
-		cube([module_width() - 2*rear_support_width,
-			module_height() - 2*rear_support_width, 2*span], center=true);
+		if (!top_mount_only)
+			cube([module_width() - 2*rear_support_width,
+				module_height() - 2*rear_support_width, 2*span], center=true);
 	}
 	streamdeck_rear_bolt_holes();
+	if (top_mount_only)
+		for (side = [-1, 1], end = [-1, 1])
+			translate([side*streamdeck_bolt_x(), streamdeck_clip_bolt_y(end), -epsilon])
+				cylinder(d=clip_head_diameter, h=clip_head_depth + epsilon, $fn=32);
 }
 
-module streamdeck_rear() {
+module streamdeck_rear(selected_side=0, selected_end=0) {
 	difference() {
-		// Clip the cup and flange ends together, in the flat panel axes.
-		// Leave the front sleeve, loading bore, and bolt pattern unchanged.
-		intersection() {
+		if (top_mount_only) {
+			for (side = [-1, 1], end = [-1, 1])
+				if ((selected_side == 0 || side == selected_side)
+					&& (selected_end == 0 || end == selected_end))
+					streamdeck_capture_clip_solid(side, end);
+		} else intersection() {
 			streamdeck_rear_solid();
 			translate([0, streamdeck_foot_y(), 0])
 				cube([2*streamdeck_cut_span(), streamdeck_rear_depth(),
 					2*streamdeck_cut_span()], center=true);
 		}
 		streamdeck_rear_subtractions();
+	}
+}
+
+module streamdeck_rear_print_layout() {
+	if (top_mount_only) {
+		// Translate finished clips, keeping their cutters in assembly coordinates.
+		for (side = [-1, 1], end = [-1, 1])
+			translate([side*streamdeck_clip_print_pitch_x()/2
+					- side*streamdeck_bolt_x(),
+				end*streamdeck_clip_print_pitch_y()/2 - streamdeck_clip_bolt_y(end), 0])
+				streamdeck_rear(selected_side=side, selected_end=end);
+	} else {
+		streamdeck_rear();
 	}
 }
 
@@ -342,11 +496,41 @@ assert(min(module_width(), module_height()) >
 assert(rear_insert_clearance > 0 &&
 	rear_insert_clearance < module_clearance + rear_support_width,
 	"Rear insert needs clearance and a remaining support rim.");
+assert(is_bool(top_mount_only), "Top Mount Only must be true or false.");
+assert(!top_mount_only || (clip_boss_top_radius > 0
+	&& clip_boss_top_radius < streamdeck_clip_boss_radius()
+	&& 2*clip_boss_top_radius < streamdeck_panel_depth()
+	&& clip_boss_top_radius + clip_screw_diameter/2 + clip_mount_skin
+		< streamdeck_clip_boss_width()/2
+	&& streamdeck_panel_depth() - clip_boss_top_radius
+		> streamdeck_flange_top_z() + rear_insert_clearance),
+	"Boss top rounding must preserve the pad pocket, flat pilot roof, and underside.");
+assert(!top_mount_only || (clip_corner_radius > 0
+	&& clip_corner_radius < rear_flange_width/2),
+	"Clip corner radius must be positive and smaller than half the pad width.");
+assert(!top_mount_only || (top_mount_max_depth > 0
+	&& streamdeck_panel_depth() <= top_mount_max_depth),
+	str("Top Mount Only requires ", streamdeck_panel_depth(),
+		" mm; increase top_mount_max_depth or adjust the tilt."));
+assert(!top_mount_only || (capture_tab_length > 0
+	&& capture_tab_length < module_height()/2
+	&& (module_type != "15_key" || capture_tab_length + rear_insert_clearance
+		< rear_tab_end_inset - rear_tab_length/2 - rear_tab_side_clearance)),
+	"Capture clips must leave clear corner bearing surfaces outside the device tabs.");
+assert(!top_mount_only || (clip_screw_diameter > 0
+	&& clip_screw_diameter < rear_bolt_diameter && clip_screw_depth > 0
+	&& clip_head_diameter > rear_bolt_diameter && clip_head_depth > 0
+	&& clip_mount_skin > 0 && rear_flange_width > clip_head_diameter + 2
+	&& rear_tab_overlap > 0
+	&& rear_tab_overlap + clip_head_diameter/2 < rear_flange_width/2
+	&& streamdeck_clip_screw_start_z() + clip_screw_depth + clip_mount_skin
+		<= streamdeck_panel_depth()),
+	"Invalid clip screw, head recess, overlap, or blind pilot depth.");
 
 if (part == "assembly") {
 	streamdeck_assembly();
 } else if (part == "makerpanel") {
 	streamdeck_panel();
 } else if (part == "bottom") {
-	streamdeck_rear();
+	streamdeck_rear_print_layout();
 }

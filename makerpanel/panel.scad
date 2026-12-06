@@ -4,6 +4,7 @@
 // Modular maker panel system with rack mounting support
 // All dimensions in millimeters
 include <common.scad>
+use <rails.scad>
 
 // ============================================
 // Module: Panel with T-Slot Mounting Holes
@@ -118,6 +119,34 @@ module panel_extrude(size, thickness, chamfer_start=1.2) {
                         square(size, center=true);
             }
         }
+}
+
+function panel_round_top_inset(roll, angle) = roll*(1 - cos(angle));
+function panel_round_top_z(depth, roll, angle) = depth/2 - roll + roll*sin(angle);
+
+module panel_rounded_block(size, radius) {
+    linear_extrude(height=size[2], center=true)
+        translate([-size[0]/2, -size[1]/2])
+            rounded_square([size[0], size[1]], r=radius, $fn=48);
+}
+
+// Centered block with a quarter-circle top shoulder and a flat underside.
+module panel_rounded_top_block(size, radius, roll) {
+    assert(roll > 0 && roll < radius && 2*roll < min(size),
+        "Top rounding must leave a positive block core and corner radius.");
+    epsilon = 0.01;
+    union() {
+        translate([0, 0, -roll/2])
+            panel_rounded_block([size[0], size[1], size[2] - roll], radius);
+        for (step = [0:7])
+            hull()
+                for (angle = [step*90/8, (step + 1)*90/8]) {
+                    inset = panel_round_top_inset(roll, angle);
+                    translate([0, 0, panel_round_top_z(size[2], roll, angle) - epsilon/2])
+                        panel_rounded_block([size[0] - 2*inset, size[1] - 2*inset,
+                            epsilon], radius - inset);
+                }
+    }
 }
 
 module makerpanel(width_hp, height_u, thickness=PANEL_THICKNESS,

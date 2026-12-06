@@ -1,4 +1,4 @@
-// Rear-loaded monitor pinched between a front lip and removable rear rim.
+// Rear-loaded monitor held by a front lip and removable rear clips or rim.
 // +Y is the monitor top; cable positions are measured downward from that edge.
 // Prototype: measure the bezel, PCB, connectors, and hardware before printing.
 include <makerpanel/common.scad>
@@ -67,6 +67,8 @@ pcb_flange_front_from_back = 0;
 
 /* [Fit and fabrication] */
 panel_depth = 3;
+panel_mount_diameter = 3.6;
+panel_mount_head_diameter = 6.5;
 tray_wall = 3;
 front_lip_depth = 3;
 module_clearance = 0.6;
@@ -81,9 +83,16 @@ rear_rail_trim = 2;
 rear_bolt_diameter = 3.2;
 rear_bolt_end_inset = 12;
 rear_tab_overlap = 1;
+// Large top-mount clips bear on the side edges near the monitor's corners.
+capture_tab_length = 8;
+// Bottom-driven M3 screws bite directly into all four capture-clip mounts.
+clip_screw_diameter = 2.5;
+clip_screw_depth = 6;
 mount_nut_width = 5.8; // M3 nut recess across flats, including clearance
 mount_nut_depth = 2.6;
 mount_nut_skin = 1.2;
+clip_corner_radius = 2;
+clip_boss_top_radius = 2;
 
 /* [Hidden] */
 module hidden() {}
@@ -168,16 +177,13 @@ function flange_depth() = top_mount_only
 function flange_top_z() = top_mount_only ? flange_depth() : 0;
 // Keep the full bearing band, but omit unused material beyond the frame ends.
 function rear_cup_height() = top_mount_only ? monitor_height() : outer_height();
-// Keep a full-height bridge above the flat flange beneath the large rear pocket.
-function rear_bridge_height() = top_mount_only && monitor_model == "large"
-	? flange_top_z() + rear_plate_depth : 0;
-function large_pcb_level_required_depth(level) = rear_bridge_height()
-	- (large_pcb_z_low(level) - module_clearance)*cos(tilt_angle)
+function large_pcb_level_required_depth(level) =
+	-(large_pcb_z_low(level) - module_clearance)*cos(tilt_angle)
 	- (outer_height()/2 + large_pcb_y_low(level) - module_clearance)*sin(tilt_angle);
 function large_pcb_required_panel_depth() = monitor_model != "large" ? 0 :
 	max(large_pcb_level_required_depth(1), large_pcb_level_required_depth(2));
 function cable_required_panel_depth(index) = cable_side(index) == "none" ? 0 :
-	rear_bridge_height() - cable_z_low(index)*cos(tilt_angle)
+	-cable_z_low(index)*cos(tilt_angle)
 	- (outer_height()/2 + cable_y(index) - cable_length(index)/2
 		- cable_clearance)*sin(tilt_angle);
 function flange_required_panel_depth() = !flange_enabled() ? 0 :
@@ -193,30 +199,67 @@ function minimum_panel_depth() = max(panel_depth,
 	flange_top_z() + rear_insert_clearance + panel_depth);
 function effective_panel_depth() = top_mount_only
 	? ceil(10*minimum_panel_depth())/10 : panel_depth;
-function base_chamfer_start() = top_mount_only
-	? max(1.2, effective_panel_depth() - 1.8) : 1.2;
-// The low edge of the top lip sits on the MakerPanel's top, not above it.
+function base_chamfer_start() = 1.2;
+// Preserve the lip's mounting height independently of the thin MakerPanel base.
 function seat_z() = effective_panel_depth() + outer_height()/2*sin(tilt_angle);
 function seat_y() = -seat_z()*tan(tilt_angle);
 function foot_depth() = outer_height()/cos(tilt_angle);
 function inner_foot_depth() = sleeve_inner_height()/cos(tilt_angle);
 function compact_top_mount() = top_mount_only
 	&& (monitor_model == "pcb" || monitor_model == "large");
-function enclosure_offset_x() = compact_top_mount() ? -outer_center_x() : 0;
-function bolt_x(side) = compact_top_mount()
+function side_tab_top_mount() = top_mount_only && monitor_model == "large";
+function clip_screw_start_z() = flange_top_z() + rear_insert_clearance;
+function clip_boss_width() =
+	rear_flange_width + 2*(rear_insert_clearance + panel_depth);
+function clip_boss_radius() =
+	clip_corner_radius + rear_insert_clearance + panel_depth;
+function panel_countersink_depth() = (panel_mount_head_diameter - panel_mount_diameter)/2;
+function capture_tab_y(end) = end*(monitor_height() - capture_tab_length)/2;
+function clip_print_half_width(side) = max(
+	abs(side*(monitor_width()/2 - rear_support_width) - bolt_x(side)),
+	abs(side*(bore_width()/2 - rear_insert_clearance) - bolt_x(side)),
+	rear_flange_width/2 + rear_plate_depth - rear_tab_overlap);
+function clip_print_pitch_x() =
+	2*max(clip_print_half_width(-1), clip_print_half_width(1)) + 3;
+function clip_print_pitch_y() = 2*max(rear_flange_width/2,
+	capture_tab_length/2*cos(tilt_angle)
+		+ bearing_depth()/2*sin(tilt_angle)) + 3;
+function clip_panel_left() = min(outer_left(),
+	bolt_x(-1) - rear_flange_width/2 - rear_insert_clearance - panel_depth);
+function clip_panel_right() = max(outer_right(),
+	bolt_x(1) + rear_flange_width/2 + rear_insert_clearance + panel_depth);
+function enclosure_offset_x() = side_tab_top_mount()
+	? -(clip_panel_left() + clip_panel_right())/2
+	: compact_top_mount() ? -outer_center_x() : 0;
+function bolt_x(side) = side_tab_top_mount()
+	? (side < 0
+		? side_space("left") > 0
+			? inner_left() + rear_insert_clearance + rear_flange_width/2
+			: -sleeve_inner_width()/2 - rear_insert_clearance - rear_flange_width/2
+		: side_space("right") > 0
+			? inner_right() - rear_insert_clearance - rear_flange_width/2
+			: sleeve_inner_width()/2 + rear_insert_clearance + rear_flange_width/2)
+	: compact_top_mount()
 	? outer_center_x() + side*(outer_width()/2 - rear_bolt_end_inset)
 	: side < 0 ? outer_left() - rear_flange_width/2 :
 	outer_right() + rear_flange_width/2;
-function bolt_y() = compact_top_mount()
-	? foot_depth()/2 - rear_rail_trim + rear_flange_width/2 - rear_tab_overlap
-	: foot_depth()/2 - rear_bolt_end_inset;
-function minimum_horizontal_pitch() = compact_top_mount() ? ceil(
+function bolt_y(end=1) = side_tab_top_mount()
+	? world_y(capture_tab_y(end), rear_seat_z() - bearing_depth()/2)
+	: end*(compact_top_mount()
+		? foot_depth()/2 - rear_rail_trim + rear_flange_width/2 - rear_tab_overlap
+		: foot_depth()/2 - rear_bolt_end_inset);
+function minimum_horizontal_pitch() = side_tab_top_mount()
+	? ceil((clip_panel_right() - clip_panel_left())/HP)
+	: compact_top_mount() ? ceil(
 	2*max(outer_width()/2 + rear_insert_clearance + panel_depth,
 		outer_width()/2 - rear_bolt_end_inset + rear_flange_width/2
 			+ rear_insert_clearance + RACK_RAIL_HEIGHT)/HP)
 	: ceil(2*(max(abs(outer_left()), abs(outer_right()))
 		+ rear_flange_width + RACK_RAIL_HEIGHT)/HP);
-function minimum_vertical_units() = ceil(
+function minimum_vertical_units() = side_tab_top_mount() ? ceil(
+	4*(max(foot_depth()/2 - rear_rail_trim,
+		max(abs(bolt_y(-1)), abs(bolt_y(1))) + rear_flange_width/2)
+		+ rear_insert_clearance + RACK_RAIL_HEIGHT)/U)/2 : ceil(
 	2*max(foot_depth() + 2*RACK_RAIL_HEIGHT,
 		compact_top_mount() ? 2*(bolt_y() + rear_flange_width/2
 			+ rear_insert_clearance + panel_depth) : 0)/U)/2;
@@ -226,6 +269,11 @@ function cut_span() = hp_to_mm(effective_horizontal_pitch())
 	+ u_to_mm(effective_vertical_units()) + seat_z() + chamber_depth();
 function world_y(y, z) = seat_y() + y*cos(tilt_angle) - z*sin(tilt_angle);
 function world_z(y, z) = seat_z() + y*sin(tilt_angle) + z*cos(tilt_angle);
+function cable_mounts_clear(index) =
+	world_y(cable_opening_y_low(index), cable_opening_z_high())
+		> bolt_y(-1) + rear_flange_width/2 + panel_depth
+	&& world_y(cable_opening_y_high(index), cable_opening_z_low(index))
+		< bolt_y(1) - rear_flange_width/2 - panel_depth;
 
 module monitor_placement() {
 	translate([0, seat_y(), seat_z()])
@@ -281,19 +329,35 @@ module large_pcb_envelope(clearance=0) {
 					large_pcb_depth(level) + 2*clearance]);
 }
 
-module rear_bolt_holes() {
+module rear_bolt_holes(in_shell=false) {
 	for (side = [-1, 1], end = [-1, 1])
-		translate([bolt_x(side), end*bolt_y(), 0])
-			cylinder(d=rear_bolt_diameter, h=2*cut_span(), center=true, $fn=32);
+		if (in_shell && side_tab_top_mount())
+			translate([bolt_x(side), bolt_y(end), clip_screw_start_z() - epsilon])
+				cylinder(d=clip_screw_diameter, h=clip_screw_depth + epsilon, $fn=32);
+		else
+			translate([bolt_x(side), bolt_y(end), 0])
+				cylinder(d=rear_bolt_diameter, h=2*cut_span(), center=true, $fn=32);
 }
 
-module panel_mount_subtractions() {
+module panel_mount_subtractions(countersunk=false) {
 	linear_extrude(height=2*cut_span(), center=true)
 		difference() {
 			square([hp_to_mm(effective_horizontal_pitch()),
 				u_to_mm(effective_vertical_units())], center=true);
-			makerpanel_2d(effective_horizontal_pitch(), effective_vertical_units());
+			makerpanel_2d(effective_horizontal_pitch(), effective_vertical_units(),
+				mount_hole_diameter=panel_mount_diameter);
 		}
+	if (countersunk)
+		for (side = [-1, 1], end = [-1, 1])
+			translate([side*(hp_to_mm(effective_horizontal_pitch()) - RACK_RAIL_HEIGHT)/2,
+				end*(u_to_mm(effective_vertical_units()) - RACK_RAIL_HEIGHT)/2,
+				panel_depth - panel_countersink_depth()]) {
+				cylinder(d1=panel_mount_diameter, d2=panel_mount_head_diameter + 2*epsilon,
+					h=panel_countersink_depth() + epsilon, $fn=48);
+				// Keep heads and tools accessible if a local boss reaches a rail strip.
+				translate([0, 0, panel_countersink_depth()])
+					cylinder(d=panel_mount_head_diameter + 2*epsilon, h=cut_span(), $fn=48);
+			}
 }
 
 module loading_and_chamber_clearance() {
@@ -337,29 +401,89 @@ module top_enclosure_solid() {
 				linear_extrude(height=span)
 					rectangle_between(outer_left(), outer_right(), outer_height());
 		}
-		translate([-span, -span, effective_panel_depth()])
+		translate([-span, -span, panel_depth])
 			cube([2*span, 2*span, span]);
 	}
+}
+
+module panel_enclosure_solid() {
+	union() {
+		makerpanel(effective_horizontal_pitch(), effective_vertical_units(),
+			thickness=panel_depth, chamfer_start=base_chamfer_start(),
+			mount_hole_diameter=panel_mount_diameter);
+		enclosure_placement() top_enclosure_solid();
+		if (top_mount_only)
+			enclosure_placement()
+				for (side = [-1, 1], end = [-1, 1])
+					mount_boss(side, end);
+	}
+}
+
+module mount_boss(side, end) {
+	translate([bolt_x(side), bolt_y(end), effective_panel_depth()/2])
+		panel_rounded_top_block(
+			[clip_boss_width(), clip_boss_width(), effective_panel_depth()],
+			clip_boss_radius(), clip_boss_top_radius);
+}
+
+module capture_clip_solid(side, end, clearance=0) {
+	inner_x = side*(monitor_width()/2 - rear_support_width);
+	outer_x = side*(bore_width()/2 - rear_insert_clearance);
+	union() {
+		translate([bolt_x(side), bolt_y(end), flange_top_z() - flange_depth()/2])
+			panel_rounded_block([rear_flange_width + 2*clearance,
+				rear_flange_width + 2*clearance, flange_depth() + 2*clearance],
+				clip_corner_radius + clearance);
+		hull() {
+			monitor_placement()
+				translate([(inner_x + outer_x)/2, capture_tab_y(end),
+					rear_seat_z() - bearing_depth()/2])
+					cube([abs(outer_x - inner_x) + 2*clearance,
+						capture_tab_length + 2*clearance,
+						bearing_depth() + 2*clearance], center=true);
+			// Join only the pad's inner edge, leaving the fastener recess clear.
+			translate([bolt_x(side) - side*(rear_flange_width/2
+					+ rear_plate_depth/2 - rear_tab_overlap),
+				bolt_y(end), flange_top_z() - flange_depth()/2])
+				panel_rounded_block([rear_plate_depth + 2*clearance,
+					rear_flange_width + 2*clearance, flange_depth() + 2*clearance],
+					min(clip_corner_radius, rear_plate_depth/3) + clearance);
+		}
+	}
+}
+
+module capture_mount_regions() {
+	for (side = [-1, 1], end = [-1, 1])
+		if (side_space(side < 0 ? "left" : "right") > 0)
+			mount_boss(side, end);
 }
 
 module fixed_monitor_panel() {
 	difference() {
 		union() {
-			makerpanel(effective_horizontal_pitch(), effective_vertical_units(),
-				thickness=effective_panel_depth(), chamfer_start=base_chamfer_start());
-			enclosure_placement() top_enclosure_solid();
+			difference() {
+				panel_enclosure_solid();
+				enclosure_placement() loading_and_chamber_clearance();
+			}
+			if (side_tab_top_mount())
+				intersection() {
+					panel_enclosure_solid();
+					enclosure_placement() capture_mount_regions();
+				}
 		}
 		enclosure_placement() {
-			loading_and_chamber_clearance();
-			if (top_mount_only)
+			if (side_tab_top_mount())
+				for (side = [-1, 1], end = [-1, 1])
+					capture_clip_solid(side, end, rear_insert_clearance);
+			else if (top_mount_only)
 				translate([0, 0, -epsilon])
 					linear_extrude(height=flange_top_z() + rear_insert_clearance + epsilon)
 						rear_flange_profile(rear_insert_clearance);
 			cable_openings();
 			large_pcb_envelope(module_clearance);
-			rear_bolt_holes();
+			rear_bolt_holes(in_shell=true);
 		}
-		panel_mount_subtractions();
+		panel_mount_subtractions(countersunk=true);
 	}
 }
 
@@ -372,8 +496,10 @@ module rear_flange_profile(clearance=0) {
 				foot_depth() - 2*rear_rail_trim);
 			if (compact_top_mount())
 				for (side = [-1, 1], end = [-1, 1])
-					translate([bolt_x(side), end*bolt_y()])
-						square([rear_flange_width, rear_flange_width], center=true);
+					translate([bolt_x(side), bolt_y(end)])
+						translate([-rear_flange_width/2, -rear_flange_width/2])
+							rounded_square([rear_flange_width, rear_flange_width],
+								r=clip_corner_radius, $fn=48);
 		}
 }
 
@@ -443,10 +569,15 @@ module pcb_flange_relief() {
 					}
 }
 
-module fixed_monitor_bottom() {
+module fixed_monitor_bottom(selected_side=0, selected_end=0) {
 	difference() {
 		enclosure_placement() difference() {
-			union() {
+			if (side_tab_top_mount()) {
+				for (side = [-1, 1], end = [-1, 1])
+					if ((selected_side == 0 || side == selected_side)
+						&& (selected_end == 0 || end == selected_end))
+						capture_clip_solid(side, end);
+			} else union() {
 				intersection() {
 					rear_cup_solid();
 					cube([2*cut_span(), foot_depth() - 2*rear_rail_trim,
@@ -459,18 +590,33 @@ module fixed_monitor_bottom() {
 				translate([0, 0, rear_seat_z()])
 					linear_extrude(height=cut_span() - rear_seat_z())
 						square([bore_width(), bore_height()], center=true);
-			rear_cup_openings();
+			if (!side_tab_top_mount())
+				rear_cup_openings();
 			pcb_flange_relief();
 			cable_openings();
 			large_pcb_envelope(module_clearance);
 			rear_bolt_holes();
 			if (top_mount_only)
 				for (side = [-1, 1], end = [-1, 1])
-					translate([bolt_x(side), end*bolt_y(), -epsilon])
+					translate([bolt_x(side), bolt_y(end), -epsilon])
 						cylinder(d=mount_nut_width/cos(30),
-							h=mount_nut_depth + epsilon, $fn=6);
+							h=mount_nut_depth + epsilon,
+							$fn=side_tab_top_mount() ? 32 : 6);
 		}
 		panel_mount_subtractions();
+	}
+}
+
+module fixed_monitor_bottom_print_layout() {
+	if (side_tab_top_mount()) {
+		// Move finished clips only; keep every cutter in assembly coordinates.
+		for (side = [-1, 1], end = [-1, 1])
+			translate([side*clip_print_pitch_x()/2 - bolt_x(side)
+					- enclosure_offset_x(),
+				end*clip_print_pitch_y()/2 - bolt_y(end), 0])
+				fixed_monitor_bottom(selected_side=side, selected_end=end);
+	} else {
+		fixed_monitor_bottom();
 	}
 }
 
@@ -494,6 +640,36 @@ assert(monitor_model == "large" || monitor_model == "pcb" || monitor_model == "c
 assert(part == "assembly" || part == "makerpanel" || part == "bottom",
 	"Select assembly, makerpanel, or bottom part.");
 assert(is_bool(top_mount_only), "Top Mount Only must be true or false.");
+assert(!top_mount_only || (clip_corner_radius > 0
+	&& clip_corner_radius < rear_flange_width/2
+	&& clip_boss_top_radius > 0 && clip_boss_top_radius < clip_boss_radius()
+	&& 2*clip_boss_top_radius < effective_panel_depth()
+	&& clip_boss_top_radius + rear_bolt_diameter/2 + mount_nut_skin < clip_boss_width()/2
+	&& effective_panel_depth() - clip_boss_top_radius
+		> flange_top_z() + rear_insert_clearance),
+	"Rounded mounting bosses must preserve their pad pockets, fastener roofs, and flat undersides.");
+assert(!side_tab_top_mount()
+	|| (clip_screw_diameter > 0 && clip_screw_diameter < rear_bolt_diameter
+		&& clip_screw_depth > 0
+		&& clip_screw_start_z() + clip_screw_depth + mount_nut_skin
+			<= effective_panel_depth()),
+	"Clip pilot holes must be smaller than the clearance bores and leave mount_nut_skin above their blind ends; reduce clip_screw_depth if needed.");
+assert(panel_mount_diameter > 0 && panel_mount_head_diameter > panel_mount_diameter
+	&& panel_countersink_depth() < panel_depth
+	&& panel_mount_head_diameter/2
+		+ max(0, panel_depth - base_chamfer_start()) < RACK_RAIL_HEIGHT/2,
+	"Invalid MakerPanel clearance or countersink: preserve material below the 90-degree cone and inside the beveled panel edges.");
+assert(!side_tab_top_mount() || effective_vertical_units() <= 4,
+	"Large top-mount panels are limited to 4U. Reduce verticalUnits, tilt, wall thickness, or flange height to fit; the monitor clearance is never scaled.");
+assert(!side_tab_top_mount() || (capture_tab_length > 0
+	&& capture_tab_length + module_clearance
+		< monitor_height() - large_pcb_top - large_pcb_height
+	&& capture_tab_length + module_clearance < large_pcb_top
+	&& (side_space("left") == 0
+		|| cable_side_space >= rear_flange_width + 2*rear_insert_clearance)
+	&& (side_space("right") == 0
+		|| cable_side_space >= rear_flange_width + 2*rear_insert_clearance)),
+	"Capture tabs need clear corner bearing surfaces outside the rear PCB and enough cable-pocket width for their recessed pads.");
 assert(!top_mount_only || (top_mount_max_depth > 0
 	&& effective_panel_depth() <= top_mount_max_depth + 0.000001),
 	str("Top Mount Only requires ", effective_panel_depth(),
@@ -555,6 +731,12 @@ for (index = [1, 2]) {
 	assert(cable_side(index) == "left" || cable_side(index) == "right"
 		|| cable_side(index) == "none", "Cable side must be left, right, none, or preset.");
 	if (cable_side(index) != "none") {
+		assert(!side_tab_top_mount()
+			|| (cable_top(index) - cable_clearance > capture_tab_length
+				&& cable_top(index) + cable_length(index) + cable_clearance
+					< monitor_height() - capture_tab_length
+				&& cable_mounts_clear(index)),
+			"Cable openings must clear the corner capture tabs and their mounting bosses; move the opening or shorten capture_tab_length.");
 		assert(cable_length(index) > 0 && cable_drop(index) >= 0
 			&& cable_front_overlap >= 0 && cable_front_overlap + cable_clearance < frame_thickness
 			&& cable_side_space > 0 && cable_inward_reach >= rear_support_width
@@ -572,5 +754,5 @@ if (part == "assembly") {
 } else if (part == "makerpanel") {
 	fixed_monitor_panel();
 } else if (part == "bottom") {
-	fixed_monitor_bottom();
+	fixed_monitor_bottom_print_layout();
 }
