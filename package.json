@@ -10,6 +10,7 @@
     "thumbnails": "npm run catalog && node scripts/thumbnails/generate.mjs",
     "test": "node --test tests/*.test.mjs && npm run test:metadata",
     "test:metadata": "python -m unittest discover -s tests -p test_gallery_metadata.py",
+    "test:customizer:scroll": "node --test tests/customizer-scroll.browser.mjs",
     "test:customizer:browser": "npm run customizer:build && python -m mkdocs build --strict && node tests/customizer.browser.mjs",
     "build": "npm run thumbnails && npm run customizer:build && python -m mkdocs build --strict"
   },

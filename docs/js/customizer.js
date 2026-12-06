@@ -4,6 +4,9 @@ import { safeUrl } from './gallery-data.mjs';
 const status = document.querySelector('#customizer-status');
 const form = document.querySelector('#customizer-form');
 const fields = document.querySelector('#customizer-fields');
+const downloadFields = document.querySelector('#customizer-download-fields');
+const previewButtons = [document.querySelector('#update-preview'), document.querySelector('#reset-parameters')];
+const cameraControls = document.querySelectorAll('.customizer-camera');
 const controls = document.querySelector('#parameter-controls');
 const downloads = document.querySelector('#download-parts');
 const previewViewport = document.querySelector('#preview-viewport');
@@ -133,9 +136,11 @@ function populateParts() {
     const label = element('label');
     const checkbox = element('input');
     checkbox.type = 'checkbox';
+    checkbox.setAttribute('form', form.id);
     checkbox.checked = !/(?:^assembly$|_assembly$|_preview$)/.test(token);
     label.append(checkbox, element('span', token || 'Complete model'));
     const format = element('select');
+    format.setAttribute('form', form.id);
     format.setAttribute('aria-label', `Output format for ${token || 'complete model'}`);
     for (const value of ['stl', 'svg']) {
       const option = element('option', value.toUpperCase());
@@ -250,7 +255,7 @@ async function updatePreview() {
     image.src = svgUrl;
     image.hidden = false;
     canvas.hidden = true;
-    document.querySelector('.customizer-camera').hidden = true;
+    cameraControls.forEach(control => { control.hidden = true; });
     report('');
     return;
   }
@@ -262,7 +267,7 @@ async function updatePreview() {
     for (const mesh of meshes) mesh.material = material;
     image.hidden = true;
     canvas.hidden = false;
-    document.querySelector('.customizer-camera').hidden = false;
+    cameraControls.forEach(control => { control.hidden = false; });
     engine.resize();
     frameModel();
   } finally {
@@ -284,6 +289,8 @@ async function run(action) {
   try {
     const pending = action();
     fields.disabled = true;
+    downloadFields.disabled = true;
+    previewButtons.forEach(button => { button.disabled = true; });
     await pending;
   } catch (error) {
     console.error('MakerPanel customizer:', error);
@@ -291,6 +298,8 @@ async function run(action) {
   } finally {
     busy = false;
     fields.disabled = false;
+    downloadFields.disabled = false;
+    previewButtons.forEach(button => { button.disabled = false; });
     if (previewing) {
       previewViewport.setAttribute('aria-busy', 'false');
       previewProgress.hidden = true;

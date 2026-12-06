@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-06T05:32:55Z",
+  "updated_at": "2026-12-06T16:25:08Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -315,7 +315,10 @@
           "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
         }
       ],
-      "updated_at": "2026-12-06T04:13:23Z"
+      "scadAssets": [
+        "RailPanel.rail_panel_2d.svg"
+      ],
+      "updated_at": "2026-12-06T16:25:08Z"
     },
     {
       "slug": "mount_panel",

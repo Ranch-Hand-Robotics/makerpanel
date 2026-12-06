@@ -21,25 +21,30 @@ description: Customize open MakerPanel designs and download print-ready STL and 
         <progress aria-label="Rendering preview"></progress>
       </div>
     </div>
-    <div class="customizer-camera">
-      <button id="reset-camera" type="button">Reset view</button>
-      <span>Drag to orbit / right-drag to pan / scroll to zoom</span>
-    </div>
-    <p>2D outputs are shown as SVG profiles. Downloads retain their original dimensions in millimeters.</p>
-    <section id="other-items-needed" class="customizer-other-items" aria-labelledby="other-items-title" hidden>
-      <h2 id="other-items-title">Other items needed</h2>
-      <p class="affiliate-disclosure">Some links are affiliate links. Ranch Hand Robotics may earn a commission from purchases made through MakerPanel.tech, at no additional cost to you.</p>
-      <ul id="other-items-list"></ul>
-    </section>
   </section>
-  <form id="customizer-form" class="customizer-controls">
+  <section class="customizer-preview-tools" aria-label="Preview controls">
+    <div class="customizer-actions">
+      <button id="reset-camera" class="customizer-camera" type="button">Reset view</button>
+      <button class="button button-dark" id="update-preview" type="submit" form="customizer-form">Update preview</button>
+      <button id="reset-parameters" type="button">Reset parameters</button>
+    </div>
+    <p class="customizer-camera">Drag to orbit / right-drag to pan / scroll to zoom</p>
+    <p>2D outputs are shown as SVG profiles. Downloads retain their original dimensions in millimeters.</p>
+  </section>
+  <form id="customizer-form" class="customizer-controls" aria-label="Design customizer">
     <fieldset id="customizer-fields">
       <legend>Shape your design</legend>
-      <div id="parameter-controls"></div>
-      <div class="customizer-actions">
-        <button class="button button-dark" id="update-preview" type="submit">Update preview</button>
-        <button id="reset-parameters" type="button">Reset parameters</button>
-      </div>
+      <div id="parameter-controls" class="customizer-parameters" role="region" aria-label="Design parameters" tabindex="0"></div>
+    </fieldset>
+  </form>
+  <section id="other-items-needed" class="customizer-other-items" aria-labelledby="other-items-title" tabindex="0" hidden>
+    <h2 id="other-items-title">Other items needed</h2>
+    <p class="affiliate-disclosure">Some links are affiliate links. Ranch Hand Robotics may earn a commission from purchases made through MakerPanel.tech, at no additional cost to you.</p>
+    <ul id="other-items-list"></ul>
+  </section>
+  <section class="customizer-downloads" aria-label="Downloads and Cart">
+    <fieldset id="customizer-download-fields">
+      <legend>Downloads and Cart</legend>
       <fieldset class="customizer-parts">
         <legend>Choose parts to download</legend>
         <p>Select the parts you need and their output format. Assembly views are unchecked by default.</p>
@@ -48,7 +53,7 @@ description: Customize open MakerPanel designs and download print-ready STL and 
       <button class="button button-dark" id="download-zip" type="button">Render &amp; download ZIP</button>
       <p>No account, payment, or server rendering. Each selected part is rendered with OpenSCAD WASM and zipped on your device. Complex parts may take several minutes.</p>
     </fieldset>
-  </form>
+  </section>
 </div>
 <dialog id="download-progress" class="customizer-progress" aria-labelledby="download-progress-title" aria-describedby="download-progress-help">
   <h2 id="download-progress-title" tabindex="-1" autofocus>Preparing your parts</h2>
@@ -57,7 +62,7 @@ description: Customize open MakerPanel designs and download print-ready STL and 
   <p id="download-progress-help">Rendering and ZIP creation run on your device. Complex parts may take several minutes. Keep this page open until your download is ready.</p>
 </dialog>
 <noscript><p>This customizer requires JavaScript and WebAssembly. You can still browse source files in the <a href="gallery.html">gallery</a> and render them in desktop OpenSCAD.</p></noscript>
-<p class="customizer-runtime-notice">Powered by <a href="https://github.com/Ranch-Hand-Robotics/babylon_ros">babylon_ros</a> and <a href="https://github.com/openscad/openscad">OpenSCAD</a>. OpenSCAD WASM is GPL-2.0-or-later; <a href="generated/customizer/OpenSCAD-COPYING.txt">license</a> and <a href="https://www.npmjs.com/package/openscad-wasm-prebuilt/v/1.2.0">runtime package and source information</a>.</p>
+<p class="customizer-runtime-notice">Powered by <a href="https://github.com/Ranch-Hand-Robotics/babylon_ros">babylon_ros</a> and <a href="https://github.com/openscad/openscad">OpenSCAD</a>. OpenSCAD WASM was built by Ranch Hand Robotics and is GPL-2.0-or-later; <a href="generated/customizer/OpenSCAD-COPYING.txt">license</a> and <a href="https://github.com/Ranch-Hand-Robotics/openscad-wasm">runtime source</a>.</p>
 <script src="generated/customizer/babylon.js"></script>
 <script src="generated/customizer/babylonjs.loaders.js"></script>
 <script src="js/customizer-runtime.js"></script>

@@ -173,6 +173,17 @@ Parameter edits automatically rerender after a short typing delay; the preview
 shows a wait cursor and progress overlay while working. Update preview remains
 available for manual retries. Successful previews dismiss the status block;
 errors and download progress remain visible.
+The parameters scroll inside the fixed-height "Shape your design" box beside
+the preview (below it on narrow screens). Its border and heading stay fixed.
+Wheel scrolling over the controls stays inside that area,
+including at its boundaries. Tab into the customizer to scroll it with Page Up
+and Page Down; scrolling elsewhere moves the page.
+Reset view, Update preview, and Reset parameters share an untitled box below
+the preview, matching its width, with instructions beneath the buttons.
+Downloads sit alongside it below the parameters. The fixed-height, scrolling
+"Other items needed" panel sits below the view controls, bottom-aligned with
+the Downloads and Cart box. Spacing between the view controls and hardware
+stays consistent even with long download lists. On narrow screens, these boxes stack.
 The manufacturing worker uses full CSG rendering rather than OpenSCAD preview
 mode, rejects compiler errors, and creates no download if any selected part
 fails. Each render has a five-minute timeout. 2D profiles preview as SVG;
@@ -181,13 +192,15 @@ and `ATTRIBUTION.txt` with the design's source link, original README, and releva
 source/dependency license notices. Preserve these notices when sharing exports;
 individual designs may have different licenses from the shared MakerPanel library.
 
-The customizer redistributes OpenSCAD WASM under GPL-2.0-or-later, separately
+The customizer redistributes Ranch Hand Robotics' OpenSCAD WASM build under GPL-2.0-or-later, separately
 from MakerPanel's MIT license. The page links to the bundled OpenSCAD license
-and the pinned `openscad-wasm-prebuilt` package's source information.
+and the [Ranch Hand Robotics runtime source](https://github.com/Ranch-Hand-Robotics/openscad-wasm).
 
 Run `npm run test:customizer:browser` (after installing Playwright Chromium)
 to verify real WASM previews, local dependencies, a mixed STL/SVG ZIP, exported
 dimensions, parameter snapshots, mobile layout, and theme switching.
+Run `npm run test:customizer:scroll` for focused desktop/mobile wheel and
+keyboard scrolling checks without rendering models or building runtime assets.
 
 `npm test` includes the metadata tests and requires the Python dependencies
 from `requirements.txt`. Run only these tests with `npm run test:metadata`.

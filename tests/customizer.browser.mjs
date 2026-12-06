@@ -49,6 +49,9 @@ try {
   await page.getByRole('link', { name: 'Mount Panel', exact: true }).click();
   assert.match(page.url(), /\/makerpanel\/customizer.html\?panel=mount_panel$/);
   await ready();
+  assert.equal(await page.locator('#download-zip').isDisabled(), false);
+  assert.equal(await page.locator('#download-parts input').first().evaluate(input => input.form?.id), 'customizer-form');
+  assert.equal(await page.locator('#download-parts select').first().evaluate(select => select.form?.id), 'customizer-form');
   assert.equal(await page.locator('#other-items-needed').isVisible(), true);
   assert.deepEqual(await page.locator('#other-items-list a').evaluateAll(
     links => links.map(link => link.href)),
@@ -85,8 +88,14 @@ try {
   await page.getByRole('spinbutton', { name: 'MakerPanel width in HP', exact: true }).fill('36');
   await page.locator('#preview-progress').waitFor({ state: 'visible' });
   assert.equal(await page.locator('#preview-viewport').getAttribute('aria-busy'), 'true');
+  assert.equal(await page.locator('#download-zip').isDisabled(), true);
+  assert.equal(await page.locator('#update-preview').isDisabled(), true);
+  assert.equal(await page.locator('#reset-parameters').isDisabled(), true);
   assert.equal(await page.locator('#renderCanvas').evaluate(canvas => getComputedStyle(canvas).cursor), 'wait');
   await ready();
+  assert.equal(await page.locator('#download-zip').isDisabled(), false);
+  assert.equal(await page.locator('#update-preview').isDisabled(), false);
+  assert.equal(await page.locator('#reset-parameters').isDisabled(), false);
   assert.equal(await page.locator('#preview-progress').isVisible(), false);
   const previewWidth = await page.evaluate(() => {
     const scene = window.BABYLON.Engine.Instances[0].scenes[0];
@@ -243,7 +252,7 @@ try {
       assert.equal(await hardwareLinks.count(), 2);
     }
     if (slug === 'joystick') {
-      const items = page.locator('.customizer-preview #other-items-needed');
+      const items = page.locator('#other-items-needed');
       assert.equal(await items.isVisible(), true);
       const link = items.getByRole('link', { name: 'SaiDian 4-axis joystick potentiometer' });
       assert.equal(await link.getAttribute('href'), 'https://a.co/d/0j8Pf0rt');
@@ -290,6 +299,9 @@ try {
   await page.locator('#preview-progress').waitFor({ state: 'visible' });
   await ready();
   assert.equal(await page.locator('#svg-preview').isVisible(), true);
+  assert.equal(await page.locator('#reset-camera').isVisible(), false);
+  assert.equal(await page.locator('#update-preview').isVisible(), true);
+  assert.equal(await page.locator('#reset-parameters').isVisible(), true);
   await page.waitForFunction(() => document.querySelector('#svg-preview').naturalWidth > 0);
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

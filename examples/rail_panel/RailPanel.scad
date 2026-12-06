@@ -9,7 +9,7 @@ part = "makerpanel"; // [makerpanel, rail_panel_2d]
 
 /* [Customization] */
 rackWidthInches = 10; // [10, 19] 10 inches (254 mm) or 19 inches (482.6 mm)
-verticalUnits = 2; // [0:1:8] 0 = one offset-ear rail; rotate its mate 180 degrees
+verticalUnits = 1; // [0:1:8] 0 = one offset-ear rail; rotate its mate 180 degrees
 
 
 /* [Hidden] */
