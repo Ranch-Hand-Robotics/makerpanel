@@ -3,6 +3,11 @@ title: Prime79 Keyboard Panel
 category: Input
 description: >-
   Single-piece keyboard mounting panel with a Yushakobo Prime79 Mechanical Keyboard.
+otherItemsNeeded:
+  - name: Yushakobo Primer79 Kit
+    url: https://shop.yushakobo.jp/en/products/5384?_pos=1&_sid=0b85b6b17&_ss=r
+    quantity: 1
+    notes: Verify the keyboard outline, PCB, and mounting method before assembly.
 ---
 
 # Prime79 Keyboard Panel

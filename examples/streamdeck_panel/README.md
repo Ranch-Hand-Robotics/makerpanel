@@ -3,6 +3,25 @@ title: Stream Deck Module Panel
 category: Digital I/O
 description: >-
   Tild MakerPanel mount for 6-, 15-, or 32-key Stream Deck OEM modules.
+otherItemsNeeded:
+  - name: Elgato Stream Deck Module (6 keys)
+    url: https://www.elgato.com/us/en/p/stream-deck-module-6-keys
+    quantity: 1
+    when:
+      module_type: 6_key
+    notes: Verify the module revision and dimensions before fabrication.
+  - name: Elgato Stream Deck Module (15 classic keys)
+    url: https://www.elgato.com/us/en/p/stream-deck-module-15-keys
+    quantity: 1
+    when:
+      module_type: 15_key
+    notes: Verify the module revision and dimensions before fabrication.
+  - name: Elgato Stream Deck Module (32 keys)
+    url: https://www.elgato.com/us/en/p/stream-deck-module-32-keys
+    quantity: 1
+    when:
+      module_type: 32_key
+    notes: Verify the module revision and dimensions before fabrication.
 ---
 
 # Stream Deck Module Panel

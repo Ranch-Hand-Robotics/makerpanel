@@ -10,6 +10,31 @@ for laser cutting and 3D solids for printing or CAD interchange.
 
 ## Recommended editor
 
+For browser-based customization, open any OpenSCAD design in the
+[gallery](gallery.md). Adjust its parameter controls to update the preview automatically,
+then select the parts to render and download as a ZIP. 3D parts export as STL
+and 2D profiles as SVG; the format can be changed for each part. Rendering
+and ZIP creation run entirely on your device, with no account or payment.
+The ZIP also includes the parameter values used for the export.
+It includes `ATTRIBUTION.txt` with the source link and applicable design and
+dependency notices. Preserve this file when sharing parts; check the design's
+license before reuse.
+During export, a progress dialog shows the current part and ZIP packaging
+stage. Keep the page open until it finishes; errors appear in the page status.
+
+Assembly previews are unchecked by default. Select individual manufacturing
+parts for printing, and check fit and material requirements before fabrication.
+The browser previews 3D solids interactively and shows 2D profiles as SVG.
+While the preview rerenders, the view shows a wait cursor and progress indicator.
+**Reset view** restores the default camera orientation, centers the model,
+and resets zoom.
+
+Some designs list **Other items needed** below the preview, with purchase links
+for components and hardware. An affiliate disclosure appears with those links.
+Configuration-dependent items change with your selected parameters, such as
+the 6-, 15-, or 32-key Stream Deck module.
+Check the notes and quantities against your chosen configuration before buying.
+
 We recommend using the Robot Developer Extensions URDF editor for VS Code. Its
 OpenSCAD support provides direct `.scad` editing, automatic 3D previews,
 Customizer controls, library-path integration, and STL/SVG export. See

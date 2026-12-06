@@ -1,0 +1,56 @@
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { modelFiles, modelNotices } from './customizer-assets.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const output = path.join(root, 'docs/generated/customizer');
+await mkdir(output, { recursive: true });
+async function copy(source, destination) {
+  await copyFile(path.join(root, 'node_modules', source), path.join(output, destination));
+}
+await copy('babylonjs/babylon.js', 'babylon.js');
+await copy('babylonjs-loaders/babylonjs.loaders.min.js', 'babylonjs.loaders.js');
+await copy('@ranchhandrobotics/babylon_ros/dist/ros.js', 'ros.js');
+await copy('@ranchhandrobotics/babylon_ros/dist/ros.js.LICENSE.txt', 'ros.js.LICENSE.txt');
+await copy('jszip/dist/jszip.min.js', 'jszip.js');
+await copy('openscad-wasm-prebuilt/dist/openscad.js', 'openscad.js');
+await copy('openscad-wasm-prebuilt/COPYING', 'OpenSCAD-COPYING.txt');
+await copy('@ranchhandrobotics/babylon_ros/dist/openscad-wasm-build/dist/openscad.fonts.js', 'openscad.fonts.js');
+
+const inputs = new Map();
+const documents = new Map([['LICENSE', await readFile(path.join(root, 'LICENSE'), 'utf8')]]);
+const extensions = new Set(['.scad', '.svg', '.dxf', '.off', '.dat', '.stl']);
+async function collect(directory) {
+  for (const entry of await readdir(path.join(root, directory), { withFileTypes: true })) {
+    if (entry.name.startsWith('.') || entry.isSymbolicLink()) continue;
+    const relative = path.posix.join(directory, entry.name);
+    if (entry.isDirectory()) await collect(relative);
+    else if (entry.isFile()) {
+      if (extensions.has(path.extname(entry.name).toLowerCase())) {
+        inputs.set(relative, await readFile(path.join(root, relative)));
+      } else if (/^(?:readme|licen[cs]e|copying)(?:\.[\w-]+)?$/i.test(entry.name)) {
+        documents.set(relative, await readFile(path.join(root, relative), 'utf8'));
+      }
+    }
+  }
+}
+for (const directory of ['makerpanel', 'examples']) await collect(directory);
+try {
+  await collect('docs/panels');
+} catch (error) {
+  if (error.code !== 'ENOENT' || error.path !== path.join(root, 'docs/panels')) throw error;
+}
+const catalog = JSON.parse(await readFile(path.join(root, 'docs/gallery.json'), 'utf8'));
+const models = {};
+for (const panel of catalog.panels) {
+  if (!panel.scadFile || /^https?:/i.test(panel.scadFile)) continue;
+  if (!/^[a-z0-9_-]+$/i.test(panel.slug)) throw new Error(`Invalid model slug: ${panel.slug}`);
+  const bundle = modelFiles(panel.scadFile, inputs);
+  bundle.notices = modelNotices(panel, bundle, documents);
+  const filename = `${panel.slug}.json`;
+  await writeFile(path.join(output, filename), JSON.stringify(bundle));
+  models[panel.slug] = filename;
+}
+await writeFile(path.join(output, 'models.json'), JSON.stringify(models));
+console.log(`Prepared browser runtime and ${Object.keys(models).length} OpenSCAD models.`);

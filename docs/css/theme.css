@@ -76,9 +76,6 @@
 @media (max-width: 1100px) {
   .site-header__inner { flex-wrap: wrap; gap: 0; }
   .site-nav { flex-basis: 100%; flex-wrap: wrap; padding: 0 0 16px; }
-  .nav-toggle:not([hidden]) { display: block; }
-  .nav-enhanced .site-nav { display: none; }
-  .nav-enhanced .site-nav.is-open { display: flex; }
 }
 
 .brand-panel { color: #202620; }

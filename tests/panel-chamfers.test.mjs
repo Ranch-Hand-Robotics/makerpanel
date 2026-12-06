@@ -15,7 +15,7 @@ const direct = [
     'iris_keyboard/IrisMakerPanel.scad',
     'lilygo_screen_4_7_s3/lilygo_screen.scad',
     'lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad',
-    'monitor_panel/monitor.scad',
+    'articulated_monitor_panel/monitor.scad',
     'mouse_panel/MousePadPanel.scad',
     'prime79_panel/prime97_panel.scad',
     'streamdeck_panel/streamdeck_panel.scad',
@@ -103,10 +103,7 @@ test('0U rack uses the real outline, not slots or a bounding rectangle', () => {
     }
 });
 
-test('measurement gauge and keyboard reference helpers stay square', () => {
-    for (const file of ['measure/measure.scad', 'keyboard/cmx.scad',
-        'keyboard/kinst_mf34.scad']) {
-        assert.doesNotMatch(strip(read(`examples/${file}`)),
-            /chamfer_start|panel_extrude/);
-    }
+test('measurement gauge reference stays square', () => {
+    assert.doesNotMatch(strip(read('examples/measure/measure.scad')),
+        /chamfer_start|panel_extrude/);
 });

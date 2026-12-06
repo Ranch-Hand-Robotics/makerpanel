@@ -6,6 +6,17 @@ verticalUnits: 4
 description: >-
   Fixed-tilt monitor enclosure with removable capture clips, configurable
   PCB clearance, side HDMI/USB openings, and concealed cable pockets.
+otherItemsNeeded:
+  - name: M3 x 10mm Flat Head Self Tapping Screws
+    url: https://a.co/d/03zckpfG
+    quantity: 4
+    notes: >-
+      For the large top-mount capture clips. Verify head fit and screw engagement
+      against the blind pilot depth before use; shorten or select another length
+      if needed to avoid bottoming out.
+    when:
+      monitor_model: large
+      top_mount_only: true
 ---
 
 # Fixed monitor panel

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-03T01:31:38Z",
+  "updated_at": "2026-12-06T05:32:55Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -14,6 +14,24 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/articulated_monitor_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "13.3-Inch OLED Portable Monitor Touchscreen",
+          "url": "https://a.co/d/07g29eUm",
+          "quantity": 1,
+          "notes": "Verify monitor dimensions, mounting-hole spacing, and manufacturer-approved screw length before assembly."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/articulated_monitor_panel/monitor.scad",
       "scadParts": [
         "assembly",
@@ -25,7 +43,7 @@
       "scadAssets": [
         "monitor.brace_2d.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:39:32Z"
     },
     {
       "slug": "fixed_monitor_panel",
@@ -39,13 +57,35 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/fixed_monitor_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "M3 x 10mm Flat Head Self Tapping Screws",
+          "url": "https://a.co/d/03zckpfG",
+          "quantity": 4,
+          "notes": "For the large top-mount capture clips. Verify head fit and screw engagement against the blind pilot depth before use; shorten or select another length if needed to avoid bottoming out.",
+          "when": {
+            "monitor_model": "large",
+            "top_mount_only": true
+          }
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/fixed_monitor_panel/fixed_monitor_panel.scad",
       "scadParts": [
         "assembly",
         "makerpanel",
         "bottom"
       ],
-      "updated_at": "2026-12-03T01:31:38Z"
+      "updated_at": "2026-12-06T04:13:23Z"
     },
     {
       "slug": "generic_keyboard_panel",
@@ -65,7 +105,19 @@
         "makerpanel",
         "bottom"
       ],
-      "updated_at": "2026-11-25T18:40:17Z"
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
+      "updated_at": "2026-12-06T05:32:55Z"
     },
     {
       "slug": "iris_keyboard",
@@ -79,6 +131,24 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/iris_keyboard",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "Iris SE Ergonomic Keyboard Kit",
+          "url": "https://keeb.io/products/iris-se-kit",
+          "quantity": 1,
+          "notes": "Verify the keyboard revision, switch plate, PCB, and panel opening before assembly."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/iris_keyboard/IrisMakerPanel.scad",
       "scadParts": [
         "assembly",
@@ -88,7 +158,7 @@
       "scadAssets": [
         "IrisCutout.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:43:53Z"
     },
     {
       "slug": "joystick",
@@ -102,6 +172,32 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/joystick",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "SaiDian 4-axis joystick potentiometer",
+          "url": "https://a.co/d/0j8Pf0rt",
+          "notes": "Order one per joystick opening. Verify dimensions and wiring before assembly."
+        },
+        {
+          "name": "E-Stop",
+          "url": "https://a.co/d/08Uz9oHH",
+          "quantity": 1,
+          "notes": "Optional when the e-stop opening is enabled. Verify the mounting diameter before fabrication.",
+          "when": {
+            "e_stop": true
+          }
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/joystick/design/joystick.scad",
       "scadParts": [
         "assembly",
@@ -113,33 +209,7 @@
         "images/ads1219-wiring.svg",
         "images/controller-wiring.svg"
       ],
-      "updated_at": "2026-11-25T18:40:17Z"
-    },
-    {
-      "slug": "keyboard",
-      "title": "Keyboard Layout Components",
-      "category": "Digital I/O",
-      "horizontalPitch": null,
-      "verticalUnits": null,
-      "contributor": "Ranch Hand Robotics",
-      "description": "Cherry MX switch, stabilizer, and keycap geometry for keyboard layout prototyping, plus a Kinst MF34-inspired keycap arrangement.",
-      "thumbnail": "images/makerpanel.png",
-      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/keyboard",
-      "buy_url": "",
-      "issue_number": 0,
-      "scadFile": "examples/keyboard/cmx.scad",
-      "scadParts": [
-        "mx_footprint_2d",
-        "mx_footprint_3d",
-        "mx_footprint_stab_2d",
-        "mx_footprint_stab_3d",
-        "mx_stabilizer_foot_2d",
-        "mx_stabilizer_foot_3d",
-        "mx_switch_3d",
-        "mx_keycap_3d",
-        "mx_wide_keycap_3d"
-      ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T05:32:55Z"
     },
     {
       "slug": "lilygo_screen_4_7_s3",
@@ -153,6 +223,24 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/lilygo_screen_4_7_s3",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "LILYGO T5 4.7-inch e-Paper",
+          "url": "https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3",
+          "quantity": 1,
+          "notes": "Verify the display revision, dimensions, ribbon routing, and attachment method before assembly."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/lilygo_screen_4_7_s3/lilygo_screen.scad",
       "scadParts": [
         "assembly",
@@ -160,7 +248,7 @@
         "lilygo_pcb",
         "makerpanel"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:41:53Z"
     },
     {
       "slug": "lilygo_t-encoder-pro",
@@ -174,11 +262,29 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/lilygo_t-encoder-pro",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "LILYGO T-Encoder Pro",
+          "url": "https://lilygo.cc/en-us/products/t-encoder-pro",
+          "quantity": 1,
+          "notes": "Verify housing fit, PCB clearance, and attachment method before assembly."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad",
       "scadParts": [
         "makerpanel"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:42:37Z"
     },
     {
       "slug": "rail_panel",
@@ -197,27 +303,19 @@
         "makerpanel",
         "rail_panel_2d"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
-    },
-    {
-      "slug": "measure",
-      "title": "Measurement Gauge",
-      "category": "Tools",
-      "horizontalPitch": 35,
-      "verticalUnits": 4,
-      "contributor": "Ranch Hand Robotics",
-      "description": "Printable MakerPanel, MakerRail, and rack measurement references with raised ticks and labels for checking dimensions and mounting positions.",
-      "thumbnail": "images/makerpanel.png",
-      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/measure",
-      "buy_url": "",
-      "issue_number": 0,
-      "scadFile": "examples/measure/measure.scad",
-      "scadParts": [
-        "makerpanel",
-        "rail",
-        "rack"
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:13:23Z"
     },
     {
       "slug": "mount_panel",
@@ -236,7 +334,19 @@
         "makerpanel",
         "panel_2d"
       ],
-      "updated_at": "2026-12-02T02:56:10Z"
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
+      "updated_at": "2026-12-06T04:13:23Z"
     },
     {
       "slug": "mouse_panel",
@@ -256,7 +366,19 @@
         "mousepad_panel_laser",
         "assembly"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
+      "updated_at": "2026-12-06T04:13:23Z"
     },
     {
       "slug": "power_panel",
@@ -270,12 +392,41 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/power_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "IEC C14 power inlet",
+          "url": "https://a.co/d/0bVBLXbD",
+          "quantity": 1,
+          "notes": "Verify cutout dimensions, mounting-hole spacing, and electrical ratings before assembly.",
+          "when": {
+            "type": "AC Computer Power cable"
+          }
+        },
+        {
+          "name": "PowerPole 45",
+          "url": "https://a.co/d/0dKUi6iA",
+          "notes": "Verify housing dimensions, retention, and electrical ratings for your application.",
+          "when": {
+            "type": "Anderson Powerpole"
+          }
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/power_panel/PowerPanel.scad",
       "scadParts": [
         "makerpanel",
         "panel_2d"
       ],
-      "updated_at": "2026-09-15T00:00:00Z"
+      "updated_at": "2026-12-06T04:58:06Z"
     },
     {
       "slug": "prime79_panel",
@@ -289,13 +440,31 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/prime79_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "Yushakobo Primer79 Kit",
+          "url": "https://shop.yushakobo.jp/en/products/5384?_pos=1&_sid=0b85b6b17&_ss=r",
+          "quantity": 1,
+          "notes": "Verify the keyboard outline, PCB, and mounting method before assembly."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/prime79_panel/prime97_panel.scad",
       "scadParts": [
         "assembly",
         "makerpanel",
         "prime79_keyboard_laser"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:47:14Z"
     },
     {
       "slug": "Antenna",
@@ -309,6 +478,23 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/Antenna",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "Bulkhead Mount WiFi Antenna",
+          "url": "https://a.co/d/0h9J7tWx",
+          "notes": "Order one per WiFi antenna connection. Verify connector type, mounting dimensions, and frequency compatibility for your radio."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/Antenna/antenna.scad",
       "scadParts": [
         "assembly",
@@ -318,7 +504,7 @@
       "scadAssets": [
         "antenna.panel_2d.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T05:06:10Z"
     },
     {
       "slug": "streamdeck_panel",
@@ -332,13 +518,52 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/streamdeck_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "Elgato Stream Deck Module (6 keys)",
+          "url": "https://www.elgato.com/us/en/p/stream-deck-module-6-keys",
+          "quantity": 1,
+          "notes": "Verify the module revision and dimensions before fabrication.",
+          "when": {
+            "module_type": "6_key"
+          }
+        },
+        {
+          "name": "Elgato Stream Deck Module (15 classic keys)",
+          "url": "https://www.elgato.com/us/en/p/stream-deck-module-15-keys",
+          "quantity": 1,
+          "notes": "Verify the module revision and dimensions before fabrication.",
+          "when": {
+            "module_type": "15_key"
+          }
+        },
+        {
+          "name": "Elgato Stream Deck Module (32 keys)",
+          "url": "https://www.elgato.com/us/en/p/stream-deck-module-32-keys",
+          "quantity": 1,
+          "notes": "Verify the module revision and dimensions before fabrication.",
+          "when": {
+            "module_type": "32_key"
+          }
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/streamdeck_panel/streamdeck_panel.scad",
       "scadParts": [
         "assembly",
         "makerpanel",
         "bottom"
       ],
-      "updated_at": "2026-11-25T18:40:17Z"
+      "updated_at": "2026-12-06T04:13:23Z"
     },
     {
       "slug": "stud_compatible_panel",
@@ -357,7 +582,19 @@
         "makerpanel",
         "panel_2d"
       ],
-      "updated_at": "2026-11-25T18:40:17Z"
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
+      "updated_at": "2026-12-06T04:13:23Z"
     },
     {
       "slug": "switch_panel",
@@ -371,6 +608,23 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/switch_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "Guarded switches",
+          "url": "https://a.co/d/0hwwCCa1",
+          "notes": "Order one per switch opening. Verify mounting diameter, body clearance, and electrical ratings for your application."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/switch_panel/switch_panel.scad",
       "scadParts": [
         "assembly",
@@ -380,7 +634,7 @@
       "scadAssets": [
         "switch_panel.panel_2d.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:49:20Z"
     },
     {
       "slug": "trackball_panel",
@@ -394,6 +648,24 @@
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/trackball_panel",
       "buy_url": "",
       "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "meishi Trackball Module",
+          "url": "https://aki27.booth.pm/items/4235146",
+          "quantity": 1,
+          "notes": "Verify module dimensions, mounting-hole spacing, and attachment hardware before assembly."
+        },
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadFile": "examples/trackball_panel/trackball_panel.scad",
       "scadParts": [
         "makerpanel",
@@ -405,7 +677,7 @@
         "trackball_panel.footprint.svg",
         "trackball_panel.panel_2d.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:48:22Z"
     },
     {
       "slug": "vent_panel",
@@ -424,10 +696,22 @@
         "makerpanel",
         "panel_2d"
       ],
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://a.co/d/0g53iKBS",
+          "notes": "Order one per rail mounting hole. Verify the nut body fits your rail profile."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://a.co/d/0doZaJv7",
+          "notes": "Order one per rail mounting hole. Verify screw length and head fit for your panel and rail."
+        }
+      ],
       "scadAssets": [
         "VentPanel.panel_2d.svg"
       ],
-      "updated_at": "2026-09-12T05:35:24Z"
+      "updated_at": "2026-12-06T04:13:23Z"
     }
   ]
 }

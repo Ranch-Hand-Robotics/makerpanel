@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from collections import defaultdict
 from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -15,6 +16,18 @@ EXAMPLES_DIR = Path('examples')
 GALLERY_JSON_PATH = Path('docs/gallery.json')
 EXAMPLE_PANEL_URL_PREFIX = 'https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/'
 DEFAULT_EXAMPLE_THUMBNAIL = 'images/makerpanel.png'
+DEFAULT_PANEL_HARDWARE = [
+    {
+        'name': 'M3 T Nuts',
+        'url': 'https://a.co/d/0g53iKBS',
+        'notes': 'Order one per rail mounting hole. Verify the nut body fits your rail profile.',
+    },
+    {
+        'name': 'M3-0.5x8mm Flat Head Screws',
+        'url': 'https://a.co/d/0doZaJv7',
+        'notes': 'Order one per rail mounting hole. Verify screw length and head fit for your panel and rail.',
+    },
+]
 
 # Metadata for built-in examples that live under /examples.
 EXAMPLE_OVERRIDES = {
@@ -225,6 +238,12 @@ def _read_example_metadata(slug):
         raise ValueError(f'{filepath}: front matter must be a YAML mapping')
 
     result = {}
+    for key in ('gallery', 'railMountingHardware'):
+        if key in metadata:
+            value = metadata[key]
+            if not isinstance(value, bool):
+                raise ValueError(f'{filepath}: {key} must be a boolean')
+            result[key] = value
     for key in ('title', 'description', 'category', 'contributor'):
         value = metadata.get(key)
         if value is None:
@@ -241,6 +260,53 @@ def _read_example_metadata(slug):
                 or not math.isfinite(value) or value <= 0):
             raise ValueError(f'{filepath}: {key} must be a positive finite number')
         result[key] = value
+    items = metadata.get('otherItemsNeeded')
+    if items is not None:
+        if not isinstance(items, list):
+            raise ValueError(f'{filepath}: otherItemsNeeded must be a list')
+        result['otherItemsNeeded'] = []
+        for index, item in enumerate(items):
+            location = f'{filepath}: otherItemsNeeded[{index}]'
+            if not isinstance(item, dict):
+                raise ValueError(f'{location} must be a mapping')
+            normalized = {}
+            for key in ('name', 'url'):
+                value = item.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    raise ValueError(f'{location}: {key} must be non-empty text')
+                normalized[key] = value.strip()
+            try:
+                url = urlsplit(normalized['url'])
+                url.port
+            except ValueError as error:
+                raise ValueError(f'{location}: invalid purchase URL') from error
+            if (url.scheme not in ('http', 'https') or not url.hostname
+                    or url.username is not None or url.password is not None
+                    or re.search(r'\s', normalized['url'])):
+                raise ValueError(f'{location}: url must be an absolute HTTP(S) purchase link')
+            quantity = item.get('quantity')
+            if quantity is not None:
+                if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+                    raise ValueError(f'{location}: quantity must be a positive integer')
+                normalized['quantity'] = quantity
+            notes = item.get('notes')
+            if notes is not None:
+                if not isinstance(notes, str):
+                    raise ValueError(f'{location}: notes must be text')
+                if notes.strip():
+                    normalized['notes'] = notes.strip()
+            condition = item.get('when')
+            if condition is not None:
+                if not isinstance(condition, dict) or not condition:
+                    raise ValueError(f'{location}: when must be a non-empty parameter mapping')
+                for name, value in condition.items():
+                    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_$][\w$]*', name):
+                        raise ValueError(f'{location}: when must use valid parameter names')
+                    if (not isinstance(value, (str, bool, int, float))
+                            or isinstance(value, (int, float)) and not math.isfinite(value)):
+                        raise ValueError(f'{location}: when values must be text, booleans, or finite numbers')
+                normalized['when'] = condition
+            result['otherItemsNeeded'].append(normalized)
     return result
 
 
@@ -268,12 +334,20 @@ def _build_example_entry(slug, existing_entry=None):
         'issue_number': 0
     }
 
+    if 'otherItemsNeeded' in override:
+        entry['otherItemsNeeded'] = override['otherItemsNeeded']
+
     if scad_file:
         entry['scadFile'] = scad_file
 
     scad_parts = _find_scad_parts(scad_file)
     if scad_parts:
         entry['scadParts'] = scad_parts
+    if override.get('railMountingHardware', 'makerpanel' in scad_parts):
+        entry['otherItemsNeeded'] = [
+            *entry.get('otherItemsNeeded', []),
+            *(dict(item) for item in DEFAULT_PANEL_HARDWARE),
+        ]
 
     scad_assets = _find_scad_assets(slug)
     if scad_assets:
@@ -321,6 +395,11 @@ def sync_examples_into_gallery_json():
     if not example_slugs:
         print('MkDocs hook: no example directories found, skipping gallery.json example sync.')
         return
+
+    example_slugs = [
+        slug for slug in example_slugs
+        if _read_example_metadata(slug).get('gallery', True)
+    ]
 
     entry_by_slug = {entry.get('slug'): entry for entry in panels if isinstance(entry, dict) and entry.get('slug')}
 

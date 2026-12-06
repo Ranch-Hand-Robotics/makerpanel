@@ -3,6 +3,11 @@ title: LilyGo T-Encoder Pro Panel
 category: Analog Control
 description: >-
   Panel with aLilyGo T-Encoder Pro rotary encoder.
+otherItemsNeeded:
+  - name: LILYGO T-Encoder Pro
+    url: https://lilygo.cc/en-us/products/t-encoder-pro
+    quantity: 1
+    notes: Verify housing fit, PCB clearance, and attachment method before assembly.
 ---
 
 # LilyGo T-Encoder Pro Panel

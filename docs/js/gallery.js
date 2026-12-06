@@ -1,5 +1,6 @@
 import { selectPanels, safeUrl, panelSize } from './gallery-data.mjs';
 import { thumbnailVariants } from './gallery-thumbnails.mjs';
+import { customizerUrl } from './customizer-data.mjs';
 
 const root = document.querySelector('#gallery-root');
 const form = document.querySelector('#gallery-filters');
@@ -42,7 +43,8 @@ function blueprint(panel) {
 function card(panel) {
   const title = panel.title || panel.slug || 'Untitled panel';
   const article = element('article', 'panel-card');
-  const href = safeUrl(panel.panel_url, fallback, location.href);
+  const sourceHref = safeUrl(panel.panel_url, fallback, location.href);
+  const href = customizerUrl(panel, location.href) || sourceHref;
   const visual = element('a', 'panel-card__image');
   visual.href = href;
   visual.setAttribute('aria-label', `Explore ${title}`);
@@ -68,7 +70,7 @@ function card(panel) {
   heading.append(link);
   const bottom = element('div', 'panel-card__bottom');
   const source = element('a', '', 'Explore files ↗');
-  source.href = href;
+  source.href = sourceHref;
   bottom.append(element('span', '', panelSize(panel)), source);
   body.append(element('span', 'panel-card__category', panel.category || 'Other'), heading,
     element('p', '', panel.description || 'Explore the design and source files for this panel.'), bottom);

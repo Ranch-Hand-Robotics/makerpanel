@@ -3,6 +3,16 @@ title: Joystick Control Panel
 category: Analog Control
 description: >-
   Panel for one or more SaiDian 4 Axis Joystick Components.
+otherItemsNeeded:
+  - name: SaiDian 4-axis joystick potentiometer
+    url: https://a.co/d/0j8Pf0rt
+    notes: Order one per joystick opening. Verify dimensions and wiring before assembly.
+  - name: E-Stop
+    url: https://a.co/d/08Uz9oHH
+    quantity: 1
+    when:
+      e_stop: true
+    notes: Optional when the e-stop opening is enabled. Verify the mounting diameter before fabrication.
 ---
 
 # Joystick Control Panel

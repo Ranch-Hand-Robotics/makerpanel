@@ -37,6 +37,8 @@ To view the documentation locally:
 ```bash
 # Install dependencies
 python -m pip install -r requirements.txt
+npm ci
+npm run customizer:build
 
 # Serve locally
 python -m mkdocs serve
@@ -50,6 +52,7 @@ Open the local address printed by MkDocs.
 ### Working on the website
 
 - `theme/main.html`: shared navigation, footer, and documentation layout.
+    Navigation links remain visible at all screen sizes and wrap on narrow screens.
 - `theme/home.html`: editorial homepage; metadata lives in `docs/index.md`.
 - `theme/assembly.svg`: original, illustrative hardware assembly, not a CAD
     drawing. Its exploded view is enhanced by `docs/js/site.js`.
@@ -59,6 +62,9 @@ Open the local address printed by MkDocs.
     JavaScript, the palette follows the operating system.
 - `docs/gallery.md` and `docs/js/gallery.js`: searchable gallery. Filters can be
     shared using `?q=keyboard`, `?category=Digital%20I%2FO`, and `?sort=width`.
+- `docs/customizer.md` and `docs/js/customizer.js`: themed OpenSCAD parameter
+    controls, 3D preview, and browser-only STL/SVG ZIP downloads. OpenSCAD gallery
+    cards navigate here; the source-file link remains available.
 - `.github/hooks.py`: existing build hook synchronizes the gallery catalog
     from `examples/`; a build can update `docs/gallery.json`.
 
@@ -85,11 +91,37 @@ contributor: Ranch Hand Robotics
 ```
 
 - Supported fields: `title`, `description`, `category`, `contributor`,
-    `horizontalPitch`, and `verticalUnits`. All are optional.
+    `horizontalPitch`, `verticalUnits`, `otherItemsNeeded`, and
+    `railMountingHardware`, and `gallery`. All are optional.
+- Set `gallery: false` to keep an example's source in the repository without
+    listing it in the website gallery or packaging it as a customizer model.
+    Omit this field or set it to `true` to include the example. The value must
+    be a YAML boolean. Catalog sync removes previously published entries for
+    excluded examples; thumbnail generation removes their generated previews.
 - Text fields must be strings. Use `>-` for a folded multiline description;
     descriptions are plain text, not rendered Markdown.
 - HP/U values must be positive YAML numbers, not quoted strings. Omit them
     to keep existing defaults or automatic SCAD dimension discovery.
+- `otherItemsNeeded` is a list of purchase items shown below the panel preview
+    in the customizer. Each item requires `name` and an absolute HTTP(S) `url`;
+    optional `quantity` must be a positive integer and `notes` must be plain text.
+    Optional `when` maps customizer parameter names to exact string, boolean,
+    or numeric values. All conditions must match to show the item; items without
+    conditions always appear. The list updates with parameter changes and resets.
+    Links open in a new tab and carry `sponsored`, `noopener`, and `noreferrer`.
+    A visible disclosure explains that Ranch Hand Robotics may earn affiliate
+    commissions through MakerPanel.tech at no additional cost to the buyer.
+    Omit the list or set it to `[]` to remove panel-specific items.
+- Examples whose source-derived parts include `makerpanel` automatically receive
+    shared M3 T-nut and M3-0.5x8mm flat-head screw purchase links, in addition to
+    their own items. Shared products are maintained in `.github/hooks.py`.
+    Set `railMountingHardware: false` for non-mounting references such as the
+    measurement gauge; set it to `true` to opt in a mounting design with another
+    part name. The value must be a YAML boolean. To hide the section entirely,
+    disable shared hardware and omit the panel-specific list.
+    Check rail-profile compatibility, screw length, and head fit before ordering.
+    Clamshell fasteners remain panel-specific; a self-tapping screw is not a
+    substitute for a modeled through-bolt and nut connection.
 - README values override the built-in metadata in `.github/hooks.py`.
     Missing, null, or blank text fields retain the defaults. Examples without
     front matter continue working unchanged; ordinary README prose is not parsed.
@@ -102,6 +134,60 @@ Run `npm run catalog` after editing metadata, or build the website; both
 extract it into `docs/gallery.json`. Do not hand-edit generated example entries.
 Thumbnail/source selection remains in `thumbnails.config.json`; README metadata
 does not change CAD geometry or thumbnail rendering settings.
+
+Example purchase-item metadata:
+
+```yaml
+otherItemsNeeded:
+  - name: SaiDian 4-axis joystick potentiometer
+    url: https://a.co/d/0j8Pf0rt
+    notes: Order one per joystick opening. Verify dimensions before assembly.
+```
+
+Example configuration-dependent item:
+
+```yaml
+otherItemsNeeded:
+  - name: Elgato Stream Deck Module (6 keys)
+    url: https://www.elgato.com/us/en/p/stream-deck-module-6-keys
+    quantity: 1
+    when:
+      module_type: 6_key
+```
+
+### Browser customizer
+
+Run `npm run customizer:build` before MkDocs preview or a standalone strict
+build, and again after changing model sources or dependencies. This packages
+pinned npm runtime assets and each local gallery model's includes and imported
+assets into ignored `docs/generated/customizer/` files. No sibling checkout,
+CDN, API, or payment service is required. Submodules must be initialized.
+`npm run build` and the deployment workflow include this step.
+
+Part selectors come from the catalog's source-derived `scadParts`. Users select
+parts and can change STL/SVG format individually. `_2d`, `_laser`, and matching
+catalog SVG assets default to SVG; assemblies and previews start unchecked.
+Parameter comments are used as control labels, with readable names when no
+comment exists. String option lists, including single-option lists, are dropdowns.
+Parameter edits automatically rerender after a short typing delay; the preview
+shows a wait cursor and progress overlay while working. Update preview remains
+available for manual retries. Successful previews dismiss the status block;
+errors and download progress remain visible.
+The manufacturing worker uses full CSG rendering rather than OpenSCAD preview
+mode, rejects compiler errors, and creates no download if any selected part
+fails. Each render has a five-minute timeout. 2D profiles preview as SVG;
+3D parts have an interactive camera. ZIPs include `parameters.json` for reproducibility
+and `ATTRIBUTION.txt` with the design's source link, original README, and relevant
+source/dependency license notices. Preserve these notices when sharing exports;
+individual designs may have different licenses from the shared MakerPanel library.
+
+The customizer redistributes OpenSCAD WASM under GPL-2.0-or-later, separately
+from MakerPanel's MIT license. The page links to the bundled OpenSCAD license
+and the pinned `openscad-wasm-prebuilt` package's source information.
+
+Run `npm run test:customizer:browser` (after installing Playwright Chromium)
+to verify real WASM previews, local dependencies, a mixed STL/SVG ZIP, exported
+dimensions, parameter snapshots, mobile layout, and theme switching.
 
 `npm test` includes the metadata tests and requires the Python dependencies
 from `requirements.txt`. Run only these tests with `npm run test:metadata`.

@@ -3,6 +3,11 @@ title: LilyGo 4.7-inch S3 Display Panel
 category: Visual Feedback
 description: >-
   Mounting panel for a LilyGo 4.7-inch S3 display.
+otherItemsNeeded:
+  - name: LILYGO T5 4.7-inch e-Paper
+    url: https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3
+    quantity: 1
+    notes: Verify the display revision, dimensions, ribbon routing, and attachment method before assembly.
 ---
 
 # LilyGo 4.7-inch S3 Display Panel

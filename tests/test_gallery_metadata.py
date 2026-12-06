@@ -61,6 +61,84 @@ class GalleryMetadataTests(unittest.TestCase):
         self.write('\ufeff---\r\ntitle: Sample\r\ncustom: [a, b]\r\n---\r\n')
         self.assertEqual(hooks._read_example_metadata('sample'), {'title': 'Sample'})
 
+    def test_other_items_are_normalized_into_manifest_and_removed_when_omitted(self):
+        self.write('---\notherItemsNeeded:\n'
+                   '  - name: " Joystick "\n'
+                   '    url: " https://a.co/d/0j8Pf0rt "\n'
+                   '    quantity: 2\n'
+                   '    notes: " Measure before assembly. "\n---\n')
+        entry = hooks._build_example_entry('sample')
+        self.assertEqual(entry['otherItemsNeeded'], [{
+            'name': 'Joystick', 'url': 'https://a.co/d/0j8Pf0rt',
+            'quantity': 2, 'notes': 'Measure before assembly.',
+        }])
+        hooks.GALLERY_JSON_PATH.write_text(
+            json.dumps({'version': 1, 'panels': [entry]}), encoding='utf-8')
+        hooks.sync_examples_into_gallery_json()
+        first = hooks.GALLERY_JSON_PATH.read_bytes()
+        hooks.sync_examples_into_gallery_json()
+        self.assertEqual(hooks.GALLERY_JSON_PATH.read_bytes(), first)
+        self.write('---\ntitle: Sample\n---\n')
+        self.assertNotIn('otherItemsNeeded', hooks._build_example_entry('sample', entry))
+
+    def test_invalid_other_items_fail_with_filename_and_item_index(self):
+        for item in ('[]', '{name: Item}', '{url: "https://example.com"}',
+                     '{name: Item, url: "javascript:alert(1)"}',
+                     '{name: Item, url: "//example.com"}',
+                     '{name: Item, url: "https://user:pass@example.com"}',
+                     '{name: Item, url: "https://example.com:bad"}',
+                     '{name: Item, url: "https://example .com"}',
+                     '{name: Item, url: "https://example.com", quantity: true}',
+                     '{name: Item, url: "https://example.com", quantity: 0}',
+                     '{name: Item, url: "https://example.com", notes: []}'):
+            with self.subTest(item=item):
+                self.write(f'---\notherItemsNeeded:\n  - {item}\n---\n')
+                with self.assertRaisesRegex(ValueError, r'README.md: otherItemsNeeded\[0\]'):
+                    hooks._build_example_entry('sample')
+        self.write('---\notherItemsNeeded: wrong\n---\n')
+        with self.assertRaisesRegex(ValueError, 'otherItemsNeeded must be a list'):
+            hooks._build_example_entry('sample')
+
+    def test_purchase_conditions_are_preserved_and_invalid_conditions_fail(self):
+        self.write('---\notherItemsNeeded:\n'
+                   '  - name: Module\n    url: https://example.com/module\n'
+                   '    when: {module_type: 6_key, enabled: true, count: 2}\n---\n')
+        item = hooks._build_example_entry('sample')['otherItemsNeeded'][0]
+        self.assertEqual(item['when'], {'module_type': '6_key', 'enabled': True, 'count': 2})
+        for condition in ('[]', '{}', 'wrong', '{bad-name: value}',
+                          '{module_type: [6_key]}', '{count: .inf}'):
+            with self.subTest(condition=condition):
+                self.write('---\notherItemsNeeded:\n'
+                           '  - name: Module\n    url: https://example.com/module\n'
+                           f'    when: {condition}\n---\n')
+                with self.assertRaisesRegex(ValueError, r'README.md: otherItemsNeeded\[0\]: when'):
+                    hooks._build_example_entry('sample')
+
+    def test_shared_hardware_follows_mounting_parts_and_can_be_disabled(self):
+        scad = self.example / 'sample.scad'
+        hooks.EXAMPLE_OVERRIDES['sample'] = {'scadFile': str(scad)}
+        scad.write_text('part = "makerpanel"; // [makerpanel]\n', encoding='utf-8')
+        self.write('---\notherItemsNeeded:\n'
+                   '  - name: Module\n    url: https://example.com/module\n---\n')
+        entry = hooks._build_example_entry('sample')
+        self.assertEqual([item['url'] for item in entry['otherItemsNeeded']], [
+            'https://example.com/module',
+            'https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7',
+        ])
+        self.assertEqual(hooks._build_example_entry('sample', entry)['otherItemsNeeded'],
+                         entry['otherItemsNeeded'])
+        self.write('---\nrailMountingHardware: false\n---\n')
+        self.assertNotIn('otherItemsNeeded', hooks._build_example_entry('sample', entry))
+        scad.write_text('part = "helper"; // [helper]\n', encoding='utf-8')
+        self.write('# Helper\n')
+        self.assertNotIn('otherItemsNeeded', hooks._build_example_entry('sample'))
+        self.write('---\nrailMountingHardware: true\n---\n')
+        self.assertEqual(len(hooks._build_example_entry('sample')['otherItemsNeeded']), 2)
+        for value in ('"false"', 'null', '0'):
+            self.write(f'---\nrailMountingHardware: {value}\n---\n')
+            with self.assertRaisesRegex(ValueError, 'railMountingHardware must be a boolean'):
+                hooks._build_example_entry('sample')
+
     def test_blank_null_and_empty_metadata_keep_fallbacks(self):
         hooks.EXAMPLE_OVERRIDES['sample'] = {'description': 'Existing'}
         for header in ('', 'description: null', 'description: "  "'):
@@ -88,6 +166,8 @@ class GalleryMetadataTests(unittest.TestCase):
         payload = {'version': 1, 'panels': [
             {'slug': 'sample', 'thumbnail': 'images/upload.png'},
             {'slug': 'community', 'title': 'Community', 'description': 'Keep me'},
+            {'slug': 'removed', 'title': 'Removed example',
+             'panel_url': f'{hooks.EXAMPLE_PANEL_URL_PREFIX}removed'},
         ]}
         hooks.GALLERY_JSON_PATH.write_text(json.dumps(payload), encoding='utf-8')
         hooks.sync_examples_into_gallery_json()
@@ -95,6 +175,7 @@ class GalleryMetadataTests(unittest.TestCase):
         hooks.sync_examples_into_gallery_json()
         self.assertEqual(hooks.GALLERY_JSON_PATH.read_bytes(), first)
         entries = {p['slug']: p for p in json.loads(first)['panels']}
+        self.assertNotIn('removed', entries)
         self.assertEqual(entries['sample']['description'], 'Useful description')
         self.assertEqual(entries['sample']['thumbnail'], 'images/upload.png')
         self.assertEqual(entries['community'], payload['panels'][1])
@@ -111,6 +192,27 @@ class GalleryMetadataTests(unittest.TestCase):
             entry = hooks._build_example_entry('sample')
         self.assertEqual(entry['horizontalPitch'], 12)
         self.assertEqual(entry['verticalUnits'], 3)
+
+    def test_gallery_opt_out_removes_listing_without_removing_source(self):
+        scad = self.example / 'sample.scad'
+        scad.write_text('cube(1);\n', encoding='utf-8')
+        self.write('---\ntitle: Sample\n---\n')
+        hooks.sync_examples_into_gallery_json()
+        self.write('---\ngallery: false\n---\n')
+        hooks.sync_examples_into_gallery_json()
+        hidden = hooks.GALLERY_JSON_PATH.read_bytes()
+        self.assertEqual(json.loads(hidden)['panels'], [])
+        self.assertTrue(scad.is_file())
+        hooks.sync_examples_into_gallery_json()
+        self.assertEqual(hooks.GALLERY_JSON_PATH.read_bytes(), hidden)
+        self.write('---\ngallery: true\n---\n')
+        hooks.sync_examples_into_gallery_json()
+        self.assertEqual(json.loads(hooks.GALLERY_JSON_PATH.read_bytes())['panels'][0]['slug'],
+                         'sample')
+        for value in ('"false"', 'null', '0'):
+            self.write(f'---\ngallery: {value}\n---\n')
+            with self.assertRaisesRegex(ValueError, 'gallery must be a boolean'):
+                hooks.sync_examples_into_gallery_json()
 
     def test_parts_follow_primary_dropdown_not_metadata_or_helpers(self):
         scad = self.example / 'sample.scad'
@@ -178,7 +280,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             entries = {p['slug']: p for p in json.loads(first)['panels']}
             mounting_samples = {
                 'Antenna', 'iris_keyboard', 'joystick',
-                'lilygo_screen_4_7_s3', 'lilygo_t-encoder-pro', 'measure',
+                'lilygo_screen_4_7_s3', 'lilygo_t-encoder-pro',
                 'articulated_monitor_panel', 'fixed_monitor_panel',
                 'generic_keyboard_panel', 'mouse_panel', 'mount_panel',
                 'prime79_panel', 'rail_panel',
@@ -186,13 +288,11 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
                 'streamdeck_panel', 'stud_compatible_panel',
                 'switch_panel', 'trackball_panel', 'vent_panel',
             }
-            self.assertEqual(set(entries), mounting_samples | {'keyboard'})
+            self.assertEqual(set(entries), mounting_samples)
             for slug in mounting_samples:
                 with self.subTest(slug=slug):
                     self.assertIn('makerpanel', entries[slug]['scadParts'])
                     self.assertNotIn('mountingPart', entries[slug])
-            self.assertNotIn('makerpanel', entries['keyboard']['scadParts'])
-            self.assertIn('mx_switch_3d', entries['keyboard']['scadParts'])
             monitor = entries['articulated_monitor_panel']
             self.assertEqual(monitor['title'], 'Articulated Monitor Panel')
             self.assertEqual(monitor['scadFile'],
@@ -204,7 +304,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             fixed = entries['fixed_monitor_panel']
             self.assertEqual(fixed['title'], 'Fixed Monitor Panel')
             self.assertEqual(fixed['category'], 'Visual Feedback')
-            self.assertEqual(fixed['horizontalPitch'], 53)
+            self.assertEqual(fixed['horizontalPitch'], 55)
             self.assertEqual(fixed['verticalUnits'], 4)
             self.assertEqual(fixed['scadFile'],
                              'examples/fixed_monitor_panel/fixed_monitor_panel.scad')

@@ -1,6 +1,8 @@
 ---
 title: Measurement Gauge
 category: Tools
+gallery: false
+railMountingHardware: false
 description: >-
   Printable MakerPanel, MakerRail, and rack measurement references with raised
   ticks and labels for checking dimensions and mounting positions.

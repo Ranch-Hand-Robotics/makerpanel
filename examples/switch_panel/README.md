@@ -3,6 +3,10 @@ title: Switch Panel
 category: Digital I/O
 description: >-
   MakerPanel for Guarded Switchs.
+otherItemsNeeded:
+  - name: Guarded switches
+    url: https://a.co/d/0hwwCCa1
+    notes: Order one per switch opening. Verify mounting diameter, body clearance, and electrical ratings for your application.
 ---
 
 # Switch Panel

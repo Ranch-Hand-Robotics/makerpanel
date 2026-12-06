@@ -28,6 +28,9 @@
   {% if page.file.src_uri == 'specification.md' %}
   <link rel="stylesheet" href="{{ 'css/specification.css' | url }}">
   {% endif %}
+  {% if page.file.src_uri == 'customizer.md' %}
+  <link rel="stylesheet" href="{{ 'css/customizer.css' | url }}">
+  {% endif %}
   <script src="{{ base_url }}/js/site.js" defer></script>
 </head>
 <body{% if page.is_homepage %} class="home-page"{% elif page.file.src_uri == 'gallery.md' %} class="gallery-page"{% else %} class="docs-page"{% endif %}>
@@ -37,7 +40,6 @@
       <a class="site-logo" href="{{ base_url }}/index.html" aria-label="{{ config.site_name }} home">
         {% include "wordmark.html" %}
       </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" hidden>Menu <span aria-hidden="true">+</span></button>
       <nav class="site-nav" id="main-nav" aria-label="Main navigation">
         {%- for item in nav %}
           {%- if item.children %}
@@ -73,13 +75,13 @@
     {% if page.is_homepage %}
     {% include "home.html" %}
     {% else %}
-    {% if page.file.src_uri != 'gallery.md' %}
+    {% if page.file.src_uri not in ['gallery.md', 'customizer.md'] %}
     <div class="docs-heading"><a href="{{ 'index.html' | url }}">MakerPanel</a><span>/</span><span>Field notes & documentation</span></div>
     <div class="docs-layout">
     <article class="prose">
     {% endif %}
     {{ page.content }}
-    {% if page.file.src_uri != 'gallery.md' %}
+    {% if page.file.src_uri not in ['gallery.md', 'customizer.md'] %}
     </article>
     <aside class="page-toc" aria-label="On this page">
       <span class="eyebrow">On this page</span>

@@ -4,6 +4,18 @@ category: Power
 description: >-
   MakerPanel with selectable paired powerCON, IEC C14, or keyed Anderson
   Powerpole cutouts, adapted from the Nomad rear interface.
+otherItemsNeeded:
+  - name: IEC C14 power inlet
+    url: https://a.co/d/0bVBLXbD
+    quantity: 1
+    notes: Verify cutout dimensions, mounting-hole spacing, and electrical ratings before assembly.
+    when:
+      type: AC Computer Power cable
+  - name: PowerPole 45
+    url: https://a.co/d/0dKUi6iA
+    notes: Verify housing dimensions, retention, and electrical ratings for your application.
+    when:
+      type: Anderson Powerpole
 ---
 
 # Power Panel

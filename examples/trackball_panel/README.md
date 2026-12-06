@@ -3,6 +3,11 @@ title: Trackball Panel
 category: Input
 description: >-
   Meishi trackball MakerPanel
+otherItemsNeeded:
+  - name: meishi Trackball Module
+    url: https://aki27.booth.pm/items/4235146
+    quantity: 1
+    notes: Verify module dimensions, mounting-hole spacing, and attachment hardware before assembly.
 ---
 
 # Trackball MakerPanel

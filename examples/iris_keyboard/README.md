@@ -3,6 +3,11 @@ title: Iris Keyboard Panel
 category: Input
 description: >-
   Panel for an Iris split keyboard.
+otherItemsNeeded:
+  - name: Iris SE Ergonomic Keyboard Kit
+    url: https://keeb.io/products/iris-se-kit
+    quantity: 1
+    notes: Verify the keyboard revision, switch plate, PCB, and panel opening before assembly.
 ---
 
 # Iris Keyboard Panel

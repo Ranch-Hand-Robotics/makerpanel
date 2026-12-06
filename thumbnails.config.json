@@ -16,11 +16,6 @@
     "lilygo_t-encoder-pro": {
       "image": "examples/lilygo_t-encoder-pro/design/lilygo_t-encoder-pro_screenshot.png",
       "scadFile": "examples/lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad"
-    },
-    "measure": { "image": "examples/measure/measure_screenshot.png" },
-    "keyboard": {
-      "scadFile": "examples/keyboard/kinst_mf34.scad",
-      "module": "kinst_mf34"
     }
   }
 }

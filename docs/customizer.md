@@ -1,0 +1,66 @@
+---
+title: Customize a design
+description: Customize open MakerPanel designs and download print-ready STL and laser-cut SVG parts, rendered entirely in your browser.
+---
+
+<section class="customizer-heading">
+  <a class="text-link" href="gallery.html">Back to the parts bin</a>
+  <p class="eyebrow">OPEN DESIGNS / MAKE IT YOURS</p>
+  <h1 id="model-title">Customize a design.</h1>
+  <p id="model-description">Choose an OpenSCAD design from the gallery to get started.</p>
+  <a id="model-source" class="text-link" hidden>Explore source files</a>
+</section>
+<div id="customizer-status" role="status" aria-live="polite">Opening the customizer...</div>
+<div id="customizer-workspace" class="customizer-workspace" hidden>
+  <section class="customizer-preview" aria-label="Model preview">
+    <div id="preview-viewport" class="customizer-viewport" aria-busy="false">
+      <canvas id="renderCanvas" aria-label="Interactive 3D model preview" tabindex="0"></canvas>
+      <img id="svg-preview" alt="Rendered 2D profile" hidden>
+      <div id="preview-progress" class="customizer-preview-progress" role="status" hidden>
+        <span>Rendering preview...</span>
+        <progress aria-label="Rendering preview"></progress>
+      </div>
+    </div>
+    <div class="customizer-camera">
+      <button id="reset-camera" type="button">Reset view</button>
+      <span>Drag to orbit / right-drag to pan / scroll to zoom</span>
+    </div>
+    <p>2D outputs are shown as SVG profiles. Downloads retain their original dimensions in millimeters.</p>
+    <section id="other-items-needed" class="customizer-other-items" aria-labelledby="other-items-title" hidden>
+      <h2 id="other-items-title">Other items needed</h2>
+      <p class="affiliate-disclosure">Some links are affiliate links. Ranch Hand Robotics may earn a commission from purchases made through MakerPanel.tech, at no additional cost to you.</p>
+      <ul id="other-items-list"></ul>
+    </section>
+  </section>
+  <form id="customizer-form" class="customizer-controls">
+    <fieldset id="customizer-fields">
+      <legend>Shape your design</legend>
+      <div id="parameter-controls"></div>
+      <div class="customizer-actions">
+        <button class="button button-dark" id="update-preview" type="submit">Update preview</button>
+        <button id="reset-parameters" type="button">Reset parameters</button>
+      </div>
+      <fieldset class="customizer-parts">
+        <legend>Choose parts to download</legend>
+        <p>Select the parts you need and their output format. Assembly views are unchecked by default.</p>
+        <div id="download-parts"></div>
+      </fieldset>
+      <button class="button button-dark" id="download-zip" type="button">Render &amp; download ZIP</button>
+      <p>No account, payment, or server rendering. Each selected part is rendered with OpenSCAD WASM and zipped on your device. Complex parts may take several minutes.</p>
+    </fieldset>
+  </form>
+</div>
+<dialog id="download-progress" class="customizer-progress" aria-labelledby="download-progress-title" aria-describedby="download-progress-help">
+  <h2 id="download-progress-title" tabindex="-1" autofocus>Preparing your parts</h2>
+  <progress aria-label="Rendering and packaging parts"></progress>
+  <p id="download-progress-message" role="status" aria-live="polite">Starting OpenSCAD...</p>
+  <p id="download-progress-help">Rendering and ZIP creation run on your device. Complex parts may take several minutes. Keep this page open until your download is ready.</p>
+</dialog>
+<noscript><p>This customizer requires JavaScript and WebAssembly. You can still browse source files in the <a href="gallery.html">gallery</a> and render them in desktop OpenSCAD.</p></noscript>
+<p class="customizer-runtime-notice">Powered by <a href="https://github.com/Ranch-Hand-Robotics/babylon_ros">babylon_ros</a> and <a href="https://github.com/openscad/openscad">OpenSCAD</a>. OpenSCAD WASM is GPL-2.0-or-later; <a href="generated/customizer/OpenSCAD-COPYING.txt">license</a> and <a href="https://www.npmjs.com/package/openscad-wasm-prebuilt/v/1.2.0">runtime package and source information</a>.</p>
+<script src="generated/customizer/babylon.js"></script>
+<script src="generated/customizer/babylonjs.loaders.js"></script>
+<script src="js/customizer-runtime.js"></script>
+<script src="generated/customizer/ros.js"></script>
+<script src="generated/customizer/jszip.js"></script>
+<script type="module" src="js/customizer.js"></script>

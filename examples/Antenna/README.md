@@ -3,6 +3,10 @@ title: SDR Antenna Panel
 category: Connectivity
 description: >-
   SMA Antenna pass-through panel for SDR, WiFi, Bluetooth, Lora.
+otherItemsNeeded:
+  - name: Bulkhead Mount WiFi Antenna
+    url: https://a.co/d/0h9J7tWx
+    notes: Order one per WiFi antenna connection. Verify connector type, mounting dimensions, and frequency compatibility for your radio.
 ---
 
 # SDR Antenna Panel

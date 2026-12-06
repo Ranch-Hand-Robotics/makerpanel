@@ -4,6 +4,11 @@ category: Visual Feedback
 description: >-
   Articulated monitor support with pivoting braces, paired hook racks,
   a folding VESA plate, and IsoGrid panel skins.
+otherItemsNeeded:
+  - name: 13.3-Inch OLED Portable Monitor Touchscreen
+    url: https://a.co/d/07g29eUm
+    quantity: 1
+    notes: Verify monitor dimensions, mounting-hole spacing, and manufacturer-approved screw length before assembly.
 ---
 
 # Articulated monitor panel
