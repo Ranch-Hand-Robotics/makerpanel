@@ -8,6 +8,12 @@ otherItemsNeeded:
     url: https://lilygo.cc/products/t5-4-7-inch-e-paper-v2-3
     quantity: 1
     notes: Verify the display revision, dimensions, ribbon routing, and attachment method before assembly.
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
 # LilyGo 4.7-inch S3 Display Panel

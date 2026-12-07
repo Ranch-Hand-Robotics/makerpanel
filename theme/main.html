@@ -95,13 +95,13 @@
 
   <footer class="site-footer" role="contentinfo">
     <div class="site-footer__inner">
-      <div><a class="site-logo" href="{{ 'index.html' | url }}" aria-label="MakerPanel.tech home">{% include "wordmark.html" %}</a><p>Make it yours. Build it forward.</p></div>
+      <div><a class="site-logo" href="{{ 'index.html' | url }}" aria-label="MakerPanel.tech home">{% include "wordmark.html" %}</a><p>Make it yours.</p></div>
       <div class="footer-links"><a href="{{ 'specification.html' | url }}">Specification</a><a href="{{ 'create-panel.html' | url }}">Start building</a>
       {%- if config.repo_url %}
       <a href="{{ config.repo_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>
       {%- endif %}
       </div>
-      <div class="footer-meta"><span>© {{ config.site_author }}</span><span>Open specification / MIT license</span></div>
+      <div class="footer-meta"><span>© {{ config.site_author }}</span></div>
     </div>
   </footer>
 

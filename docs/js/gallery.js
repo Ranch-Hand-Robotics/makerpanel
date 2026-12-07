@@ -1,4 +1,4 @@
-import { selectPanels, safeUrl, panelSize } from './gallery-data.mjs';
+import { selectPanels, safeUrl, panelSize, manufacturingNote } from './gallery-data.mjs';
 import { thumbnailVariants } from './gallery-thumbnails.mjs';
 import { customizerUrl } from './customizer-data.mjs';
 
@@ -74,6 +74,8 @@ function card(panel) {
   bottom.append(element('span', '', panelSize(panel)), source);
   body.append(element('span', 'panel-card__category', panel.category || 'Other'), heading,
     element('p', '', panel.description || 'Explore the design and source files for this panel.'), bottom);
+  const note = manufacturingNote(panel);
+  if (note) body.insertBefore(element('p', 'manufacturing-note', `Fabrication note: ${note}`), bottom);
   if (panel.buy_url) {
     const buy = element('a', 'panel-card__buy', 'Visit seller ↗');
     buy.href = safeUrl(panel.buy_url, fallback, location.href);

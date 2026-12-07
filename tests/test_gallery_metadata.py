@@ -99,6 +99,27 @@ class GalleryMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'otherItemsNeeded must be a list'):
             hooks._build_example_entry('sample')
 
+    def test_manufacturing_note_syncs_and_removal_preserves_external_notes(self):
+        self.write('---\nmanufacturingNote: >-\n'
+                   '  Laser-cut only;\n  not suitable for 3D printing.\n---\n')
+        entry = hooks._build_example_entry('sample')
+        self.assertEqual(entry['manufacturingNote'],
+                         'Laser-cut only; not suitable for 3D printing.')
+        external = {'slug': 'external', 'panel_url': 'https://example.com/panel',
+                    'manufacturingNote': 'Use sheet metal.'}
+        hooks.GALLERY_JSON_PATH.write_text(
+            json.dumps({'version': 1, 'panels': [entry, external]}), encoding='utf-8')
+        hooks.sync_examples_into_gallery_json()
+        first = hooks.GALLERY_JSON_PATH.read_bytes()
+        hooks.sync_examples_into_gallery_json()
+        self.assertEqual(hooks.GALLERY_JSON_PATH.read_bytes(), first)
+        self.write('# Sample\n')
+        hooks.sync_examples_into_gallery_json()
+        entries = {p['slug']: p for p in json.loads(
+            hooks.GALLERY_JSON_PATH.read_text(encoding='utf-8'))['panels']}
+        self.assertNotIn('manufacturingNote', entries['sample'])
+        self.assertEqual(entries['external'], external)
+
     def test_purchase_conditions_are_preserved_and_invalid_conditions_fail(self):
         self.write('---\notherItemsNeeded:\n'
                    '  - name: Module\n    url: https://example.com/module\n'
@@ -114,7 +135,7 @@ class GalleryMetadataTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, r'README.md: otherItemsNeeded\[0\]: when'):
                     hooks._build_example_entry('sample')
 
-    def test_shared_hardware_follows_mounting_parts_and_can_be_disabled(self):
+    def test_mounting_parts_only_show_explicit_purchase_items(self):
         scad = self.example / 'sample.scad'
         hooks.EXAMPLE_OVERRIDES['sample'] = {'scadFile': str(scad)}
         scad.write_text('part = "makerpanel"; // [makerpanel]\n', encoding='utf-8')
@@ -123,21 +144,16 @@ class GalleryMetadataTests(unittest.TestCase):
         entry = hooks._build_example_entry('sample')
         self.assertEqual([item['url'] for item in entry['otherItemsNeeded']], [
             'https://example.com/module',
-            'https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7',
         ])
         self.assertEqual(hooks._build_example_entry('sample', entry)['otherItemsNeeded'],
                          entry['otherItemsNeeded'])
-        self.write('---\nrailMountingHardware: false\n---\n')
+        self.write('# Mounting panel\n')
         self.assertNotIn('otherItemsNeeded', hooks._build_example_entry('sample', entry))
+        self.write('---\notherItemsNeeded: []\n---\n')
+        self.assertEqual(hooks._build_example_entry('sample', entry)['otherItemsNeeded'], [])
         scad.write_text('part = "helper"; // [helper]\n', encoding='utf-8')
         self.write('# Helper\n')
         self.assertNotIn('otherItemsNeeded', hooks._build_example_entry('sample'))
-        self.write('---\nrailMountingHardware: true\n---\n')
-        self.assertEqual(len(hooks._build_example_entry('sample')['otherItemsNeeded']), 2)
-        for value in ('"false"', 'null', '0'):
-            self.write(f'---\nrailMountingHardware: {value}\n---\n')
-            with self.assertRaisesRegex(ValueError, 'railMountingHardware must be a boolean'):
-                hooks._build_example_entry('sample')
 
     def test_blank_null_and_empty_metadata_keep_fallbacks(self):
         hooks.EXAMPLE_OVERRIDES['sample'] = {'description': 'Existing'}
@@ -149,7 +165,8 @@ class GalleryMetadataTests(unittest.TestCase):
     def test_invalid_metadata_fails_with_filename(self):
         for header in ('title: [bad', '- list', 'title: 123',
                        'description: false', 'category: [Tools]',
-                       'contributor: {}', 'verticalUnits: true',
+                       'contributor: {}', 'manufacturingNote: [laser]',
+                       'manufacturingNote: false', 'verticalUnits: true',
                        'horizontalPitch: "12"', 'verticalUnits: 0',
                        'horizontalPitch: -1', 'verticalUnits: .nan',
                        'verticalUnits: .inf', '!!python/object:unsafe {}'):

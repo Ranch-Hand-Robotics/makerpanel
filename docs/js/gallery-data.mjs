@@ -34,3 +34,10 @@ export function panelSize(panel) {
   }
   return `${hp} HP / ${u}U`;
 }
+
+export function manufacturingNote(panel) {
+  const note = panel.manufacturingNote;
+  if (note == null) return '';
+  if (typeof note !== 'string') throw new Error('Manufacturing notes must be plain text.');
+  return note.trim();
+}

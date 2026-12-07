@@ -13,6 +13,20 @@ otherItemsNeeded:
     when:
       e_stop: true
     notes: Optional when the e-stop opening is enabled. Verify the mounting diameter before fabrication.
+  - name: SparkFun Pro Micro RP2350
+    url: https://www.sparkfun.com/sparkfun-pro-micro-rp2350.html
+    quantity: 1
+    notes: USB controller for the documented firmware and wiring; use the RP2350 board, not an ATmega32U4 Pro Micro.
+  - name: SparkFun Qwiic ADC ADS1219
+    url: https://www.sparkfun.com/sparkfun-qwiic-24-bit-adc-4-channel-ads1219.html
+    quantity: 1
+    notes: Four-channel ADC for the documented joystick wiring; verify board revision and Qwiic connections.
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
 # Joystick Control Panel

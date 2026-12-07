@@ -8,6 +8,12 @@ otherItemsNeeded:
     url: https://shop.yushakobo.jp/en/products/5384?_pos=1&_sid=0b85b6b17&_ss=r
     quantity: 1
     notes: Verify the keyboard outline, PCB, and mounting method before assembly.
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
 # Prime79 Keyboard Panel

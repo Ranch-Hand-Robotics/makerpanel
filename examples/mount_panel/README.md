@@ -4,6 +4,13 @@ category: Other
 description: >-
   3 mm-thick mounting panel with mod-grid-compatible 5 mm square holes,
   3 mm gaps, and a solid rail-mounting border.
+otherItemsNeeded:
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
 # Mount Panel

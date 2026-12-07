@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { customizerUrl, customizerVariables, defaultFormat, matchingPurchaseItems, parameterLabel, purchaseUrl, overrideArgs, validateOutput, exportParts } from '../docs/js/customizer-data.mjs';
 import { filamentPalette, modelFiles, modelNotices } from '../scripts/customizer-assets.mjs';
 import { previewColor } from '../docs/js/customizer-data.mjs';
+import { manufacturingNote } from '../docs/js/gallery-data.mjs';
 
 function stl() {
   const bytes = new Uint8Array(134);
@@ -25,6 +26,19 @@ test('2D defaults cover laser selectors and catalog SVG assets without excluding
   assert.equal(defaultFormat('mx_footprint_2d'), 'svg');
   assert.equal(defaultFormat('iris_keyboard_laser'), 'svg');
   assert.equal(defaultFormat('footprint', ['design/trackball.footprint.svg']), 'svg');
+});
+
+test('manufacturing notes support local and external panels without requiring a customizer', () => {
+  assert.equal(manufacturingNote({ scadFile: 'examples/panel.scad', manufacturingNote: ' Laser-cut only. ' }),
+    'Laser-cut only.');
+  assert.equal(manufacturingNote({ panel_url: 'https://example.com/panel', manufacturingNote: 'Use sheet metal.' }),
+    'Use sheet metal.');
+  for (const note of [undefined, null, '  ']) {
+    assert.equal(manufacturingNote({ manufacturingNote: note }), '');
+  }
+  for (const note of [false, 12, ['Laser-cut only.']]) {
+    assert.throws(() => manufacturingNote({ manufacturingNote: note }), /plain text/);
+  }
 });
 
 test('purchase links preserve short URLs and reject unsafe protocols, credentials, and malformed values', () => {

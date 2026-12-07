@@ -16,6 +16,17 @@ otherItemsNeeded:
     notes: Verify housing dimensions, retention, and electrical ratings for your application.
     when:
       type: Anderson Powerpole
+  - name: Neutronic PowerCON Panel Inlets
+    url: https://a.co/d/0iQncXLy
+    notes: Verify housing dimensions, retention, and electrical ratings for your application.
+    when: 
+      type: Neutrik powerCON
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
 # Power Panel

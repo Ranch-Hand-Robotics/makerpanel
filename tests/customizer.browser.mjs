@@ -193,6 +193,7 @@ try {
   console.log('PASS: compiler assertions surface errors and never download a partial ZIP.');
 
   const models = JSON.parse(await readFile(path.join(site, 'generated/customizer/models.json')));
+  const catalog = JSON.parse(await readFile(path.join(site, 'gallery.json')));
   for (const slug of Object.keys(models).filter(slug => slug !== 'mount_panel')) {
     await page.goto(`${origin}/makerpanel/customizer.html?panel=${slug}`);
     await ready();
@@ -200,14 +201,15 @@ try {
       .locator('option').allTextContents(), colorChoices);
     assert.equal(await previewHex(), mountBundle.filamentColors['Dark Green']);
     const hardwareLinks = page.locator('#other-items-list a');
-    const needsHardware = slug !== 'measure';
+    const listedItems = catalog.panels.find(panel => panel.slug === slug).otherItemsNeeded || [];
     for (const url of ['https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7']) {
-      assert.equal(await page.locator(`#other-items-list a[href="${url}"]`).count(), needsHardware ? 1 : 0);
+      assert.equal(await page.locator(`#other-items-list a[href="${url}"]`).count(),
+        listedItems.filter(item => item.url === url).length);
     }
     const clamshellScrews = page.locator('#other-items-list a[href="https://a.co/d/03zckpfG"]');
     assert.equal(await clamshellScrews.count(),
       slug === 'fixed_monitor_panel' ? 1 : 0);
-    if (!needsHardware) assert.equal(await page.locator('#other-items-needed').isVisible(), false);
+    assert.equal(await page.locator('#other-items-needed').isVisible(), await hardwareLinks.count() > 0);
     if (slug === 'Antenna') {
       const antenna = page.getByRole('link', { name: 'Bulkhead Mount WiFi Antenna', exact: true });
       assert.equal(await antenna.getAttribute('href'), 'https://a.co/d/0h9J7tWx');
@@ -288,6 +290,7 @@ try {
       await ready();
       assert.equal(await clamshellScrews.count(), 0);
       assert.equal(await hardwareLinks.count(), 2);
+      assert.equal(await page.locator('#other-items-needed').isVisible(), true);
     }
     if (slug === 'joystick') {
       const items = page.locator('#other-items-needed');
@@ -298,6 +301,10 @@ try {
       assert.match(await link.getAttribute('rel'), /sponsored.*noopener.*noreferrer/);
       assert.match(await items.locator('.affiliate-disclosure').innerText(),
         /Ranch Hand Robotics may earn a commission.*MakerPanel\.tech.*no additional cost/);
+      assert.equal(await items.getByRole('link', { name: 'SparkFun Pro Micro RP2350', exact: true })
+        .getAttribute('href'), 'https://www.sparkfun.com/sparkfun-pro-micro-rp2350.html');
+      assert.equal(await items.getByRole('link', { name: 'SparkFun Qwiic ADC ADS1219', exact: true })
+        .getAttribute('href'), 'https://www.sparkfun.com/sparkfun-qwiic-24-bit-adc-4-channel-ads1219.html');
       const stop = items.getByRole('link', { name: 'E-Stop', exact: true });
       assert.equal(await stop.count(), 1);
       await page.locator('input[name="e_stop"]').uncheck();

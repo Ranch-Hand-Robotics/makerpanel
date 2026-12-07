@@ -17,6 +17,12 @@ otherItemsNeeded:
     when:
       monitor_model: large
       top_mount_only: true
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For the 3.6 mm rail bores and 6.5 mm head recesses, not the capture clips. Order one per rail mounting hole; verify length and head fit.
 ---
 
 # Fixed monitor panel

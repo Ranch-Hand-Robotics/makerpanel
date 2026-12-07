@@ -22,6 +22,12 @@ otherItemsNeeded:
     when:
       module_type: 32_key
     notes: Verify the module revision and dimensions before fabrication.
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting only, not the capture clips or rear frame. Order one per rail mounting hole; verify length and head fit.
 ---
 
 # Stream Deck Module Panel

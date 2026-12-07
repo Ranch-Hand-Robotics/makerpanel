@@ -16,18 +16,6 @@ EXAMPLES_DIR = Path('examples')
 GALLERY_JSON_PATH = Path('docs/gallery.json')
 EXAMPLE_PANEL_URL_PREFIX = 'https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/'
 DEFAULT_EXAMPLE_THUMBNAIL = 'images/makerpanel.png'
-DEFAULT_PANEL_HARDWARE = [
-    {
-        'name': 'M3 T Nuts',
-        'url': 'https://a.co/d/0g53iKBS',
-        'notes': 'Order one per rail mounting hole. Verify the nut body fits your rail profile.',
-    },
-    {
-        'name': 'M3-0.5x8mm Flat Head Screws',
-        'url': 'https://a.co/d/0doZaJv7',
-        'notes': 'Order one per rail mounting hole. Verify screw length and head fit for your panel and rail.',
-    },
-]
 
 # Metadata for built-in examples that live under /examples.
 EXAMPLE_OVERRIDES = {
@@ -238,13 +226,13 @@ def _read_example_metadata(slug):
         raise ValueError(f'{filepath}: front matter must be a YAML mapping')
 
     result = {}
-    for key in ('gallery', 'railMountingHardware'):
+    for key in ('gallery',):
         if key in metadata:
             value = metadata[key]
             if not isinstance(value, bool):
                 raise ValueError(f'{filepath}: {key} must be a boolean')
             result[key] = value
-    for key in ('title', 'description', 'category', 'contributor'):
+    for key in ('title', 'description', 'category', 'contributor', 'manufacturingNote'):
         value = metadata.get(key)
         if value is None:
             continue
@@ -336,6 +324,8 @@ def _build_example_entry(slug, existing_entry=None):
 
     if 'otherItemsNeeded' in override:
         entry['otherItemsNeeded'] = override['otherItemsNeeded']
+    if 'manufacturingNote' in override:
+        entry['manufacturingNote'] = override['manufacturingNote']
 
     if scad_file:
         entry['scadFile'] = scad_file
@@ -343,12 +333,6 @@ def _build_example_entry(slug, existing_entry=None):
     scad_parts = _find_scad_parts(scad_file)
     if scad_parts:
         entry['scadParts'] = scad_parts
-    if override.get('railMountingHardware', 'makerpanel' in scad_parts):
-        entry['otherItemsNeeded'] = [
-            *entry.get('otherItemsNeeded', []),
-            *(dict(item) for item in DEFAULT_PANEL_HARDWARE),
-        ]
-
     scad_assets = _find_scad_assets(slug)
     if scad_assets:
         entry['scadAssets'] = scad_assets

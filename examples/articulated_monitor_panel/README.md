@@ -9,6 +9,12 @@ otherItemsNeeded:
     url: https://a.co/d/07g29eUm
     quantity: 1
     notes: Verify monitor dimensions, mounting-hole spacing, and manufacturer-approved screw length before assembly.
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting only, not the M4 pivots or docking bolts. Order one per rail mounting hole; verify length and head fit.
 ---
 
 # Articulated monitor panel

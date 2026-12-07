@@ -91,8 +91,8 @@ contributor: Ranch Hand Robotics
 ```
 
 - Supported fields: `title`, `description`, `category`, `contributor`,
-    `horizontalPitch`, `verticalUnits`, `otherItemsNeeded`, and
-    `railMountingHardware`, and `gallery`. All are optional.
+    `horizontalPitch`, `verticalUnits`, `manufacturingNote`, `otherItemsNeeded`,
+    and `gallery`. All are optional.
 - Set `gallery: false` to keep an example's source in the repository without
     listing it in the website gallery or packaging it as a customizer model.
     Omit this field or set it to `true` to include the example. The value must
@@ -102,6 +102,13 @@ contributor: Ranch Hand Robotics
     descriptions are plain text, not rendered Markdown.
 - HP/U values must be positive YAML numbers, not quoted strings. Omit them
     to keep existing defaults or automatic SCAD dimension discovery.
+- `manufacturingNote` is an optional plain-text fabrication warning displayed
+    above the download choices and on the gallery card. For example:
+    `manufacturingNote: Laser-cut only; not suitable for 3D printing.`
+    It is advisory and does not disable export formats. Omit it to show no warning.
+    The same field can be added directly to third-party entries in
+    `docs/gallery.json`, including designs that link to external source files
+    or sellers rather than the browser customizer.
 - `otherItemsNeeded` is a list of purchase items shown below the panel preview
     in the customizer. Each item requires `name` and an absolute HTTP(S) `url`;
     optional `quantity` must be a positive integer and `notes` must be plain text.
@@ -112,13 +119,10 @@ contributor: Ranch Hand Robotics
     A visible disclosure explains that Ranch Hand Robotics may earn affiliate
     commissions through MakerPanel.tech at no additional cost to the buyer.
     Omit the list or set it to `[]` to remove panel-specific items.
-- Examples whose source-derived parts include `makerpanel` automatically receive
-    shared M3 T-nut and M3-0.5x8mm flat-head screw purchase links, in addition to
-    their own items. Shared products are maintained in `.github/hooks.py`.
-    Set `railMountingHardware: false` for non-mounting references such as the
-    measurement gauge; set it to `true` to opt in a mounting design with another
-    part name. The value must be a YAML boolean. To hide the section entirely,
-    disable shared hardware and omit the panel-specific list.
+- All required purchase items, including mounting hardware, must be listed
+    independently in each example's `otherItemsNeeded` front matter. No screws,
+    nuts, or other hardware are inferred from the part selector or added from
+    shared defaults. Omit the list or use `[]` to hide the section entirely.
     Check rail-profile compatibility, screw length, and head fit before ordering.
     Clamshell fasteners remain panel-specific; a self-tapping screw is not a
     substitute for a modeled through-bolt and nut connection.

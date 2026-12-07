@@ -8,6 +8,12 @@ otherItemsNeeded:
     url: https://keeb.io/products/iris-se-kit
     quantity: 1
     notes: Verify the keyboard revision, switch plate, PCB, and panel opening before assembly.
+  - name: M3 T Nuts
+    url: https://a.co/d/0g53iKBS
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
+  - name: M3-0.5x8mm Flat Head Screws
+    url: https://a.co/d/0doZaJv7
+    notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
 # Iris Keyboard Panel

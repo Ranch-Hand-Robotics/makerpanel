@@ -1,5 +1,5 @@
 import { customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
-import { safeUrl } from './gallery-data.mjs';
+import { safeUrl, manufacturingNote } from './gallery-data.mjs';
 
 const status = document.querySelector('#customizer-status');
 const form = document.querySelector('#customizer-form');
@@ -130,6 +130,10 @@ function populateParameters(variables) {
 }
 
 function populateParts() {
+  const note = document.querySelector('#manufacturing-note');
+  const text = manufacturingNote(panel);
+  note.querySelector('span').textContent = text;
+  note.hidden = !text;
   const tokens = panel.scadParts?.length ? panel.scadParts : [''];
   for (const token of tokens) {
     const row = element('div');

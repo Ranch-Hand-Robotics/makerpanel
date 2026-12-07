@@ -45,6 +45,7 @@ description: Customize open MakerPanel designs and download print-ready STL and 
   <section class="customizer-downloads" aria-label="Downloads and Cart">
     <fieldset id="customizer-download-fields">
       <legend>Downloads and Cart</legend>
+      <p id="manufacturing-note" class="manufacturing-note" hidden><strong>Fabrication note:</strong> <span></span></p>
       <fieldset class="customizer-parts">
         <legend>Choose parts to download</legend>
         <p>Select the parts you need and their output format. Assembly views are unchecked by default.</p>
