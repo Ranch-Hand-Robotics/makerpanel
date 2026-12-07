@@ -235,6 +235,13 @@ manufacturing process does not guarantee the same strength or fit.
 
 #### MakerRail Rack Specifications
 
+The dimensions below define the documented standard. The current OpenSCAD
+reference uses different slot dimensions: 6.9 mm openings, 3 mm ribs, and
+length-dependent slots rather than a fixed 1U repeat. Its `u_to_mm()`
+conversion also yields a nominal 133.35 mm 3U panel, not the 128.5 mm
+standard face height above. Preserve this distinction when using existing
+models; verify mating geometry rather than assuming specification compliance.
+
 Rails are designed to work in both orientations (horizontal cross beams or vertical side rails):
 
 - **Slot height**: 6.2 mm (0.244 inches) - Accepts 3mm panels with clearance
@@ -245,6 +252,16 @@ Rails are designed to work in both orientations (horizontal cross beams or verti
 - **Rail height**: 11mm 
 
 *Design rationale: Slots spaced at 1U intervals (44.45mm) work for both vertical structural support and horizontal panel mounting. For horizontal rails, panels mount across multiple slots. For vertical rails, the 1U spacing provides consistent mounting points.*
+
+#### Stacked rail hosts
+
+[MakerStack](makerstack.md) is a prototype host that repeats MakerRail seating
+planes vertically while retaining removable flat MakerPanels. Integral
+supports and columns carry the tiers; panels are not structural connectors.
+Tier pitch is independent of panel height and must accommodate equipment,
+cables, and top-down fastener access. It does not redefine the panel standard
+or establish a load rating. The guide records its SCAD dimensions, including
+the nominal-U and rail-profile differences noted above.
 
 #### Rail Configurations
 

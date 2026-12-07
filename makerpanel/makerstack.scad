@@ -11,6 +11,7 @@ use <rails.scad>
 use <panel.scad>
 
 /* [View] */
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly,exploded,frame,base,support,top,joint,section]
 panels = "top"; // [none, top, all]
 explode_gap = 12; // [6:1:30]
@@ -23,7 +24,8 @@ base_support = false;
 /* [Stack] */
 // X distance between the side-rail centerlines.
 frame_width_hp = 48; // [24:1:96]
-// Matches panel.scad: panel outer height, not rail center spacing.
+// Matches panel.scad's nominal U span (3U = 133.35, not spec's 128.5 mm).
+// This is panel outer height, not rail center spacing.
 panel_height_u = 3; // [2:1:6]
 layers = 2; // [1:1:5]
 // Corresponding panel seating planes; NOT guaranteed equipment clearance.
@@ -449,7 +451,7 @@ module makerstack_frame(base = false, cap_lift = 0, frame = frame_width,
 	post = [column_width, column_depth, screw_seat, access_diameter,
 		screw_clearance, key_width, key_depth, key_length], metal = 0) {
 	metal_t = max(0, metal);
-	color("#9ba7b5")
+	color(filament_color_to_hex(filament_color))
 		makerstack_support(base, frame, spacing, pitch, depth,
 			cap, channel, nut, post, metal_t);
 	if (metal_t > 0)
@@ -556,6 +558,7 @@ module makerstack_assembly(explode = 0) {
 // "column" is an inspection coupon, not a separate assembly part.
 // "parts" is a sample layout; manual selector strings also remain available.
 // "top" is the optional metal reinforcement outline for SVG/DXF export.
+color(filament_color_to_hex(filament_color))
 if (part == "assembly")
 	makerstack_assembly();
 else if (part == "exploded")

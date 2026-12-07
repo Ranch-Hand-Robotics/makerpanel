@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-07T04:49:04Z",
+  "updated_at": "2026-12-07T04:51:02Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -346,20 +346,6 @@
         "RailPanel.rail_panel_2d.svg"
       ],
       "updated_at": "2026-12-07T03:45:40Z"
-    },
-    {
-      "slug": "monitor_panel",
-      "title": "Monitor Panel",
-      "category": "Other",
-      "horizontalPitch": null,
-      "verticalUnits": null,
-      "contributor": "Ranch Hand Robotics",
-      "description": "Makerpanel example design.",
-      "thumbnail": "images/makerpanel.png",
-      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/monitor_panel",
-      "buy_url": "",
-      "issue_number": 0,
-      "updated_at": "2026-12-07T04:49:04Z"
     },
     {
       "slug": "mount_panel",

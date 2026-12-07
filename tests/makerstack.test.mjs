@@ -31,7 +31,7 @@ test('homepage explains stacking and links to the canonical guide', () => {
     /href="{{ 'makerstack\.html' \| url }}">\s*Explore MakerStack/);
   const sections = [...home.matchAll(/class="eyebrow">(\d{2}) \//g)]
     .map(([, number]) => number);
-  assert.deepEqual(sections, ['01', '02', '03', '04', '05']);
+  assert.deepEqual(sections, ['00', '01', '02', '03', '04']);
 });
 
 test('OpenSCAD docs link to the guide, not a retired proposal', () => {
