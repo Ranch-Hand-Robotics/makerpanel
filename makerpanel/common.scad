@@ -18,7 +18,7 @@ U = 44.45;           // Vertical Unit outer span = 44.45mm (1.75")
 // T-Slot Specifications
 // Standard T-slot twist nuts (M5/M6 compatible, drop-in style)
 T_SLOT_HEIGHT = 6.9;           // T-slot nut width (M5/M6)
-T_SLOT_WIDTH = 5.75 * HP;      // 5.75 HP (29.06mm) avoids even 4-HP grid alignment
+T_SLOT_WIDTH = 5.75 * HP;      // 5.75 HP (29.21mm) minimum slot length
 T_SLOT_CORNER_RADIUS = 1.0;
 
 // Rack Specifications

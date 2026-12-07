@@ -195,7 +195,7 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
         adsk.core.ValueInput.createByReal(uiState.getState(RAIL_HEIGHT_INPUT)))
     heightInput.minimumValue    = 0.1
     heightInput.isMinimumInclusive = True
-    heightInput.tooltip = 'Physical height of the rail strip (must exceed slot height of 6.2 mm)'
+    heightInput.tooltip = 'Physical height of the rail strip (must exceed slot height of 6.9 mm)'
     uiState.registerCommandInput(heightInput)
 
     useCustomLength = dimsGroup.children.addBoolValueInput(

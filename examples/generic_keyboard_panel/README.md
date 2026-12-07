@@ -52,9 +52,8 @@ room for the case, outside mounting flanges, and separate rail strips:
 | HB030B | 58 HP / 2U: 294.64 x 88.9 mm | 9.1 mm |
 
 This uses the existing MakerPanel APIs: 1 HP = 5.08 mm and nominal
-`u_to_mm()` = U x 44.45 mm. That preserves library compatibility; the
-[specification](../../docs/specification.md) separately defines a standard
-3U face as 128.5 mm rather than the library's nominal 133.35 mm.
+`u_to_mm()` = U x 44.45 mm, matching the
+[specification](../../docs/specification.md): 3U is 133.35 mm.
 
 ## Narrow grip and fitting
 

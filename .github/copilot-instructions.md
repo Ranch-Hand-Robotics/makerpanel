@@ -47,9 +47,9 @@ mkdocs build  # Generates static site in ./site/
 The **Makerpanel Specification** defines universal mechanical/electrical standards:
 
 - **Width in HP units**: 1 HP = 5.08 mm (common sizes: 4, 6, 8, 12, 16, 20, 24 HP)
-- **Height**: 3U (128.5 mm) standard or 1U (44.45 mm) compact
+- **Height**: U x 44.45 mm; 3U (133.35 mm) standard or 1U (44.45 mm) compact
 - **Depth limit**: 60 mm max from front surface
-- **Mounting**: T-slot rail system with M5/M6 twist nuts (25 mm spacing)
+- **Mounting**: MakerRail slots have 6.9 mm openings and 3 mm ribs; reference panels use 3.5 mm M3 holes inset 5.5 mm on 11 mm rails. Match nut bodies and threads; there is no fixed 25 mm mounting grid.
 - **Compliance checklist** in spec must be verified for all submissions
 
 ### Gallery Organization

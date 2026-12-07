@@ -58,7 +58,7 @@ Maker Panel prioritizes:
 <figure class="spec-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 390" role="img" aria-labelledby="u-title u-desc">
         <title id="u-title">Compact and standard panel heights</title>
-        <desc id="u-desc">One U is 44.45 mm unit spacing. A standard 3U panel is 128.5 mm tall within a nominal 133.35 mm unit space. With 11 mm rails and holes inset 5.5 mm from each edge, mounting centers are 117.5 mm apart.</desc>
+        <desc id="u-desc">One U is 44.45 mm of panel height. A standard 3U panel is 133.35 mm tall. With 11 mm rails and holes inset 5.5 mm from each edge, mounting centers are 122.35 mm apart.</desc>
         <text x="24" y="34" class="diagram-heading">02 / HEIGHT IN U</text>
         <rect class="diagram-panel" x="46" y="210" width="100" height="89" rx="4"/>
         <rect class="diagram-panel" x="244" y="85" width="130" height="214" rx="4"/>
@@ -70,11 +70,11 @@ Maker Panel prioritizes:
         <text x="309" y="198" text-anchor="middle" class="diagram-on-panel">3U panel</text>
         <path class="diagram-dimension" d="M163 210h16m-8 0v89m-8 0h16M391 85h16m-8 0v214m-8 0h16"/>
         <text x="24" y="337" class="diagram-value">1U = 44.45 mm</text>
-        <text x="244" y="337" class="diagram-value">128.5 mm panel</text>
-        <text x="24" y="363" class="diagram-muted">Unit spacing</text>
-        <text x="244" y="363" class="diagram-muted">133.35 mm unit space</text>
+        <text x="244" y="337" class="diagram-value">133.35 mm panel</text>
+        <text x="24" y="363" class="diagram-muted">1U panel height</text>
+        <text x="244" y="363" class="diagram-muted">3 × 44.45 mm</text>
 </svg>
-<figcaption><strong>Panel height ≠ unit spacing.</strong> 3U uses a 128.5 mm panel within a nominal 133.35 mm unit space. With 11 mm rails, mounting centers are 117.5 mm apart. Schematic; custom heights are allowed.</figcaption>
+<figcaption><strong>Panel height follows U.</strong> Multiply U by 44.45 mm: 3U is 133.35 mm. With 11 mm rails, mounting centers are 122.35 mm apart. Schematic; custom heights are allowed.</figcaption>
 </figure>
 
 ### Panel Depth Profile
@@ -130,23 +130,23 @@ Maker Panel prioritizes:
 <figure class="spec-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="assembly-title assembly-desc">
         <title id="assembly-title">Panel holes aligned with mounting rail centerlines</title>
-        <desc id="assembly-desc">Front view of a 128.5 mm panel overlapping two 11 mm mounting rails. All four hole centers are inset 5.5 mm from the top or bottom and nearest side edge. Horizontal rail centerlines pass through the hole centers, 117.5 mm apart. Width is chosen in multiples of 5.08 mm.</desc>
+        <desc id="assembly-desc">Front view of a 133.35 mm panel overlapping two 11 mm mounting rails. All four hole centers are inset 5.5 mm from the top or bottom and nearest side edge. Horizontal rail centerlines pass through the hole centers, 122.35 mm apart. Width is chosen in multiples of 5.08 mm.</desc>
         <text x="24" y="34" class="diagram-heading">05 / FRONT ASSEMBLY</text>
         <text x="24" y="65">Hole inset = rail width / 2 = 5.5 mm</text>
         <!-- Geometry scale: 2 SVG units per mm; rail width 22, inset 11. -->
         <rect id="assembly-top-rail" class="diagram-rail" x="47" y="100" width="255" height="22" rx="3"/>
-        <rect id="assembly-bottom-rail" class="diagram-rail" x="47" y="335" width="255" height="22" rx="3"/>
-        <rect id="assembly-panel" class="diagram-panel" x="74" y="100" width="201" height="257" rx="4"/>
-        <path class="diagram-detail" stroke-dasharray="3 5" d="M74 122H275M74 335H275"/>
+        <rect id="assembly-bottom-rail" class="diagram-rail" x="47" y="344.7" width="255" height="22" rx="3"/>
+        <rect id="assembly-panel" class="diagram-panel" x="74" y="100" width="201" height="266.7" rx="4"/>
+        <path class="diagram-detail" stroke-dasharray="3 5" d="M74 122H275M74 344.7H275"/>
         <g class="diagram-detail" stroke-dasharray="6 4">
                 <line id="assembly-top-center" x1="35" y1="111" x2="447" y2="111"/>
-                <line id="assembly-bottom-center" x1="35" y1="346" x2="447" y2="346"/>
+                <line id="assembly-bottom-center" x1="35" y1="355.7" x2="447" y2="355.7"/>
                 <line id="assembly-left-center" x1="85" y1="82" x2="85" y2="376"/>
                 <line id="assembly-right-center" x1="264" y1="82" x2="264" y2="376"/>
         </g>
         <g id="assembly-holes" class="diagram-void">
                 <circle cx="85" cy="111" r="4"/><circle cx="264" cy="111" r="4"/>
-                <circle cx="85" cy="346" r="4"/><circle cx="264" cy="346" r="4"/>
+                <circle cx="85" cy="355.7" r="4"/><circle cx="264" cy="355.7" r="4"/>
         </g>
         <g class="diagram-detail">
                 <rect x="101" y="153" width="146" height="44" rx="3"/>
@@ -154,15 +154,15 @@ Maker Panel prioritizes:
                 <circle cx="228" cy="230" r="13"/>
         </g>
         <text x="174" y="281" text-anchor="middle" class="diagram-on-panel">3U panel</text>
-        <path class="diagram-guide" d="M275 100H329M275 357H329"/>
-        <path class="diagram-dimension" d="M313 100h16m-8 0v257m-8 0h16M431 111h16m-8 0v235m-8 0h16"/>
-        <text transform="translate(346 229) rotate(-90)" text-anchor="middle" class="diagram-value">128.5 mm panel</text>
-        <text transform="translate(422 229) rotate(-90)" text-anchor="middle">117.5 mm centers</text>
+        <path class="diagram-guide" d="M275 100H329M275 366.7H329"/>
+        <path class="diagram-dimension" d="M313 100h16m-8 0v266.7m-8 0h16M431 111h16m-8 0v244.7m-8 0h16"/>
+        <text transform="translate(346 233.35) rotate(-90)" text-anchor="middle" class="diagram-value">133.35 mm panel</text>
+        <text transform="translate(422 233.35) rotate(-90)" text-anchor="middle">122.35 mm centers</text>
         <path class="diagram-dimension" d="M74 385v16m0 -8h201m0 -8v16"/>
         <text x="174" y="425" text-anchor="middle">Width = HP × 5.08 mm</text>
         <text x="24" y="459" class="diagram-muted">Dashed lines show centers and hidden rails.</text>
 </svg>
-<figcaption><strong>Holes on the rail centerlines.</strong> The rails sit behind the panel, not beyond it. Each hole center is inset half the rail width (5.5 mm) from both adjacent panel edges: top or bottom and left or right. Center spacing is panel height minus rail width: 128.5 − 11 = 117.5 mm. Schematic; rail-slot details are omitted for clarity.</figcaption>
+<figcaption><strong>Holes on the rail centerlines.</strong> The rails sit behind the panel, not beyond it. Each hole center is inset half the rail width (5.5 mm) from both adjacent panel edges: top or bottom and left or right. Center spacing is panel height minus rail width: 133.35 − 11 = 122.35 mm. Schematic; rail-slot details are omitted for clarity.</figcaption>
 </figure>
 
 ## Mechanical Specifications
@@ -179,12 +179,15 @@ Panels follow a **horizontal pitch (HP)** system:
 #### Height
 Standard panel heights:
 
-- **1U** = 44.45 mm (1.750 inches) - Unit spacing
-- **3U Panel** = 128.5 mm (5.059 inches) - Standard panel height
-- **3U Spacing** = 133.35 mm (5.250 inches) - Nominal unit space (3 × 1U), not rail mounting-center spacing
+- **1U** = 44.45 mm (1.750 inches) - Panel height unit
+- **Panel height** = U count × 44.45 mm, with no reduced-height allowance
+- **3U Panel** = 133.35 mm (5.250 inches) - Standard panel height (3 × 1U)
 - **Mounting hole inset** = half the rail width from each adjacent panel edge (top, bottom and sides): 5.5 mm for an 11 mm rail
-- **Rail mounting-center spacing** = panel height minus rail width: 117.5 mm for a 128.5 mm panel on 11 mm rails
+- **Rail mounting-center spacing** = panel height minus rail width: 122.35 mm for a 133.35 mm panel on 11 mm rails
 - Custom heights are allowed but should maintain T-slot compatibility
+
+Panels at least 1U high use four corner mounting holes. Below 1U, the
+reference panel uses one hole centered vertically on each side.
 
 #### Depth
 
@@ -235,23 +238,37 @@ manufacturing process does not guarantee the same strength or fit.
 
 #### MakerRail Rack Specifications
 
-The dimensions below define the documented standard. The current OpenSCAD
-reference uses different slot dimensions: 6.9 mm openings, 3 mm ribs, and
-length-dependent slots rather than a fixed 1U repeat. Its `u_to_mm()`
-conversion also yields a nominal 133.35 mm 3U panel, not the 128.5 mm
-standard face height above. Preserve this distinction when using existing
-models; verify mating geometry rather than assuming specification compliance.
+These dimensions and the slot layout below match the tested OpenSCAD
+reference in `makerpanel/common.scad` and `makerpanel/rails.scad`.
 
 Rails are designed to work in both orientations (horizontal cross beams or vertical side rails):
 
-- **Slot height**: 6.2 mm (0.244 inches) - Accepts 3mm panels with clearance
-- **Slot width**: 19.125 mm (0.753 inches) - Half of 1U minus support width [(44.45 - 6.2) / 2]
-- **Support width**: 6.2 mm (0.244 inches) - Structural support between slots
-- **Support spacing**: 44.45 mm (1.750 inches) - 1U intervals, creates two slots per U
+- **Slot height**: 6.9 mm - Short dimension of the through-opening
+- **Minimum slot length**: 29.21 mm (5.75 HP) - Actual lengths grow to fill the available rail span
+- **Support width**: 3 mm - Structural rib between adjacent slots
+- **Slot spacing**: actual slot length + 3 mm; length-dependent, not a fixed U repeat
+- **Slot corner radius**: 1 mm
 - **Rail material**: Laser Cut Metal or Plastic or 3D Printed
-- **Rail height**: 11mm 
+- **Rail height**: 11 mm
+- **Reference rail thickness**: 3 mm
 
-*Design rationale: Slots spaced at 1U intervals (44.45mm) work for both vertical structural support and horizontal panel mounting. For horizontal rails, panels mount across multiple slots. For vertical rails, the 1U spacing provides consistent mounting points.*
+The rail length determines the slot count and equal slot lengths. The 3 mm
+ribs interrupt nut travel; check panel-hole positions against the generated
+slots rather than assuming a continuous channel or a fixed 1U pitch.
+
+For a finished rail of `length` and an end allowance `end_margin`, the layout is:
+
+- `available = length - 2 * end_margin`
+- `slot_count = floor((available + support) / (minimum + support))`
+- `slot_length = (available - (slot_count - 1) * support) / slot_count`
+
+Here `support = 3` mm and `minimum = 29.21` mm. With end mounting holes,
+`end_margin` equals the rail height (11 mm by default). Without end holes,
+it is 3 mm by default (`edge_support_width` in the API).
+Choose a rail long enough for at least one minimum-length slot.
+In `maker_rail_2d(rail_width, height, mounting_holes)`, finished `length`
+is `rail_width + height` with end holes, or `rail_width` without them.
+End holes default to 3.5 mm diameter at the end-support centers.
 
 #### Stacked rail hosts
 
@@ -260,16 +277,19 @@ planes vertically while retaining removable flat MakerPanels. Integral
 supports and columns carry the tiers; panels are not structural connectors.
 Tier pitch is independent of panel height and must accommodate equipment,
 cables, and top-down fastener access. It does not redefine the panel standard
-or establish a load rating. The guide records its SCAD dimensions, including
-the nominal-U and rail-profile differences noted above.
+or establish a load rating. The guide records its dimensions, fabrication
+options, and assembly clearances.
 
 #### Rail Configurations
 
-A rail consists of alternating slots and supports, with supports spaced every 1U (44.45mm). This creates **two slots per 1U interval**. Optional mounting holes can be added on either side for structural assembly.
+A rail consists of equal-length slots separated by 3 mm ribs. Slot length
+and count are derived from the available span as described above; there is
+no fixed number of slots per U. Optional mounting holes can be added at
+both ends for structural assembly.
 
 The **same rail design** works for both cross beams (horizontal) and side beams (vertical):
 - **Cross beams**: Panels mount horizontally across multiple slots, aligning with HP widths
-- **Side beams**: Vertical mounting uses 1U-spaced slots for consistent panel positioning
+- **Side beams**: Rotate the same slotted profile vertically; verify panel-hole alignment with its slots and ribs
 
 Rails are used for sides and cross beams, while panels are mounted between cross beams.
 
@@ -278,17 +298,17 @@ Rails are used for sides and cross beams, while panels are mounted between cross
 <figure class="spec-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 305" role="img" aria-labelledby="cross-title cross-desc">
   <title id="cross-title">MakerRail used as a horizontal cross beam</title>
-  <desc id="cross-desc">Flat rail with separate elongated through-slots and solid ribs, not a continuous groove. Callouts show the listed 19.125 mm slot width, 6.2 mm slot height, 6.2 mm support width, and 11 mm rail height. Schematic, not to scale.</desc>
+  <desc id="cross-desc">Flat rail with separate elongated through-slots and solid ribs, not a continuous groove. Slots are at least 29.21 mm long with 6.9 mm openings and 3 mm ribs. Rail height is 11 mm. Actual slot length depends on rail length. Schematic, not to scale.</desc>
   <text x="24" y="34" class="diagram-heading">06 / HORIZONTAL MAKERRAIL</text>
   <path class="diagram-rail" fill-rule="evenodd" d="M52 128H437V194H52ZM82 143V179H162V143ZM189 143V179H269V143ZM296 143V179H376V143Z"/>
   <circle cx="66" cy="161" r="4"/><circle cx="420" cy="161" r="4"/>
   <path class="diagram-dimension" d="M82 91v18m0 -9h80m0 -9v18M162 222v18m0 -9h27m0 -9v18M23 128h16m-8 0v66m-8 0h16"/>
   <path class="diagram-guide" d="M82 109v34m80 -34v34M162 179v43m27 -43v43"/>
-  <text x="82" y="78" class="diagram-value">19.125 mm slot</text>
+  <text id="cross-slot-length" x="82" y="78" class="diagram-value">29.21 mm min slot</text>
   <path d="M336 179v38h67"/>
-  <text x="295" y="245">6.2 mm</text>
+  <text id="cross-slot-height" x="295" y="245">6.9 mm</text>
   <text x="295" y="269" class="diagram-muted">slot height</text>
-  <text x="76" y="269">6.2 mm support</text>
+  <text id="cross-support-width" x="76" y="269">3 mm support</text>
   <text transform="translate(19 161) rotate(-90)" text-anchor="middle">11 mm</text>
 </svg>
 <figcaption><strong>Open slots, solid ribs.</strong> These are through-openings in a flat rail, not T-track channels. Nominal dimensions from the specification; schematic, not a cutting template.</figcaption>
@@ -299,22 +319,22 @@ Rails are used for sides and cross beams, while panels are mounted between cross
 <figure class="spec-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 370" role="img" aria-labelledby="side-title side-desc">
         <title id="side-title">The same MakerRail turned vertically</title>
-        <desc id="side-desc">A vertical rail has the same discrete through-slots and intervening ribs as the horizontal rail. The slot long dimension is 19.125 mm and short dimension 6.2 mm. The overall rail width in this orientation is 11 mm.</desc>
+        <desc id="side-desc">A vertical rail has the same discrete through-slots and intervening ribs as the horizontal rail. Slots are at least 29.21 mm long with 6.9 mm openings and 3 mm ribs. The overall rail width in this orientation is 11 mm. Actual slot length depends on rail length.</desc>
         <text x="24" y="34" class="diagram-heading">07 / VERTICAL MAKERRAIL</text>
         <path class="diagram-rail" fill-rule="evenodd" d="M61 70H127V325H61ZM76 91V149H112V91ZM76 171V229H112V171ZM76 251V309H112V251Z"/>
         <path class="diagram-dimension" d="M61 340v16m0 -8h66m0 -8v16M144 91h16m-8 0v58m-8 0h16"/>
         <path class="diagram-guide" d="M112 120h32M127 160h52M112 201h67"/>
-        <text x="179" y="115" class="diagram-value">19.125 mm</text>
-        <text x="179" y="139" class="diagram-muted">Slot long dimension</text>
-        <text x="179" y="179">6.2 mm support</text>
-        <text x="179" y="225">6.2 mm slot opening</text>
+        <text id="side-slot-length" x="179" y="115" class="diagram-value">29.21 mm minimum</text>
+        <text x="179" y="139" class="diagram-muted">Slot length varies</text>
+        <text id="side-support-width" x="179" y="179">3 mm support</text>
+        <text id="side-slot-height" x="179" y="225">6.9 mm slot opening</text>
         <text x="179" y="286" class="diagram-value">Same profile.</text>
         <text x="179" y="311">Either orientation.</text>
         <text x="145" y="355">11 mm rail</text>
 </svg>
 <figcaption><strong>Rotate the rail, not the rules.</strong> Use the same slotted profile for side beams and cross beams. Diagram shows orientation only; verify slot pitch against the reference design.</figcaption>
 </figure>
-*Pattern repeats every 1U (44.45mm) with two slots per U interval*
+*Slot pitch depends on rail length, not U spacing.*
 
 
 
@@ -341,9 +361,9 @@ Rails are used for sides and cross beams, while panels are mounted between cross
 <figcaption><strong>Clamp across the slot edges.</strong> The panel is in front of the rail; the nut sits behind it. Match screw thread, nut body, slot opening and rail thickness. Exploded schematic, not to scale.</figcaption>
 </figure>
 
-- **T-slot compatible nuts** (M5/M6 twist nuts or drop-in style)
-- Standard M3 or M4 screws for panel attachment
-- Panels should include mounting slots or holes compatible with T-slot spacing (25 mm centers)
+- **Compatible twist nuts** sized for the slot opening, rail thickness, and screw thread
+- Reference panels use **3.5 mm holes for M3 screws**; select nuts with matching threads
+- At 1U and above, place the four panel-hole centers 5.5 mm from each adjacent edge on 11 mm rails, not on a fixed 25 mm grid
 
 ### Panel Material
 
@@ -409,7 +429,7 @@ When sharing panel designs, include:
 To be Maker Panel-compliant, your panel should:
 
 - [x] Use width in HP units (1 HP = 5.08 mm)
-- [x] Include T-slot compatible mounting points (M5/M6)
+- [x] Include compatible rail mounting points with matching screw and nut threads
 - [x] Not exceed 60 mm depth from front face
 - [x] Have 2 mm minimum edge clearance
 - [x] Include clear labeling
@@ -440,5 +460,5 @@ For questions about the specification or to propose extensions:
 ---
 
 **Version**: 1.0  
-**Last Updated**: February 2026  
+**Last Updated**: December 2026<br>
 **Maintained by**: Ranch Hand Robotics and the Maker Panel community

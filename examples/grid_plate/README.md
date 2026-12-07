@@ -40,10 +40,8 @@ height of 9 mm. The four canonical 3.5 mm rail holes are inset 5.5 mm from
 their adjacent edges; below 1U, the shared panel API uses two side holes.
 No independent mounting-hole pattern replaces the canonical panel outline.
 
-The [specification](../../docs/specification.md#height) defines a 128.5 mm
-standard 3U panel with 117.5 mm mounting-center spacing. This example preserves
-the library's nominal 133.35 mm span and 122.35 mm hole-center spacing instead;
-verify the mating host rather than assuming a standard 3U fit.
+Following the [specification](../../docs/specification.md#height), the 3U
+panel is 133.35 mm high with 122.35 mm hole-center spacing on 11 mm rails.
 
 The outside 45-degree chamfer begins at Z=1.2 mm, matching other printable
 examples. Internal grid holes are not beveled. Thick plates can compromise
