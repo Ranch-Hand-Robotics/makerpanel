@@ -53,8 +53,12 @@ Do not export the contextual assembly as a single printable part.
 ## Dimensions and datums
 
 All dimensions below are millimeters unless labeled HP or U.
-`HP=5.08` and `U=44.45`. The current implementation uses a 3U panel outer
-span of **133.35 mm**, not an unrelated rack panel's reduced face height.
+`HP=5.08` and `U=44.45`. The current implementation preserves
+`panel.scad`'s nominal U conversion: a 3U panel outer span is **133.35 mm**.
+The [panel specification](specification.md#height) instead defines a
+**128.5 mm standard 3U panel** with **117.5 mm mounting-center spacing**.
+The prototype does not implement that reduced 3U face height; do not mix the
+two footprints or treat the default host as a standard 3U fit.
 
 `frame_width_hp` measures X between side-rail centerlines, not outside width.
 `panel_height_u` measures the panel's outer Y span. Front/back rail spacing
@@ -138,6 +142,13 @@ there is no fixed 1U slot repeat. The minimum-length expression
 Four extra corner openings clear the fixed column axes. Regenerate caps
 and supports together after updates; recheck panel-hole versus rib alignment.
 
+These are implementation dimensions, not revisions to the
+[rail specification](specification.md#makerrail-rack-specifications), which
+lists 6.2 mm openings, 6.2 mm supports, and a fixed 1U repeat.
+The prototype preserves the shared SCAD profile (6.9 mm openings, 3 mm ribs,
+and redistributed slot lengths). Resolve this spec/library mismatch before
+claiming interchangeability with rails fabricated from the listed standard.
+
 ### Pitch is not equipment clearance
 
 `layer_pitch_u * U` is the Z distance between corresponding seating planes.
@@ -168,6 +179,7 @@ controls and shared constants rather than separate configuration choices.
 | Parameter | Default | Purpose |
 | --- | --- | --- |
 | `part` | `"assembly"` | Output selector; see table below |
+| `filament_color` | `"Dark Green"` | Shared MakerPanel palette for printed parts; does not select material |
 | `panels` | `"top"` | `none`, `top`, or `all` sample panels |
 | `explode_gap` | 12 | Separation used by `exploded` |
 | `show_hardware` | `true` | Illustrative joint screws and nuts |

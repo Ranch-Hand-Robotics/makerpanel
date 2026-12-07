@@ -154,6 +154,7 @@ control_panel();
 | `makerpanel/panel.scad` | Standard 2D and 3D MakerPanel bodies |
 | `makerpanel/rails.scad` | MakerRail profiles and extrusions |
 | `makerpanel/rack.scad` | 10-inch, 19-inch, and custom rack geometry |
+| `makerpanel/makerstack.scad` | Prototype stacked rail hosts, joints, and shared mounting-grid helpers |
 
 For vertically stacked MakerRail hosts, see the
 [MakerStack guide](makerstack.md).

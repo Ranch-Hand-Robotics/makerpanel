@@ -7,6 +7,7 @@ use <makerpanel/panel.scad>
 use <makerpanel/makerstack.scad>
 
 /* [Panel] */
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 horizontalPitch = 35; // [4:1:80]
 verticalUnits = 3; // [0.5:0.5:8]
 panelThickness = 3; // [1:0.5:6]
@@ -95,6 +96,7 @@ for (spec = makerstack_sbc_selected(sbc))
         echo(str(spec[1], " pattern omitted: increase panel size or reduce",
             " standoff diameter; check rail-mount clearance."));
 
+color(filament_color_to_hex(filament_color))
 if (part == "makerpanel") {
     grid_plate();
 } else if (part == "panel_2d") {

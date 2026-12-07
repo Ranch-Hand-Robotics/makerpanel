@@ -96,9 +96,8 @@ function scadFiles(dir = __dirname, prefix = '') {
 }
 
 test('every non-vendored SCAD entry point is classified', () => {
-    const helpers = ['keyboard/cmx.scad', 'keyboard/kinst_mf34.scad'];
     assert.deepEqual(scadFiles().sort(),
-        [...samples.map(([file]) => file), ...helpers].sort());
+        samples.map(([file]) => file).sort());
 });
 
 for (const [file, initial, others, base, assembly] of samples) {

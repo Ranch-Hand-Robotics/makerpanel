@@ -22,6 +22,7 @@ editor this is the `urdf-editor.OpenSCADLibraryPaths` setting.
 
 | Control | Default | Meaning |
 | --- | --- | --- |
+| `filament_color` | `Dark Green` | Shared MakerPanel preview palette; not a material selection |
 | `horizontalPitch` | 35 HP | Width; 1 HP = 5.08 mm |
 | `verticalUnits` | 3U | Height; this library uses U × 44.45 mm |
 | `panelThickness` | 3 mm | Plate only, excluding standoffs |
@@ -38,6 +39,11 @@ bottom at Z=0. Selected standoffs extend toward +Z, giving a default total
 height of 9 mm. The four canonical 3.5 mm rail holes are inset 5.5 mm from
 their adjacent edges; below 1U, the shared panel API uses two side holes.
 No independent mounting-hole pattern replaces the canonical panel outline.
+
+The [specification](../../docs/specification.md#height) defines a 128.5 mm
+standard 3U panel with 117.5 mm mounting-center spacing. This example preserves
+the library's nominal 133.35 mm span and 122.35 mm hole-center spacing instead;
+verify the mating host rather than assuming a standard 3U fit.
 
 The outside 45-degree chamfer begins at Z=1.2 mm, matching other printable
 examples. Internal grid holes are not beveled. Thick plates can compromise
