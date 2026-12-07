@@ -24,7 +24,7 @@ base_support = false;
 /* [Stack] */
 // X distance between the side-rail centerlines.
 frame_width_hp = 48; // [24:1:96]
-// Matches panel.scad's nominal U span (3U = 133.35, not spec's 128.5 mm).
+// Matches panel.scad and the specification: 3U = 133.35 mm.
 // This is panel outer height, not rail center spacing.
 panel_height_u = 3; // [2:1:6]
 layers = 2; // [1:1:5]

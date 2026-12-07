@@ -88,8 +88,7 @@ search paths so the MakerPanel and IsoGrid includes resolve.
 
 The library yields a 177.8 x 88.9 mm base at 35 HP/2U, with four 3.5 mm
 panel bores. Choose compatible rail screws and nuts.
-The [specification](../../docs/specification.md) distinguishes a 128.5 mm
-3U panel from nominal 133.35 mm unit spacing; this design preserves the
-library's existing `u_to_mm(u) = u * 44.45` behavior. The articulated assembly
+The [specification](../../docs/specification.md) and shared library use
+`u_to_mm(u) = u * 44.45`, giving a 133.35 mm panel at 3U. The articulated assembly
 and display overhang are custom extended geometry, not a claim of
 whole-assembly compliance with the standard 60 mm envelope.

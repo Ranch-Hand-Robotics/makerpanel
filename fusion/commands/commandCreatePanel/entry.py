@@ -69,7 +69,7 @@ HEIGHT_PRESET_1U     = '1U (44.45 mm)'
 HEIGHT_PRESET_1_5U   = '1.5U (66.675 mm)'
 HEIGHT_PRESET_2U     = '2U (88.9 mm)'
 HEIGHT_PRESET_2_5U   = '2.5U (111.125 mm)'
-HEIGHT_PRESET_3U     = '3U Panel (128.5 mm)'
+HEIGHT_PRESET_3U     = '3U Panel (133.35 mm)'
 HEIGHT_PRESET_3_5U   = '3.5U (155.575 mm)'
 HEIGHT_PRESET_4U     = '4U (177.8 mm)'
 HEIGHT_PRESET_4_5U   = '4.5U (200.025 mm)'
@@ -165,6 +165,8 @@ def initUiState():
     if saved:
         try:
             uiState.initValues(saved)
+            if uiState.getState(PANEL_HEIGHT_PRESET_INPUT) == '3U Panel (128.5 mm)':
+                uiState.updateValue(PANEL_HEIGHT_PRESET_INPUT, HEIGHT_PRESET_3U)
         except Exception as err:
             futil.log(f'{CMD_NAME} could not restore saved defaults: {err}')
 
@@ -188,7 +190,7 @@ def command_created(args: adsk.core.CommandCreatedEventArgs):
     infoGroup.children.addTextBoxCommandInput(
         'info_text', '',
         '<b>MakerPanel</b>: 1 HP = 5.08 mm &nbsp;|&nbsp; '
-        '1U = 44.45 mm &nbsp;|&nbsp; 3U Panel = 128.5 mm',
+        '1U = 44.45 mm &nbsp;|&nbsp; 3U Panel = 133.35 mm',
         2, True)
 
     # --- Dimensions group ---

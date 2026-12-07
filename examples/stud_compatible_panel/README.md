@@ -148,9 +148,8 @@ leave no room for a bevel. Starting the bevel at Z = 1.2 mm instead would
 remove 6.6 mm from the top edges and open the rail bores.
 
 The model retains the MakerPanel API's 3.5 mm rail holes, 5.5 mm edge inset,
-and nominal U conversion (`u_to_mm()` = U x 44.45 mm). This preserves the
-existing library interface; the [specification](../../docs/specification.md)
-separately defines a standard 3U face as 128.5 mm, not the nominal 133.35 mm.
+and U conversion (`u_to_mm()` = U x 44.45 mm), matching the
+[specification](../../docs/specification.md): 3U is 133.35 mm.
 The stud-mode 3 mm chamfer leaves approximately 1.95 mm of upper rail-hole
 edge land, as in VentPanel; check fastener bearing before fabrication.
 

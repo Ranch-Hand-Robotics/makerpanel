@@ -53,12 +53,9 @@ Do not export the contextual assembly as a single printable part.
 ## Dimensions and datums
 
 All dimensions below are millimeters unless labeled HP or U.
-`HP=5.08` and `U=44.45`. The current implementation preserves
-`panel.scad`'s nominal U conversion: a 3U panel outer span is **133.35 mm**.
-The [panel specification](specification.md#height) instead defines a
-**128.5 mm standard 3U panel** with **117.5 mm mounting-center spacing**.
-The prototype does not implement that reduced 3U face height; do not mix the
-two footprints or treat the default host as a standard 3U fit.
+`HP=5.08` and `U=44.45`. Following `panel.scad` and the
+[panel specification](specification.md#height), a 3U panel outer span is
+**133.35 mm**, with **122.35 mm mounting-center spacing** on 11 mm rails.
 
 `frame_width_hp` measures X between side-rail centerlines, not outside width.
 `panel_height_u` measures the panel's outer Y span. Front/back rail spacing
@@ -138,16 +135,13 @@ the previous two-slot Y layout is not interchangeable with this outline.
 
 Slot lengths redistribute with rail length and the 3 mm intervening ribs;
 there is no fixed 1U slot repeat. The minimum-length expression
-`5.75 * HP` evaluates to **29.21 mm**, despite an older 29.06 mm comment.
+`5.75 * HP` evaluates to **29.21 mm**.
 Four extra corner openings clear the fixed column axes. Regenerate caps
 and supports together after updates; recheck panel-hole versus rib alignment.
 
-These are implementation dimensions, not revisions to the
-[rail specification](specification.md#makerrail-rack-specifications), which
-lists 6.2 mm openings, 6.2 mm supports, and a fixed 1U repeat.
-The prototype preserves the shared SCAD profile (6.9 mm openings, 3 mm ribs,
-and redistributed slot lengths). Resolve this spec/library mismatch before
-claiming interchangeability with rails fabricated from the listed standard.
+This follows the [rail specification](specification.md#makerrail-rack-specifications):
+6.9 mm openings, 3 mm ribs, and slot lengths derived from the rail span.
+MakerStack's additional corner openings reserve the column joints.
 
 ### Pitch is not equipment clearance
 

@@ -72,8 +72,8 @@ Verify dimensions against the exact connector manufacturer's drawing and
 test the fit before fabrication. Maintain at least 2 mm of material at
 edges, avoid overlap with the panel mounting holes and rails, and allow
 space for connector flanges, terminals, insulation, and cable bends.
-The library uses nominal U spacing for panel height; 3U produces 133.35 mm,
-not the specification's 128.5 mm standard 3U faceplate.
+The library and [specification](../../docs/specification.md) use U x 44.45 mm
+for panel height; 3U produces 133.35 mm.
 
 These are mechanical cutout templates, not an electrically certified
 assembly. Mains-powered builds require suitably rated connectors,

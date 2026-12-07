@@ -53,8 +53,7 @@ No external OpenSCAD dependency is required.
   fastener bearing, or load capacity.
 
 The [specification](../../docs/specification.md) remains authoritative.
-As with the stud panel, the library uses U x 44.45 mm for nominal heights,
-rather than the specification's separate 128.5 mm standard 3U face height.
+As with the stud panel, panel height is U x 44.45 mm: 133.35 mm at 3U.
 
 ## Validation
 

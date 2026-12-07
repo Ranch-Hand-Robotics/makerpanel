@@ -36,7 +36,6 @@ trackball_hole_centers = [
 	[ trackball_hole_pitch.x / 2,  trackball_hole_pitch.y / 2]
 ];
 panel_width = hp_to_mm(horizontalPitch);
-// Preserve the library's full-U height, not the spec's 128.5 mm 3U face.
 panel_height = u_to_mm(verticalUnits);
 mount_diameter = trackball_hole_diameter + holeClearance;
 opening_size = [openingWidth, trackball_hole_pitch.y - 2 * openingInset];

@@ -8,18 +8,17 @@ the XY plane of the supplied component.
 Rail cross-beam flat layout (origin at bottom-left):
 
               Rail 
-             Height (11mm)            < Slot width: 19.125mm >
+             Height (11mm)            < Slot length: 29.21mm minimum >
             <  |   >                   
     ↑       ┌───────────────────────────────────────────────────────────────────┐
             │      ┌───────────────┐  ┌───────────────┐  ┌───────────────┐      │      ↑
 Rail Height │  0   │               │  │               │  │               │  0   │  Slot Height
-            │      └───────────────┘  └───────────────┘  └───────────────┘      │  6.2mm
+            │      └───────────────┘  └───────────────┘  └───────────────┘      │  6.9mm
     ↓       └───────────────────────────────────────────────────────────────────┘      ↓
                                    <  >
                                   Support
-                               Width: 6.2mm
-                   < --------- 44.45mm (1U) --------->
-                   (Support + Slot + Support + Slot)
+                               Width: 3mm
+                   Slot lengths depend on rail length, not a fixed U repeat.
 
 All coordinates in centimetres (Fusion 360 internal unit).
 """

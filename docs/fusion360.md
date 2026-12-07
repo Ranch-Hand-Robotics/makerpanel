@@ -60,7 +60,7 @@ Creates a 2D sketch of a panel outline with optional T-slot mounting features.
 | Option | Description |
 |--------|-------------|
 | **Width (HP)** | Panel width in whole Horizontal Pitch units. 1 HP = 5.08 mm. No upper limit is imposed by the plugin. |
-| **Height Preset** | Choose **1U** (44.45 mm), **3U Panel** (128.5 mm), or **Custom**. |
+| **Height Preset** | Choose **1U** (44.45 mm), **3U Panel** (133.35 mm), or **Custom**. |
 | **Custom Height** | Visible only when *Custom* is selected. Enter any height in your active document units. |
 | **Add Mounting Slots** | Adds oblong or circular mounting features for T-slot rail attachment. |
 | **Slot Style** | **Oblong** — elongated adjustment slots that allow ±2.5 mm of positioning freedom. **Circular** — standard fixed clearance holes. |
@@ -68,7 +68,16 @@ Creates a 2D sketch of a panel outline with optional T-slot mounting features.
 
 ### Mounting Slot Layout
 
-Mounting features are placed at the top and bottom edges of the panel, inset `2 mm` from the edge. The leftmost and rightmost slots are anchored `2 mm` from each side edge. Additional slots are placed at `25 mm` intervals along the width.
+Mounting-feature rows are inset half the rail height from the top and bottom
+edges: `5.5 mm` on the default `11 mm` rail, giving `122.35 mm` row spacing
+on a 3U panel. The leftmost and rightmost features leave `2 mm` of material
+to each side edge. Additional features are distributed evenly with spacing
+near `25 mm`; this is an optional Fusion adjustment pattern, not a fixed
+MakerRail slot pitch.
+
+The corrected 3U preset matches the OpenSCAD reference. Previously saved
+3U preset selections use the corrected height; explicitly chosen custom
+heights and existing sketches are not resized.
 
 ## MakerPanel Rail
 

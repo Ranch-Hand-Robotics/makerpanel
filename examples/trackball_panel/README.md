@@ -114,7 +114,6 @@ and 5.5 mm corner insets, retaining its MakerRail/T-nut interface. The module's
 2.2 mm holes are a separate component-specific mounting pattern, not M3 rail
 holes.
 
-The [written specification](../../docs/specification.md) lists a 128.5 mm
-3U faceplate, but `makerpanel_2d()` uses `u_to_mm(3) = 133.35 mm`. This example
-preserves the current geometry API rather than silently changing rail
-alignment. The 2.5U option is a custom height allowed by the specification.
+The [specification](../../docs/specification.md) and `makerpanel_2d()` use
+`u_to_mm(3) = 133.35 mm` for 3U panels. The 2.5U option is a custom height
+allowed by the specification.
