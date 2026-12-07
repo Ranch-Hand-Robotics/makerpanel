@@ -55,6 +55,16 @@ export function parameterLabel(variable) {
   return words[0].toUpperCase() + words.slice(1);
 }
 
+export function previewColor(configuration, palette) {
+  if (!Object.hasOwn(configuration, 'filament_color')) return null;
+  const name = configuration.filament_color;
+  if (typeof name !== 'string' || !palette || !Object.hasOwn(palette, name) ||
+      !/^#[0-9a-f]{6}$/i.test(palette[name])) {
+    throw new Error(`Unknown filament color: ${name}`);
+  }
+  return palette[name];
+}
+
 export function overrideArgs(values) {
   return Object.entries(values).flatMap(([name, value]) => {
     if (!/^[A-Za-z_$][\w$]*$/.test(name)) throw new Error(`Invalid parameter: ${name}`);

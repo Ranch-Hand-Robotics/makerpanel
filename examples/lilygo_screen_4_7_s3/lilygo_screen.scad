@@ -16,6 +16,8 @@ include <makerpanel/panel.scad>
 part = "assembly"; // [assembly, lilygo_screen, lilygo_pcb, makerpanel]
 
 /* [Parameters] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 
 verticalUnits = 2; // [1:1:8] MakerPanel vertical units (U) for panel height
 horizontalPitch = 35; // [4:1:40] MakerPanel horizontal pitch (HP) for panel width
@@ -59,6 +61,7 @@ module lilygo_pcb() {
         cube([pcb_w, pcb_h, pcb_thickness], center=true);
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
     // Full assembly with screen, PCB, and panel
     // For simplicity, this example only models the panel and cutout, not the actual screen or PCB geometry.

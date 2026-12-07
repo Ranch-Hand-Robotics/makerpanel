@@ -8,6 +8,8 @@ use <makerpanel/rack.scad>
 part = "makerpanel"; // [makerpanel, rail_panel_2d]
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 rackWidthInches = 10; // [10, 19] 10 inches (254 mm) or 19 inches (482.6 mm)
 verticalUnits = 1; // [0:1:8] 0 = one offset-ear rail; rotate its mate 180 degrees
 
@@ -66,6 +68,7 @@ module rail_panel(thickness=panelThickness) {
     }
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "rail_panel_2d") {
     rail_panel_2d();
 } else if (part == "makerpanel") {

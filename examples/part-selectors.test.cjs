@@ -135,11 +135,25 @@ for (const [file, initial, others, base, assembly] of samples) {
                 const normalized = body.replace(/\s+/g, ' ');
                 const baseStart = normalized.slice(prefix.length).trim();
                 assert.match(baseStart, new RegExp(
-                    `^(?:color\\("[^"\\n]+"\\) )?${base}\\(\\)`));
+                    `^(?:color\\((?:"[^"\\n]+"|filament_color_to_hex\\(filament_color\\))\\) )?${base}\\(\\)`));
             }
         }
     });
 }
+
+test('each example exposes its own filament dropdown and uses the shared color mapping', async () => {
+    const { filamentPalette } = await import('../scripts/customizer-assets.mjs');
+    const palette = filamentPalette(read('../makerpanel/common.scad'));
+    for (const [file] of samples) {
+        const raw = read(file);
+        const parameter = /^filament_color\s*=\s*"([^"]+)";\s*\/\/\s*\[([^\]]+)\]/m.exec(raw);
+        assert.ok(parameter, `${file}: missing filament dropdown`);
+        assert.ok(Object.hasOwn(palette, parameter[1]), `${file}: unknown default color`);
+        assert.deepEqual(parameter[2].split(',').map(value => value.trim()), Object.keys(palette), file);
+        assert.match(uncomment(raw), /color\(filament_color_to_hex\(filament_color\)\)\s*if \(part ==/,
+            `${file}: selected color must wrap the part dispatch`);
+    }
+});
 
 test('Iris companion remains mirrored and adjacent to the primary origin', () => {
     const source = uncomment(read('iris_keyboard/IrisMakerPanel.scad'));

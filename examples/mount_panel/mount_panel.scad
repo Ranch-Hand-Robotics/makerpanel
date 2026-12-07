@@ -3,6 +3,8 @@ include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 mountType = "mod_grid"; // [mod_grid: Mod-grid compatible]
 horizontalPitch = 35; // [4:1:80] MakerPanel width in HP
 verticalUnits = 4; // [1:1:8] MakerPanel height in U
@@ -54,6 +56,7 @@ assert(inset >= RACK_RAIL_HEIGHT,
 assert(mod_grid_columns() >= 1 && mod_grid_rows() >= 1,
     "Panel size and inset must leave room for at least one complete mod-grid hole.");
 
+color(filament_color_to_hex(filament_color))
 if (part == "panel_2d") {
     mount_panel_2d();
 } else if (part == "makerpanel") {

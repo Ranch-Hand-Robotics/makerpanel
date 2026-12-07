@@ -7,6 +7,8 @@ include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 horizontalPitch = 20; // [4:1:80] MakerPanel width in HP
 verticalUnits = 1; // [1:1:8] MakerPanel height in U
 type = "Neutrik powerCON"; // [Neutrik powerCON, AC Computer Power cable, Anderson Powerpole]
@@ -140,6 +142,7 @@ module power_panel(thickness=panelThickness) {
         power_panel_2d();
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "panel_2d") {
     power_panel_2d();
 } else if (part == "makerpanel") {

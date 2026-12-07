@@ -10,6 +10,8 @@ include <makerpanel/panel.scad>
 part = "makerpanel"; // [makerpanel, mousepad_panel_laser, assembly]
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 verticalUnits = 4; // [1:1:8] MakerPanel vertical units (U) for panel height
 horizontalPitch = 35; // [4:1:40] MakerPanel horizontal pitch (HP) for panel width
 
@@ -44,7 +46,7 @@ module mousepad_panel(thickness = mousepad_panel_depth) {
 module mousepad_assembly() {
 	// Assembly view showing the mousepad panel
 	// This can be used to verify mounting and positioning
-	color("lightgray")
+	color(filament_color_to_hex(filament_color))
 		mousepad_panel();
 }
 
@@ -52,6 +54,7 @@ module mousepad_assembly() {
 // Output
 // ============================================
 
+color(filament_color_to_hex(filament_color))
 if (part == "makerpanel") {
 	mousepad_panel();
 } else if (part == "mousepad_panel_laser") {

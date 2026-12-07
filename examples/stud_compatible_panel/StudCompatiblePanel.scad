@@ -5,6 +5,8 @@ include <makerpanel/panel.scad>
 use <MCAD/lego_compatibility.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 surfaceType = "studs"; // [studs: Studs, pin_holes: Pin holes]
 horizontalPitch = 35; // [4:1:80] MakerPanel width in HP
 verticalUnits = 4; // [1:1:8] MakerPanel height in U
@@ -156,6 +158,7 @@ assert(surfaceType != "pin_holes" || (endReliefDepth >= 0.3 && endReliefDepth <=
 assert(surfaceType != "pin_holes" || (pin_columns() >= 1 && pin_rows() >= 1),
     "Panel size and pin inset must leave at least one complete pin hole with its surrounding wall.");
 
+color(filament_color_to_hex(filament_color))
 if (part == "panel_2d") {
     stud_compatible_panel_2d();
 } else if (part == "makerpanel") {

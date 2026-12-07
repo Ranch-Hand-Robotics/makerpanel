@@ -1,5 +1,18 @@
 import path from 'node:path';
 
+export function filamentPalette(source) {
+  const declaration = source.match(/\bFILAMENT_COLORS\s*=\s*(\[[\s\S]*?\n\]);/);
+  if (!declaration) throw new Error('Shared filament palette is missing from common.scad.');
+  const entries = JSON.parse(declaration[1]);
+  if (!Array.isArray(entries) || !entries.length || entries.some(entry =>
+    !Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string' || !entry[0].trim() ||
+    typeof entry[1] !== 'string' || !/^#[0-9a-f]{6}$/i.test(entry[1])) ||
+    new Set(entries.map(entry => entry[0])).size !== entries.length) {
+    throw new Error('Shared filament palette must contain unique names and six-digit hex colors.');
+  }
+  return Object.fromEntries(entries);
+}
+
 export function modelNotices(panel, bundle, documents) {
   const sections = [
     `${panel.title || panel.slug}\nContributor: ${panel.contributor}\nSource: ${panel.panel_url}`,

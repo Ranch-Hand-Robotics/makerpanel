@@ -6,6 +6,8 @@
 include <../../makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "makerpanel"; // [makerpanel, panel_2d, assembly, footprint]
 horizontalPitch = 18; // [12:1:40]
 verticalUnits = 4; // [2.5:0.5:6]
@@ -128,6 +130,7 @@ module trackball_assembly() {
 			trackball_footprint_2d();
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "makerpanel") {
 	trackball_panel();
 } else if (part == "panel_2d") {

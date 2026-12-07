@@ -53,6 +53,40 @@ try {
   assert.equal(await page.locator('#download-parts input').first().evaluate(input => input.form?.id), 'customizer-form');
   assert.equal(await page.locator('#download-parts select').first().evaluate(select => select.form?.id), 'customizer-form');
   assert.equal(await page.locator('#other-items-needed').isVisible(), true);
+  const colorSelector = page.getByRole('combobox', { name: 'Filament color', exact: true });
+  assert.equal(await colorSelector.inputValue(), '1');
+  const colorChoices = await colorSelector.locator('option').allTextContents();
+  const mountBundle = JSON.parse(await readFile(path.join(site, 'generated/customizer/mount_panel.json')));
+  assert.deepEqual(colorChoices, Object.keys(mountBundle.filamentColors));
+  const paletteValidation = await page.evaluate(async bundle => {
+    const assertions = Object.entries(bundle.filamentColors).map(([name, hex]) =>
+      `assert(filament_color_to_hex(${JSON.stringify(name)}) == ${JSON.stringify(hex)});`).join('\n');
+    const input = '/workspace/palette-check.scad';
+    const source = `include </workspace/makerpanel/common.scad>\n${assertions}\ncube(1);`;
+    return window.babylon_ros.convertOpenSCAD({
+      scadContent: '', filename: 'palette-check.scad', input,
+      libraryFiles: { ...bundle.files, [input]: btoa(source) }, exportFormat: 'stl',
+      parameterOverrides: {},
+      timeout: 300000, openscadScriptUrl: window.__BABYLON_ROS_OPENSCAD_URL,
+    });
+  }, mountBundle);
+  assert.equal(paletteValidation.success, true, paletteValidation.error);
+  const previewHex = () => page.evaluate(() => {
+    const scene = window.BABYLON.Engine.Instances[0].scenes[0];
+    return scene.materials.find(material => material.name === 'panel').diffuseColor.toHexString();
+  });
+  assert.equal(await previewHex(), mountBundle.filamentColors['Dark Green']);
+  await colorSelector.selectOption({ label: 'Marine Blue' });
+  await page.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready();
+  assert.equal(await previewHex(), mountBundle.filamentColors['Marine Blue']);
+  await page.locator('[data-theme-toggle]').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  assert.equal(await previewHex(), mountBundle.filamentColors['Marine Blue']);
+  await page.getByRole('button', { name: 'Reset parameters', exact: true }).click();
+  await ready();
+  assert.equal(await previewHex(), mountBundle.filamentColors['Dark Green']);
+  console.log('PASS: shared SCAD color mapping, filament dropdown, colored preview, theme persistence, and reset.');
   assert.deepEqual(await page.locator('#other-items-list a').evaluateAll(
     links => links.map(link => link.href)),
   ['https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7']);
@@ -135,6 +169,7 @@ try {
   assert.ok(Math.abs(max - min - 36 * 5.08) < 0.01, `Unexpected exported width: ${max - min}`);
   assert.match(await zip.file('panel_2d.svg').async('string'), /<svg\b/);
   assert.equal(JSON.parse(await zip.file('parameters.json').async('string')).configuration.horizontalPitch, 36);
+  assert.equal(JSON.parse(await zip.file('parameters.json').async('string')).configuration.filament_color, 'Dark Green');
   console.log('PASS: gallery routing, browser ZIP, STL dimensions, SVG output, parameter snapshot.');
 
   await page.getByRole('spinbutton', { name: 'MakerPanel width in HP', exact: true }).fill('0');
@@ -161,6 +196,9 @@ try {
   for (const slug of Object.keys(models).filter(slug => slug !== 'mount_panel')) {
     await page.goto(`${origin}/makerpanel/customizer.html?panel=${slug}`);
     await ready();
+    assert.deepEqual(await page.getByRole('combobox', { name: 'Filament color', exact: true })
+      .locator('option').allTextContents(), colorChoices);
+    assert.equal(await previewHex(), mountBundle.filamentColors['Dark Green']);
     const hardwareLinks = page.locator('#other-items-list a');
     const needsHardware = slug !== 'measure';
     for (const url of ['https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7']) {

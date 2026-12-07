@@ -22,6 +22,8 @@ include <makerpanel/common.scad>
 part = "makerpanel"; // [makerpanel, rail, rack]
 
 /* [Parameters] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 panel_thickness = 3; // mm
 
 verticalUnits = 4; // [1:1:8] MakerPanel vertical units (U) for panel/ruler height
@@ -34,7 +36,7 @@ module rail_ruler() {
     
     union() {
         // Base rectangle for the rail
-        color("white")
+        color(filament_color_to_hex(filament_color))
             cube([hp_to_mm(horizontalPitch), 10, panel_thickness], center=false);
         
         // Ticks and labels for measurements
@@ -60,7 +62,7 @@ module panel_ruler() {
     
     union() {
         // Base rectangle for the panel
-        color("white")
+        color(filament_color_to_hex(filament_color))
             cube([hp_to_mm(horizontalPitch), u_to_mm(verticalUnits), panel_thickness], center=false);
         
         // Bottom and right bars for each U section (top and left are open to panel edges)
@@ -98,6 +100,7 @@ module panel_ruler() {
 }
 
 
+color(filament_color_to_hex(filament_color))
 if (part == "makerpanel") {
     panel_ruler();
 } else if (part == "rail") {

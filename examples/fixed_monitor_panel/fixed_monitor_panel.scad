@@ -5,6 +5,8 @@ include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly, makerpanel, bottom]
 monitor_model = "large"; // [large, pcb, custom]
 horizontalPitch = 35; // [16:1:120]
@@ -621,8 +623,8 @@ module fixed_monitor_bottom_print_layout() {
 }
 
 module fixed_monitor_assembly() {
-	color("LightSlateGray") fixed_monitor_panel();
-	color("DarkOrange") translate([0, 0, -assembly_gap]) fixed_monitor_bottom();
+	color(filament_color_to_hex(filament_color)) fixed_monitor_panel();
+	color(filament_color_to_hex(filament_color)) translate([0, 0, -assembly_gap]) fixed_monitor_bottom();
 	if (show_monitor) {
 		color([0.2, 0.65, 0.8, 0.3])
 			enclosure_placement() monitor_placement()
@@ -749,6 +751,7 @@ for (index = [1, 2]) {
 	}
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	fixed_monitor_assembly();
 } else if (part == "makerpanel") {

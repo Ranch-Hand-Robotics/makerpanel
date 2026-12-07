@@ -173,6 +173,10 @@ Parameter edits automatically rerender after a short typing delay; the preview
 shows a wait cursor and progress overlay while working. Update preview remains
 available for manual retries. Successful previews dismiss the status block;
 errors and download progress remain visible.
+Every example also exposes a filament-color dropdown. The name-to-hex mapping
+is shared in `makerpanel/common.scad` and packaged into the browser model.
+The 3D preview uses that color independently of the site theme; exported STL
+geometry is uncolored, with the selection recorded in `parameters.json`.
 The parameters scroll inside the fixed-height "Shape your design" box beside
 the preview (below it on narrow screens). Its border and heading stay fixed.
 Wheel scrolling over the controls stays inside that area,

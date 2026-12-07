@@ -1,7 +1,7 @@
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { modelFiles, modelNotices } from './customizer-assets.mjs';
+import { filamentPalette, modelFiles, modelNotices } from './customizer-assets.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, 'docs/generated/customizer');
@@ -43,10 +43,12 @@ try {
 }
 const catalog = JSON.parse(await readFile(path.join(root, 'docs/gallery.json'), 'utf8'));
 const models = {};
+const filamentColors = filamentPalette(inputs.get('makerpanel/common.scad').toString('utf8'));
 for (const panel of catalog.panels) {
   if (!panel.scadFile || /^https?:/i.test(panel.scadFile)) continue;
   if (!/^[a-z0-9_-]+$/i.test(panel.slug)) throw new Error(`Invalid model slug: ${panel.slug}`);
   const bundle = modelFiles(panel.scadFile, inputs);
+  bundle.filamentColors = filamentColors;
   bundle.notices = modelNotices(panel, bundle, documents);
   const filename = `${panel.slug}.json`;
   await writeFile(path.join(output, filename), JSON.stringify(bundle));

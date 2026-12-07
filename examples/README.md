@@ -33,6 +33,22 @@ in its [README](articulated_monitor_panel/README.md#exports-and-validation). All
 2D selector names remain unchanged. Former 3D base selector names are not
 aliases; use `makerpanel` when scripting these samples.
 
+## Filament colors
+
+Each example exposes its own `filament_color` dropdown, defaulting to
+`Dark Green`, for both desktop OpenSCAD and the website customizer. Color names
+and hex values live in `FILAMENT_COLORS` in
+[`makerpanel/common.scad`](../makerpanel/common.scad).
+Examples apply `color(filament_color_to_hex(filament_color))` to their outputs;
+assembly reference hardware retains its separate display colors.
+
+When adding a palette color, update the shared mapping and the examples'
+dropdown comments. Keep those lists in sync; the source regression checks
+verify them. Rebuild the customizer assets to update the website's palette.
+The website's 3D preview uses that same mapping and preserves the chosen color
+across light/dark theme changes. STL and SVG downloads do not carry filament
+material colors; `parameters.json` records the choice.
+
 ## Coordinates and scope
 
 Assembly and `makerpanel` use the same primary base coordinates. Iris keeps

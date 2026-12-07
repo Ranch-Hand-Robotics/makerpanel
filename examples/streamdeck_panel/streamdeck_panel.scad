@@ -11,6 +11,8 @@ include <makerpanel/panel.scad>
 use <makerpanel/rails.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly, makerpanel, bottom]
 verticalUnits = 2.5; // [2:0.5:8] Panel height (U); adds 0.5U flange margin
 horizontalPitch = 35; // [16:1:80] Panel width (HP); adds 4HP flange margin
@@ -485,8 +487,8 @@ module streamdeck_rear_print_layout() {
 // streamdeck_panel() my_hull(); or streamdeck_assembly() my_hull();
 // Keep the world-Z<0 loading corridor clear; cutters open that corridor.
 module streamdeck_assembly() {
-	color("LightSlateGray") streamdeck_panel() children();
-	color("DarkOrange") streamdeck_rear();
+	color(filament_color_to_hex(filament_color)) streamdeck_panel() children();
+	color(filament_color_to_hex(filament_color)) streamdeck_rear();
 }
 
 assert(tilt_angle >= 0 && tilt_angle <= 25,
@@ -527,6 +529,7 @@ assert(!top_mount_only || (clip_screw_diameter > 0
 		<= streamdeck_panel_depth()),
 	"Invalid clip screw, head recess, overlap, or blind pilot depth.");
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	streamdeck_assembly();
 } else if (part == "makerpanel") {

@@ -5,6 +5,8 @@ include <makerpanel/panel.scad>
 use <makerpanel/rails.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly, makerpanel, bottom]
 keyboard_model = "designer_compact"; // [designer_compact, hb030b, custom]
 horizontalPitch = 35; // [16:1:120]
@@ -207,8 +209,8 @@ module generic_keyboard_bottom() {
 }
 
 module generic_keyboard_assembly() {
-	color("LightSlateGray") generic_keyboard_panel();
-	color("DarkOrange") translate([0, 0, -assembly_gap]) generic_keyboard_bottom();
+	color(filament_color_to_hex(filament_color)) generic_keyboard_panel();
+	color(filament_color_to_hex(filament_color)) translate([0, 0, -assembly_gap]) generic_keyboard_bottom();
 	if (show_keyboard)
 		color("SteelBlue") keyboard_placement() keyboard_body();
 }
@@ -252,6 +254,7 @@ assert(!top_mount_only || (top_mount_max_depth > 0
 	str("Top Mount Only requires ", effective_panel_depth(), " mm, exceeding the ",
 		top_mount_max_depth, " mm limit. Increase the depth limit for a thicker custom keyboard."));
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	generic_keyboard_assembly();
 } else if (part == "makerpanel") {

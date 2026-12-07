@@ -9,6 +9,8 @@
 include <makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly, makerpanel, panel_2d]
 verticalUnits = 1.5; //[1:0.5:8] MakerPanel vertical units (U) for panel height
 horizontalPitch = 35; // [16:1:80] Minimum MakerPanel horizontal pitch (HP) for panel width
@@ -101,6 +103,7 @@ module joystick_panel() {
         joystick_panel_2d();
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
     joystick_panel();
 } else if (part == "makerpanel") {

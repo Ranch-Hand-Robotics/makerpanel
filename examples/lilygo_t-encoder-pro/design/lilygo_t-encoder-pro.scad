@@ -6,6 +6,8 @@
 include <makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "makerpanel"; // [makerpanel]
 verticalUnits = 4; //[1:1:8] MakerPanel vertical units (U) for panel height
 horizontalPitch = 17; // [4:1:40] MakerPanel horizontal pitch (HP) for panel width
@@ -31,6 +33,7 @@ module lilygo_panel() {
     }
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "makerpanel") {
     lilygo_panel();
 } else {

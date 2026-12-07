@@ -7,6 +7,8 @@ include <common.scad>
 include <makerpanel/panel.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 verticalUnits = 4; // [1:1:8] MakerPanel vertical units (U) for panel height
 horizontalPitch = 35; // [4:1:40] MakerPanel horizontal pitch (HP) for panel width
 
@@ -51,7 +53,7 @@ module iris_keyboard_laser() {
 module iris_keyboard(thickness=keyboard_panel_depth) {
 	// 3D printable panel (same XY geometry as laser version, extruded in Z)
 	difference() {
-		color("grey")
+		color(filament_color_to_hex(filament_color))
 		makerpanel(horizontalPitch, verticalUnits,
 			thickness=thickness, chamfer_start=1.2);
 
@@ -73,6 +75,7 @@ module iris_keyboard_assembly() {
 			iris_keyboard();
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	iris_keyboard_assembly();
 } else if (part == "makerpanel") {

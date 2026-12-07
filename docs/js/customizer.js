@@ -1,4 +1,4 @@
-import { customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, purchaseUrl, validateOutput } from './customizer-data.mjs';
+import { customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
 import { safeUrl } from './gallery-data.mjs';
 
 const status = document.querySelector('#customizer-status');
@@ -24,6 +24,7 @@ let engine;
 let scene;
 let camera;
 let material;
+let previewColorHex;
 let meshes = [];
 let busy = false;
 let defaults;
@@ -157,7 +158,7 @@ function populateParts() {
 function applyTheme() {
   const style = getComputedStyle(document.documentElement);
   scene.clearColor = window.BABYLON.Color4.FromHexString(`${style.getPropertyValue('--surface').trim()}ff`);
-  material.diffuseColor = window.BABYLON.Color3.FromHexString(style.getPropertyValue('--accent-dark').trim());
+  material.diffuseColor = window.BABYLON.Color3.FromHexString(previewColorHex || style.getPropertyValue('--accent-dark').trim());
 }
 
 function populateOtherItems(values) {
@@ -243,6 +244,7 @@ async function convert(values, format) {
 
 async function updatePreview() {
   const values = configuration();
+  const selectedColor = previewColor(values, bundle.filamentColors);
   populateOtherItems(values);
   const format = defaultFormat(values.part || '', panel.scadAssets);
   report('Rendering preview with OpenSCAD in your browser...');
@@ -264,6 +266,8 @@ async function updatePreview() {
     const loaded = await window.BABYLON.SceneLoader.ImportMeshAsync('', '', url, scene, undefined, '.stl');
     for (const mesh of meshes) mesh.dispose();
     meshes = loaded.meshes;
+    previewColorHex = selectedColor;
+    applyTheme();
     for (const mesh of meshes) mesh.material = material;
     image.hidden = true;
     canvas.hidden = false;

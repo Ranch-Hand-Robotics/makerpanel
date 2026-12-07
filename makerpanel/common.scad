@@ -53,3 +53,21 @@ function u_to_mm(u) = u * U;
 // Convert U to clear opening between adjacent T-slots.
 // For 1U this is: U - (2 * T_SLOT_HEIGHT).
 function u_clear_to_mm(u) = u * U - 2 * T_SLOT_HEIGHT;
+
+FILAMENT_COLORS = [
+    ["Lilac Purple", "#AE96D4"],
+    ["Dark Green", "#68724D"],
+    ["Ivory White", "#FFFFFF"],
+    ["Marine Blue", "#0078BF"],
+    ["Charcoal", "#000000"],
+    ["Desert Tan", "#E8DBB7"],
+    ["Dark Red", "#BB3D43"],
+    ["Ash Gray", "#9B9EA0"],
+    ["Latte Brown", "#D3B7A7"],
+    ["Dark Chocolate", "#4D3324"]
+];
+
+function filament_color_to_hex(color_name) =
+    let(matches = [for (entry = FILAMENT_COLORS) if (entry[0] == color_name) entry[1]])
+    assert(len(matches) == 1, str("Unknown filament color: ", color_name))
+    matches[0];

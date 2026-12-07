@@ -5,6 +5,8 @@ include <makerpanel/panel.scad>
 use <examples/vent_panel/IsoGridScad/isogrid.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly, makerpanel, vesa_panel, brace, brace_2d]
 verticalUnits = 2; // [1:1:8]
 horizontalPitch = 35; // [4:1:80]
@@ -377,10 +379,10 @@ module docking_hardware() {
 }
 
 module assembly() {
-    color("SteelBlue") maker_panel();
+    color(filament_color_to_hex(filament_color)) maker_panel();
     tip = arm_tip(dock_row);
     for (side = [-1, 1]) {
-        color("Silver") translate([side * arm_lane,
+        color(filament_color_to_hex(filament_color)) translate([side * arm_lane,
             base_pivot_y, base_pivot_z])
             rotate([atan2(tip[1] - base_pivot_z,
                 tip[0] - base_pivot_y), 0, 0]) rotate([0, 90, 0])
@@ -391,7 +393,7 @@ module assembly() {
         }
     }
     face_pose() {
-        color("LightSteelBlue") vesa_panel();
+        color(filament_color_to_hex(filament_color)) vesa_panel();
         if (show_hardware) color("Silver")
             for (side = [-1, 1])
                 translate([side * docking_set_spacing / 2, 0, 0])
@@ -402,6 +404,7 @@ module assembly() {
     }
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
     assembly();
 } else if (part == "makerpanel") {

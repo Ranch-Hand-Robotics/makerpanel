@@ -7,6 +7,8 @@ include <makerpanel/panel.scad>
 use <examples/vent_panel/IsoGridScad/isogrid.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 part = "assembly"; // [assembly, makerpanel, panel_2d]
 
 horizontalPitch = 35; // [4:1:80] MakerPanel horizontal pitch (HP) for panel width
@@ -228,6 +230,7 @@ module antenna_maker_panel() {
 	}
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	antenna_maker_panel();
 } else if (part == "makerpanel") {

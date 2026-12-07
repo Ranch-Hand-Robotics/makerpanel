@@ -6,6 +6,8 @@ include <makerpanel/panel.scad>
 use <IsoGridScad/isogrid.scad>
 
 /* [Customization] */
+// Filament color
+filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 horizontalPitch = 35; // [4:1:80] MakerPanel width in HP
 verticalUnits = 4; // [1:1:8] MakerPanel height in U
 inset = 15; // [2:1:30] Solid border around the vents in millimeters
@@ -403,6 +405,7 @@ module vent_panel(thickness=panelThickness) {
     }
 }
 
+color(filament_color_to_hex(filament_color))
 if (part == "panel_2d") {
     vent_panel_2d();
 } else if (part == "makerpanel") {

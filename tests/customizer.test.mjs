@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
+import { readFile } from 'node:fs/promises';
 import { customizerUrl, customizerVariables, defaultFormat, matchingPurchaseItems, parameterLabel, purchaseUrl, overrideArgs, validateOutput, exportParts } from '../docs/js/customizer-data.mjs';
-import { modelFiles, modelNotices } from '../scripts/customizer-assets.mjs';
+import { filamentPalette, modelFiles, modelNotices } from '../scripts/customizer-assets.mjs';
+import { previewColor } from '../docs/js/customizer-data.mjs';
 
 function stl() {
   const bytes = new Uint8Array(134);
@@ -58,6 +60,26 @@ test('singleton string constraints become dropdowns and parameter comments becom
   assert.equal(parameterLabel({ name: 'test', description: 'Preceding parameter comment' }), 'Preceding parameter comment');
 });
 
+test('preview colors use the shared SCAD palette and reject unknown or malformed colors', async () => {
+  const source = await readFile(new URL('../makerpanel/common.scad', import.meta.url), 'utf8');
+  const palette = filamentPalette(source);
+  assert.equal(previewColor({ filament_color: 'Marine Blue' }, palette), '#0078BF');
+  assert.equal(previewColor({ filament_color: 'Charcoal' }, palette), '#000000');
+  assert.equal(previewColor({}, palette), null);
+  for (const name of ['Unknown', '__proto__', null]) {
+    assert.throws(() => previewColor({ filament_color: name }, palette), /Unknown filament color/);
+  }
+  assert.throws(() => previewColor({ filament_color: 'Marine Blue' }), /Unknown filament color/);
+  assert.throws(() => previewColor({ filament_color: 'Blue' }, { Blue: 'blue' }), /Unknown filament color/);
+});
+
+test('palette packaging rejects missing, invalid, and duplicate entries', () => {
+  assert.throws(() => filamentPalette(''), /missing/);
+  for (const entries of [[['Blue', '#00F']], [['Blue', '#0078BF'], ['Blue', '#FFFFFF']], []]) {
+    assert.throws(() => filamentPalette(`FILAMENT_COLORS = [\n${entries.map(entry => JSON.stringify(entry)).join(',\n')}\n];`),
+      /unique names/);
+  }
+});
 test('parameter overrides escape strings and reject invalid numeric values and identifiers', () => {
   assert.deepEqual(overrideArgs({ part: 'a"b', size: [1, 2], enabled: true }),
     ['-D', 'part="a\\"b"', '-D', 'size=[1,2]', '-D', 'enabled=true']);
