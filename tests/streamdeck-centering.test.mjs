@@ -27,6 +27,8 @@ function dimensions(kind, tilt, units = 2.5, topMount = false) {
         }
         for (const [, name, args, expression] of text.matchAll(
             /function\s+(\w+)\(([^)]*)\)\s*=\s*([^;]+);/g)) {
+            // The color lookup uses SCAD-only list comprehensions, not dimensional math.
+            if (name === 'filament_color_to_hex') continue;
             vm.runInContext(
                 `function ${name}(${args}) { return ${expression}; }`,
                 context);
@@ -187,7 +189,7 @@ test('bottom exports separate compact clips without moving installed geometry', 
     }
     assert.match(source, /module streamdeck_rear_print_layout\(\)[\s\S]*?streamdeck_rear\(selected_side=side, selected_end=end\);[\s\S]*?else \{\s*streamdeck_rear\(\);/);
     assert.match(source, /else if \(part == "bottom"\) \{\s*streamdeck_rear_print_layout\(\);/);
-    assert.match(source, /module streamdeck_assembly\(\)[\s\S]*?color\("DarkOrange"\) streamdeck_rear\(\);/);
+    assert.match(source, /module streamdeck_assembly\(\)[\s\S]*?color\(filament_color_to_hex\(filament_color\)\) streamdeck_rear\(\);/);
 });
 
 test('thin base uses local bosses that surround the clip pockets and avoid rail strips', () => {

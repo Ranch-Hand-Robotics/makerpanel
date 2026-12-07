@@ -7,10 +7,10 @@ const source = readFileSync(
     new URL('../examples/measure/measure.scad', import.meta.url), 'utf8');
 
 for (const name of ['rail_ruler', 'panel_ruler']) {
-    test(`${name} has a white base and black raised markings`, () => {
+    test(`${name} has a selected filament base and black raised markings`, () => {
         const body = source.split(`module ${name}() {`)[1]?.split('\nmodule ')[0];
         assert.ok(body);
-        assert.match(body, /color\("white"\)\s*cube\(/);
+        assert.match(body, /color\(filament_color_to_hex\(filament_color\)\)\s*cube\(/);
         assert.match(body, /color\("black"\)\s*for\s*\(/);
     });
 }

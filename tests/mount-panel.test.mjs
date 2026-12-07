@@ -18,6 +18,8 @@ function dimensions(overrides = {}) {
         }
         for (const [, name, args, expression] of text.matchAll(
             /function\s+(\w+)\(([^)]*)\)\s*=\s*([^;]+);/g)) {
+            // The color lookup uses SCAD-only list comprehensions, not dimensional math.
+            if (name === 'filament_color_to_hex') continue;
             vm.runInContext(`function ${name}(${args}) { return ${expression}; }`, context);
         }
     }
