@@ -1,4 +1,4 @@
-import { customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
+import { controlBoxExportParts, customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
 import { safeUrl, manufacturingNote } from './gallery-data.mjs';
 
 const status = document.querySelector('#customizer-status');
@@ -142,7 +142,10 @@ function populateParts() {
     const checkbox = element('input');
     checkbox.type = 'checkbox';
     checkbox.setAttribute('form', form.id);
-    checkbox.checked = !/(?:^assembly$|_assembly$|_preview$)/.test(token);
+    checkbox.checked = !/(?:^assembly$|^exploded$|_assembly$|_preview$)/.test(token);
+    if (panel.slug === 'makerstack_control_box') {
+      checkbox.checked = ['base_MxN', 'tier_MxN', 'joint'].includes(token);
+    }
     label.append(checkbox, element('span', token || 'Complete model'));
     const format = element('select');
     format.setAttribute('form', form.id);
@@ -322,8 +325,9 @@ async function run(action) {
 
 async function downloadZip() {
   const values = configuration();
-  const parts = partRows.filter(row => row.checkbox.checked)
+  let parts = partRows.filter(row => row.checkbox.checked)
     .map(row => ({ token: row.token, format: row.format.value }));
+  if (panel.slug === 'makerstack_control_box') parts = controlBoxExportParts(parts, values);
   if (!parts.length) throw new Error('Select at least one part to download.');
   downloadProgressMessage.textContent = 'Starting OpenSCAD...';
   downloadProgress.showModal();

@@ -1,14 +1,19 @@
 // Stud-panel-style mounting plate with selectable mounting patterns.
 include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
+use <makerpanel/sbc_mounts.scad>
 
 /* [Customization] */
 // Filament color
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
-mountType = "mod_grid"; // [mod_grid: Mod-grid compatible]
+mountType = "mod_grid"; // [mod_grid:Mod-grid compatible, sbc:SBC screw patterns]
 horizontalPitch = 35; // [4:1:80] MakerPanel width in HP
 verticalUnits = 4; // [1:1:8] MakerPanel height in U
 inset = 15; // [11:1:30] Minimum solid border around the mounting grid, in mm
+
+/* [SBC mounting] */
+sbc = "all"; // [nano:Jetson Nano, pi:Raspberry Pi, latte:LattePanda Alpha/Beta, all:All patterns]
+sbc_hole_clearance = 0.3; // [0:0.05:1]
 
 /* [Part Selection] */
 part = "makerpanel"; // [makerpanel, panel_2d]
@@ -40,6 +45,8 @@ module mount_panel_2d() {
         makerpanel_2d(horizontalPitch, verticalUnits);
         if (mountType == "mod_grid")
             mod_grid_2d();
+        else if (mountType == "sbc")
+            sbc_mount_holes_2d(sbc, sbc_hole_clearance);
     }
 }
 
@@ -48,13 +55,19 @@ module mount_panel() {
         mount_panel_2d();
 }
 
-assert(mountType == "mod_grid", "Mount type must be mod_grid.");
+assert(mountType == "mod_grid" || mountType == "sbc",
+    "Mount type must be mod_grid or sbc.");
 assert(horizontalPitch > 0 && horizontalPitch == floor(horizontalPitch)
     && verticalUnits >= 1, "Choose a positive whole HP width and at least 1U height.");
 assert(inset >= RACK_RAIL_HEIGHT,
     "Inset must preserve the full rail mounting strips.");
-assert(mod_grid_columns() >= 1 && mod_grid_rows() >= 1,
+assert(mountType != "mod_grid" || (mod_grid_columns() >= 1 && mod_grid_rows() >= 1),
     "Panel size and inset must leave room for at least one complete mod-grid hole.");
+if (mountType == "sbc") {
+    assert(sbc != "none", "Choose an SBC mounting pattern");
+    sbc_mount_check(sbc, [panel_width() - 2*inset, panel_height() - 2*inset],
+        sbc_hole_clearance);
+}
 
 color(filament_color_to_hex(filament_color))
 if (part == "panel_2d") {

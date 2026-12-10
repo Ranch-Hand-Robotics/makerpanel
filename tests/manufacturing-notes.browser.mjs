@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
+async function serveSite(route) {
+  const pathname = new URL(route.request().url()).pathname;
+  const mime = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript',
+    css: 'text/css', json: 'application/json' };
+  try {
+    const body = await readFile(new URL(`../site${pathname}`, import.meta.url));
+    await route.fulfill({ body, contentType: mime[pathname.split('.').pop()] || 'application/octet-stream' });
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    await route.fulfill({ status: 404, body: 'Not found' });
+  }
+}
+
 test('fabrication warnings and explicit purchase lists appear without implicit hardware or format restrictions', async () => {
   const catalog = JSON.parse(await readFile(new URL('../site/gallery.json', import.meta.url), 'utf8'));
   const rail = catalog.panels.find(panel => panel.slug === 'rail_panel');
@@ -22,15 +35,7 @@ test('fabrication warnings and explicit purchase lists appear without implicit h
         await route.fulfill({ json: catalog });
         return;
       }
-      const mime = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript',
-        css: 'text/css', json: 'application/json' };
-      try {
-        const body = await readFile(new URL(`../site${pathname}`, import.meta.url));
-        await route.fulfill({ body, contentType: mime[pathname.split('.').pop()] || 'application/octet-stream' });
-      } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
-        await route.fulfill({ status: 404, body: 'Not found' });
-      }
+      await serveSite(route);
     });
     await page.goto('http://makerpanel.test/gallery.html?q=External');
     await page.locator('#gallery-root[aria-busy="false"]').waitFor();
@@ -71,6 +76,25 @@ test('fabrication warnings and explicit purchase lists appear without implicit h
         }
       }
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('control-box Customizer hides automatic manufacturing parameters', async () => {
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage();
+    await page.route('http://makerpanel.test/**', serveSite);
+    await page.goto('http://makerpanel.test/customizer.html?panel=makerstack_control_box');
+    await page.locator('#customizer-workspace:not([hidden])').waitFor({ timeout: 30000 });
+    for (const name of ['width', 'length', 'height', 'bed_size', 'join_clearance', 'split_columns', 'split_rows', 'tile_x', 'tile_y']) {
+      assert.equal(await page.locator(`#parameter-controls [name="${name}"]`).count(), 0,
+        `${name} must not be a Customizer control`);
+    }
+    assert.equal(await page.getByLabel('Width in HP (rail-center span)', { exact: true }).inputValue(), '36');
+    assert.equal(await page.getByLabel('Length in U (panel span)', { exact: true }).inputValue(), '3');
+    assert.equal(await page.getByLabel('Depth in layer units (including base)', { exact: true }).inputValue(), '3');
   } finally {
     await browser.close();
   }

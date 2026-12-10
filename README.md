@@ -17,6 +17,10 @@ Makerpanel is an open specification for modular control panels designed for make
 - **Community Driven**: Open specification allowing anyone to design and share panels
 - **Gallery of Designs**: Browse and download community-contributed panel designs
 
+For a printable open-top enclosure with internal tiers and an integrated
+MakerRail rim, start with the
+[MakerStack Control Box](examples/makerstack_control_box/README.md).
+
 ## Documentation
 
 Visit our [documentation site](https://ranch-hand-robotics.github.io/makerpanel) for:

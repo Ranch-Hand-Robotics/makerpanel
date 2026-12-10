@@ -2,8 +2,8 @@
 title: Mount Panel
 category: Other
 description: >-
-  3 mm-thick mounting panel with mod-grid-compatible 5 mm square holes,
-  3 mm gaps, and a solid rail-mounting border.
+  3 mm mounting panel with a mod-grid or shared Jetson Nano, Raspberry Pi
+  and LattePanda SBC screw-hole patterns, and a solid rail-mounting border.
 otherItemsNeeded:
   - name: M3 T Nuts
     url: https://a.co/d/0g53iKBS
@@ -19,7 +19,8 @@ otherItemsNeeded:
 [stud panel's](../stud_compatible_panel/README.md) centered grid, solid border,
 flat underside, and outside-edge chamfer style. It has its own `mountType`
 selector for mounting patterns; studs and pin sockets are not carried over.
-The first and currently only type is **Mod-grid compatible**.
+Choose **Mod-grid compatible** or **SBC screw patterns**. The default remains
+the original mod-grid; selecting SBC patterns replaces the square grid.
 
 ## Mod-grid compatible
 
@@ -43,10 +44,39 @@ and a 45-degree outside chamfer beginning at Z = 1.2 mm. The square holes
 remain straight through the full thickness; their edges are not chamfered.
 No external OpenSCAD dependency is required.
 
+## SBC screw patterns
+
+Set `mountType = "sbc"`, then choose `sbc = "nano"`, `"pi"`, `"latte"`,
+or `"all"` (the SBC-mode default). These are **through holes for screws and
+separate spacers**, matching the cyberdeck templates, not printed standoffs.
+Both STL and `panel_2d` exports use the same holes.
+
+The [shared SBC helper](../../makerpanel/sbc_mounts.scad) is also used by the
+[control-box floor](../makerstack_control_box/README.md). It reuses the board
+dimensions already stored in MakerStack instead of duplicating a board table.
+
+| Pattern | Hole spacing | Screw diameter | Hole diameter at default clearance |
+| --- | --- | --- | --- |
+| Jetson Nano | 90 x 70 mm | 2.5 mm | 2.8 mm |
+| Raspberry Pi | 58 x 49 mm | 2.5 mm | 2.8 mm |
+| LattePanda Alpha/Beta | 108 x 74 mm | 3 mm | 3.3 mm |
+
+`sbc_hole_clearance = 0.3` adds diametral clearance to each screw diameter.
+The Pi pattern shifts +25 mm in X to align its right mounting edge with
+LattePanda, as in the cyberdeck template; the deck's bay placement and
+180-degree rotation are not applied. The existing MakerStack/Grid Plate
+centered printed-standoff layouts are unchanged.
+
+All selected boards and holes must fit inside the solid `inset` border
+with an additional 2 mm margin. Undersized panels fail explicitly rather
+than dropping mounting holes. The default 35HP x 4U panel fits all patterns.
+Verify the exact board revision, spacer height, screw length, underside
+components and connector clearances before printing or cutting.
+
 ## Export and print
 
 - `part = "makerpanel"` exports the 3D mounting panel.
-- `part = "panel_2d"` exports the same square-hole and rail-bore layout
+- `part = "panel_2d"` exports the selected mounting pattern and rail bores
   for cutting 3 mm sheet.
 - Print with the flat underside on the bed. Test-fit a small sample before
   printing a full panel; nominal grid dimensions do not certify hardware fit,
@@ -60,5 +90,5 @@ As with the stud panel, panel height is U x 44.45 mm: 133.35 mm at 3U.
 From the repository root:
 
 ```powershell
-node --test tests\mount-panel.test.mjs tests\panel-chamfers.test.mjs examples\part-selectors.test.cjs
+node --test tests\mount-panel.test.mjs tests\makerstack-control-box.test.mjs tests\panel-chamfers.test.mjs examples\part-selectors.test.cjs
 ```

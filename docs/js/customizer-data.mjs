@@ -97,6 +97,62 @@ export function validateOutput(bytes, format) {
   }
 }
 
+export function controlBoxExportParts(parts, configuration) {
+  const { horizontalPitch = 36, verticalUnits = 3, layers = 3,
+    bed_size: bed = 220, split_columns: columns = 0,
+    split_rows: rows = 0, greebles = true, mounting = 'none',
+    power_panel: powerPanel = false } = configuration;
+  if (!Number.isInteger(horizontalPitch) || horizontalPitch < 24 ||
+      !Number.isInteger(verticalUnits) || verticalUnits < 2 ||
+      !Number.isInteger(layers) || layers < 2) {
+    throw new Error('Invalid control-box MakerPanel units: width >= 24HP, length >= 2U, depth >= 2 layers including the base.');
+  }
+  // Millimeter overrides are hidden source/CLI settings, not Customizer inputs.
+  const frame = horizontalPitch * 5.08;
+  const spacing = verticalUnits * 44.45 - 11;
+  const baseHeight = powerPanel ? 3 + 2 * 3.2 + 30 + 2 * 0.2 : 18;
+  const width = configuration.width ?? frame + 15 + 2 * (3.2 + 0.6);
+  const length = configuration.length ?? spacing + 15 + 2 * (3.2 + 0.6);
+  const height = configuration.height ?? baseHeight + (layers - 1) * 44.45;
+  if (![width, length, height, bed].every(value => Number.isFinite(value) && value > 0) ||
+      ![columns, rows].every(value => Number.isInteger(value) && value >= 0 && value <= 40) ||
+      typeof powerPanel !== 'boolean') {
+    throw new Error('Invalid control-box dimensions or M × N split.');
+  }
+  // Match the SCAD cell grid and conservative tongue/detail envelope.
+  const span = bed - 2 * (4 + Math.max(greebles ? 1.2 : 0, mounting === 'tabs' ? 8 : 0)) - 2;
+  const nx = columns || Math.ceil(width / span);
+  const ny = rows || Math.ceil(length / span);
+  const tiers = layers - 1;
+  if (bed < 100 || span <= 60 || width / nx > span || length / ny > span ||
+      frame < 24 * 5.08 || spacing < 2 * 44.45 - 11 || tiers < 1) {
+    throw new Error('Control-box dimensions or M × N split do not fit the usable bed and rail footprint.');
+  }
+  if (powerPanel && frame - 14 <= 160 + 2 * (3.2 + 0.2)) {
+    throw new Error('Set width to at least 36HP: clear rear pillar span must exceed the 160mm cyberdeck rear panel and its mounting border.');
+  }
+  return parts.flatMap(part => {
+    if (!['base_MxN', 'tier_MxN'].includes(part.token)) return [part];
+    const base = part.token === 'base_MxN';
+    const inner = [frame - 15, spacing - 15];
+    const cells = [];
+    for (let y = 0; y < ny; y++) {
+      for (let x = 0; x < nx; x++) {
+        const c = [-width / 2 + x * width / nx, -length / 2 + y * length / ny,
+          -width / 2 + (x + 1) * width / nx, -length / 2 + (y + 1) * length / ny];
+        if (base || !(c[0] >= -inner[0] / 2 && c[2] <= inner[0] / 2 &&
+              c[1] >= -inner[1] / 2 && c[3] <= inner[1] / 2)) cells.push([x, y]);
+      }
+    }
+    const copies = base ? 1 : tiers;
+    return Array.from({ length: copies }, (_, tier) => cells.map(([x, y]) => ({
+      ...part,
+      token: `${base ? 'base' : 'tier'}_${x}x${y}`,
+      name: `${base ? 'base' : `tier-${tier + 1}`}-x${x + 1}-y${y + 1}`,
+    }))).flat();
+  });
+}
+
 export async function exportParts({ parts, configuration, notices, convert, zip, onProgress }) {
   if (!parts.length) throw new Error('Select at least one part to download.');
   if (typeof notices !== 'string' || !notices.trim()) {
@@ -104,11 +160,12 @@ export async function exportParts({ parts, configuration, notices, convert, zip,
   }
   const names = new Set();
   for (const [index, part] of parts.entries()) {
-    const name = `${part.token.replace(/[^a-z0-9_-]/gi, '_') || 'complete-model'}.${part.format}`;
+    const name = `${(part.name ?? part.token).replace(/[^a-z0-9_-]/gi, '_') || 'complete-model'}.${part.format}`;
     if (names.has(name)) throw new Error(`Duplicate export filename: ${name}`);
     names.add(name);
-    onProgress(`Rendering ${index + 1} of ${parts.length}: ${part.token} (${part.format.toUpperCase()})`);
-    const result = await convert({ ...configuration, ...(part.token ? { part: part.token } : {}) }, part.format);
+    onProgress(`Rendering ${index + 1} of ${parts.length}: ${part.name ?? part.token} (${part.format.toUpperCase()})`);
+    const result = await convert({ ...configuration,
+      ...(part.token ? { part: part.token } : {}) }, part.format);
     validateOutput(result, part.format);
     zip.file(name, result);
   }

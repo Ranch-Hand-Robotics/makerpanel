@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 import { readFile } from 'node:fs/promises';
-import { customizerUrl, customizerVariables, defaultFormat, matchingPurchaseItems, parameterLabel, purchaseUrl, overrideArgs, validateOutput, exportParts } from '../docs/js/customizer-data.mjs';
+import { controlBoxExportParts, customizerUrl, customizerVariables, defaultFormat, matchingPurchaseItems, parameterLabel, purchaseUrl, overrideArgs, validateOutput, exportParts } from '../docs/js/customizer-data.mjs';
 import { filamentPalette, modelFiles, modelNotices } from '../scripts/customizer-assets.mjs';
 import { previewColor } from '../docs/js/customizer-data.mjs';
 import { manufacturingNote } from '../docs/js/gallery-data.mjs';
@@ -13,6 +13,87 @@ function stl() {
   return bytes;
 }
 const svg = new TextEncoder().encode('<svg><path d="M0 0 L10 0 L10 10 Z"/></svg>');
+
+test('control-box M x N ZIP exports sparse cells and every required tier with distinct names', async () => {
+  const configuration = { horizontalPitch: 96, verticalUnits: 7, layers: 5, bed_size: 180,
+    greebles: true, mounting: 'tabs', split_columns: 4, split_rows: 3 };
+  const selection = ['base_MxN', 'tier_MxN', 'joint'].map(token => ({ token, format: 'stl' }));
+  const parts = controlBoxExportParts(selection, configuration);
+  assert.equal(parts.length, 12 + 4 * 10 + 1);
+  assert.equal(parts[0].name, 'base-x1-y1');
+  assert.equal(parts[11].name, 'base-x4-y3');
+  assert.ok(!parts.some(part => part.name === 'tier-1-x2-y2'));
+  assert.ok(parts.some(part => part.name === 'tier-1-x4-y3' && part.token === 'tier_3x2'));
+  assert.ok(parts.some(part => part.name === 'tier-4-x4-y3'));
+  const calls = [];
+  const blob = await exportParts({
+    parts, configuration, notices: 'Design notices', zip: new JSZip(), onProgress() {},
+    convert: async values => { calls.push(values); return stl(); },
+  });
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  assert.equal(Object.keys(zip.files).length, parts.length + 2);
+  assert.ok(zip.file('tier-1-x4-y3.stl'));
+  assert.equal(calls.filter(values => values.part === 'tier_3x2').length, 4);
+  assert.equal(Object.hasOwn(configuration, 'part'), false);
+  const manifest = JSON.parse(await zip.file('parameters.json').async('string'));
+  assert.deepEqual(manifest.parts, parts);
+});
+
+test('control-box export preserves concrete tokens and derives automatic grids and layer copies', () => {
+  const configuration = { horizontalPitch: 36, verticalUnits: 3, layers: 2,
+    greebles: false, mounting: 'none' };
+  const concrete = [{ token: 'tier_0x0', format: 'stl' }];
+  assert.deepEqual(controlBoxExportParts(concrete, configuration), concrete);
+  const parts = ['base_MxN', 'tier_MxN'].map(token => ({ token, format: 'stl' }));
+  assert.deepEqual(controlBoxExportParts(parts, configuration).map(part => part.name),
+    ['base-x1-y1', 'tier-1-x1-y1']);
+  const large = { ...configuration, horizontalPitch: 96, verticalUnits: 7, layers: 3,
+    bed_size: 180, mounting: 'tabs', greebles: true };
+  assert.equal(controlBoxExportParts(parts, large).length, 32);
+  const assumedBed = { ...configuration, horizontalPitch: 96, verticalUnits: 7, layers: 3,
+    mounting: 'tabs', greebles: true };
+  assert.equal(controlBoxExportParts(parts, assumedBed).length, 18);
+  for (const overrides of [{ split_columns: 1 }, { split_rows: 1 }, { split_rows: 1.5 },
+    { split_columns: 41 }, { bed_size: 80 }, { horizontalPitch: NaN }, { layers: 1 }]) {
+    assert.throws(() => controlBoxExportParts(parts, { ...large, ...overrides }),
+      /Invalid control-box|do not fit/);
+  }
+});
+
+test('PowerPanel kit export preserves layer count and rejects insufficient pillar spacing', () => {
+  const configuration = { horizontalPitch: 36, verticalUnits: 3, layers: 2, bed_size: 220,
+    greebles: false, mounting: 'none', split_columns: 0, split_rows: 0, power_panel: true };
+  const parts = ['base_MxN', 'tier_MxN'].map(token => ({ token, format: 'stl' }));
+  assert.deepEqual(controlBoxExportParts(parts, configuration).map(part => part.name),
+    ['base-x1-y1', 'tier-1-x1-y1']);
+  assert.equal(controlBoxExportParts(parts, { ...configuration, power_panel: false }).length, 2);
+  assert.equal(controlBoxExportParts(parts, { ...configuration, layers: 5 }).length, 5);
+  assert.equal(controlBoxExportParts(parts,
+    { ...configuration, horizontalPitch: 36, verticalUnits: 2, layers: 2 }).length, 2);
+  assert.throws(() => controlBoxExportParts(parts, { ...configuration, horizontalPitch: 35 }),
+    /clear rear pillar span/);
+  assert.throws(() => controlBoxExportParts(parts, { ...configuration, layers: 1 }),
+    /Invalid control-box MakerPanel units/);
+  assert.throws(() => controlBoxExportParts(parts, { ...configuration, power_panel: 'true' }),
+    /Invalid control-box/);
+});
+
+test('control-box exports use HP, U and layer count without millimeter inputs', () => {
+  const parts = ['base_MxN', 'tier_MxN'].map(token => ({ token, format: 'stl' }));
+  const configuration = { horizontalPitch: 36, verticalUnits: 3, layers: 3 };
+  assert.deepEqual(controlBoxExportParts(parts, configuration).map(part => part.name),
+    ['base-x1-y1', 'tier-1-x1-y1', 'tier-2-x1-y1']);
+  assert.deepEqual(controlBoxExportParts(parts, { ...configuration, power_panel: true }),
+    controlBoxExportParts(parts, configuration), 'rear mount does not reduce layer count');
+  const large = { horizontalPitch: 96, verticalUnits: 7, layers: 4, mounting: 'tabs' };
+  assert.equal(controlBoxExportParts(parts, large).length, 24);
+  for (const overrides of [{ horizontalPitch: 23 }, { horizontalPitch: 36.5 },
+    { horizontalPitch: NaN }, { verticalUnits: 1 }, { verticalUnits: 2.5 },
+    { layers: 1 }, { layers: 2.5 }, { layers: '3' }]) {
+    assert.throws(() => controlBoxExportParts(parts, { ...configuration, ...overrides }),
+      /Invalid control-box MakerPanel units/);
+  }
+});
 
 test('OpenSCAD cards route to the customizer under a site subpath; other cards keep their destination', () => {
   assert.equal(customizerUrl({ slug: 'a b', scadFile: 'examples/test.scad' },

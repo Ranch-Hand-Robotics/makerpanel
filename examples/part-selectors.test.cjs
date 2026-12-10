@@ -7,6 +7,9 @@ const { test } = require('node:test');
 // [path, default, other Customizer options, base module, assembly module]
 // A null assembly module means the assembly dispatch calls the base directly.
 const samples = [
+    ['makerstack_control_box/MakerStackControlBox.scad', 'assembly',
+        ['assembly', 'exploded', 'tier', 'base_MxN', 'tier_MxN', 'joint'],
+        'box_print_piece', 'box_assembly', 'box_print_piece("base");'],
     ['grid_plate/GridPlate.scad', 'makerpanel', ['panel_2d'],
         'grid_plate', null],
     ['Antenna/antenna.scad', 'assembly', ['assembly', 'panel_2d'],
@@ -100,7 +103,7 @@ test('every non-vendored SCAD entry point is classified', () => {
         samples.map(([file]) => file).sort());
 });
 
-for (const [file, initial, others, base, assembly] of samples) {
+for (const [file, initial, others, base, assembly, baseCall] of samples) {
     test(`${file}: canonical base and retained outputs`, () => {
         const raw = read(file);
         const source = uncomment(raw);
@@ -113,7 +116,7 @@ for (const [file, initial, others, base, assembly] of samples) {
             ['makerpanel', ...others].sort());
         assert.doesNotMatch(source, /\bparts\s*(?:=|==)/);
         assert.doesNotMatch(source, /\b(?:module|function)\s+makerpanel\s*\(/);
-        assert.equal(branch(source, 'makerpanel'), `${base}();`);
+        assert.equal(branch(source, 'makerpanel'), baseCall || `${base}();`);
         for (const selector of others) {
             // Pre-existing unimplemented rack gauge uses the final fallback.
             if (file === 'measure/measure.scad' && selector === 'rack') {
@@ -131,6 +134,10 @@ for (const [file, initial, others, base, assembly] of samples) {
                     new RegExp(`module ${assembly}\\([^)]*\\)\\s*\\{`));
                 // Color and children do not change placement. The primary
                 // base must precede any companion transforms or geometry.
+                if (file.startsWith('makerstack_control_box/')) {
+                    assert.match(body, /^\s*box_all_tiles\("base"\);/);
+                    return;
+                }
                 const prefix = assembly === 'iris_keyboard_assembly'
                     ? 'panel_width_mm = hp_to_mm(horizontalPitch);' : '';
                 const normalized = body.replace(/\s+/g, ' ');

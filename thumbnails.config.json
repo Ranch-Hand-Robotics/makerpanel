@@ -11,6 +11,15 @@
     "dark": { "background": "#202820", "material": "#b8e63e" }
   },
   "panels": {
+    "makerstack_control_box": {
+      "parameters": {
+        "part": "exploded", "mounting": "tabs", "greebles": true,
+        "sbc": "all", "power_panel": true, "horizontalPitch": 36,
+        "verticalUnits": 3, "layers": 3
+      },
+      "camera": [0.35, 0.65, 1.1]
+    },
+    "mount_panel": { "parameters": { "mountType": "sbc", "sbc": "all" } },
     "joystick": { "image": "examples/joystick/design/joystick_screenshot.png" },
     "lilygo_screen_4_7_s3": { "image": "examples/lilygo_screen_4_7_s3/lilygo_screen_screenshot.png" },
     "lilygo_t-encoder-pro": {
