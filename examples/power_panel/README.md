@@ -66,6 +66,11 @@ provides four 3.5 mm mounting holes inset 5.5 mm from adjacent edges.
 As with `vent_panel`, keep the repository's `makerpanel` library available
 on the OpenSCAD library path.
 
+The [MakerStack Control Box rear interface](../makerstack_control_box/README.md#cyberdeck-rear-panel-option)
+instead uses the cyberdeck's universal two-skin rear-panel geometry.
+This 20HP x 1U MakerPanel is **not interchangeable** with those rear plates:
+their profile, screw positions, thickness and inner boss differ.
+
 ## Fabrication notes
 
 Verify dimensions against the exact connector manufacturer's drawing and

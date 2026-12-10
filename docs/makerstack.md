@@ -50,6 +50,34 @@ Keep `common.scad`, `rails.scad`, and `panel.scad` alongside the entrypoint.
 For one standalone host, set `layers=1`; no upper tier is required.
 Do not export the contextual assembly as a single printable part.
 
+### Open-top control box
+
+The [MakerStack Control Box example](https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/makerstack_control_box)
+builds the enclosure itself from wall-bearing MakerRail tiers; there is no
+separate shell. Its bottom tier includes a solid floor. Width is selected
+in **HP**, length in **U**, and depth as a **layer count including the base**.
+Defaults are `horizontalPitch=36`, `verticalUnits=3`, `layers=3`: the outside
+size is 205.48 × 144.95 × 106.9 mm, with 36HP × 3U rails and two identical
+upper tiers at 44.45 mm intervals. Every tier has a compatible rim.
+Oversized tiers divide evenly into bed-sized, axially sliding dovetail pieces.
+Export `base_MxN` and `tier_MxN` for separate grid files; the website includes
+every required tier copy. Concrete zero-based tokens such as `tier_2x1`
+follow the cyberdeck MxN convention. Optional ribs do not change the rail
+interface. Mounting tabs or keyslots belong only to the bottom/base and
+have vertical screw axes; tier walls remain clear. Optional floor SBC holes
+for Nano, Pi and LattePanda use the same shared template as the Mount Panel,
+without altering the existing centered printed-standoff layouts.
+An optional cyberdeck-compatible universal rear-panel mount replaces only the base
+rear rail between its corner pillars. It adds inward reinforcement and
+derives a taller base; layer count and 44.45 mm upper-tier pitch stay unchanged,
+so overall depth increases by 21.8 mm. It uses
+160 mm rear plates, opposing 2 mm recesses and two blind end-screw pilots,
+not the 20HP x 1U PowerPanel mounting pattern.
+This is a low-voltage project
+enclosure, not a sealed, mains-rated or load-qualified case; dovetails require
+qualified bonding/retention. The README covers indexing, joining, hardware,
+print orientation, clearances and service order.
+
 ## Dimensions and datums
 
 All dimensions below are millimeters unless labeled HP or U.

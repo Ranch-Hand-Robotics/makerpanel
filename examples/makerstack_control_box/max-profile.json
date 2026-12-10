@@ -1,0 +1,16 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "Default": {
+      "horizontalPitch": 192,
+      "verticalUnits": 6,
+      "layers": 5,
+      "filament_color": "Dark Green",
+      "greebles": true,
+      "mounting": "none",
+      "sbc": "none",
+      "power_panel": true,
+      "part": "assembly"
+    }
+  }
+}
