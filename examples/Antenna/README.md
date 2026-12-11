@@ -5,13 +5,13 @@ description: >-
   SMA Antenna pass-through panel for SDR, WiFi, Bluetooth, Lora.
 otherItemsNeeded:
   - name: Bulkhead Mount WiFi Antenna
-    url: https://a.co/d/0h9J7tWx
+    url: https://link.amazon/B00L9DrOL
     notes: Order one per WiFi antenna connection. Verify connector type, mounting dimensions, and frequency compatibility for your radio.
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 

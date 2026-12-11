@@ -64,12 +64,12 @@ class GalleryMetadataTests(unittest.TestCase):
     def test_other_items_are_normalized_into_manifest_and_removed_when_omitted(self):
         self.write('---\notherItemsNeeded:\n'
                    '  - name: " Joystick "\n'
-                   '    url: " https://a.co/d/0j8Pf0rt "\n'
+                   '    url: " https://link.amazon/B0fko0yZH "\n'
                    '    quantity: 2\n'
                    '    notes: " Measure before assembly. "\n---\n')
         entry = hooks._build_example_entry('sample')
         self.assertEqual(entry['otherItemsNeeded'], [{
-            'name': 'Joystick', 'url': 'https://a.co/d/0j8Pf0rt',
+            'name': 'Joystick', 'url': 'https://link.amazon/B0fko0yZH',
             'quantity': 2, 'notes': 'Measure before assembly.',
         }])
         hooks.GALLERY_JSON_PATH.write_text(

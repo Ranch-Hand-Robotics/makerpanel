@@ -89,7 +89,7 @@ try {
   console.log('PASS: shared SCAD color mapping, filament dropdown, colored preview, theme persistence, and reset.');
   assert.deepEqual(await page.locator('#other-items-list a').evaluateAll(
     links => links.map(link => link.href)),
-  ['https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7']);
+  ['https://link.amazon/B03Go05sK', 'https://link.amazon/B06CMNqVg']);
   const cameraBefore = await page.evaluate(() => {
     const camera = window.BABYLON.Engine.Instances[0].scenes[0].activeCamera;
     return { radius: camera.radius, target: camera.target.asArray() };
@@ -202,22 +202,22 @@ try {
     assert.equal(await previewHex(), mountBundle.filamentColors['Dark Green']);
     const hardwareLinks = page.locator('#other-items-list a');
     const listedItems = catalog.panels.find(panel => panel.slug === slug).otherItemsNeeded || [];
-    for (const url of ['https://a.co/d/0g53iKBS', 'https://a.co/d/0doZaJv7']) {
+    for (const url of ['https://link.amazon/B03Go05sK', 'https://link.amazon/B06CMNqVg']) {
       assert.equal(await page.locator(`#other-items-list a[href="${url}"]`).count(),
         listedItems.filter(item => item.url === url).length);
     }
-    const clamshellScrews = page.locator('#other-items-list a[href="https://a.co/d/03zckpfG"]');
+    const clamshellScrews = page.locator('#other-items-list a[href="https://link.amazon/B04SGrO8p"]');
     assert.equal(await clamshellScrews.count(),
       slug === 'fixed_monitor_panel' ? 1 : 0);
     assert.equal(await page.locator('#other-items-needed').isVisible(), await hardwareLinks.count() > 0);
     if (slug === 'Antenna') {
       const antenna = page.getByRole('link', { name: 'Bulkhead Mount WiFi Antenna', exact: true });
-      assert.equal(await antenna.getAttribute('href'), 'https://a.co/d/0h9J7tWx');
+      assert.equal(await antenna.getAttribute('href'), 'https://link.amazon/B00L9DrOL');
       assert.equal(await hardwareLinks.count(), 3);
     }
     if (slug === 'articulated_monitor_panel') {
       const monitor = page.getByRole('link', { name: '13.3-Inch OLED Portable Monitor Touchscreen', exact: true });
-      assert.equal(await monitor.getAttribute('href'), 'https://a.co/d/07g29eUm');
+      assert.equal(await monitor.getAttribute('href'), 'https://link.amazon/B0feoe5II');
       assert.equal(await hardwareLinks.count(), 3);
     }
     if (slug === 'lilygo_screen_4_7_s3') {
@@ -247,7 +247,7 @@ try {
     }
     if (slug === 'switch_panel') {
       const switches = page.getByRole('link', { name: 'Guarded switches', exact: true });
-      assert.equal(await switches.getAttribute('href'), 'https://a.co/d/0hwwCCa1');
+      assert.equal(await switches.getAttribute('href'), 'https://link.amazon/B05013SJn');
       assert.equal(await hardwareLinks.count(), 3);
     }
     if (slug === 'power_panel') {
@@ -258,13 +258,13 @@ try {
       await page.locator('select[name="type"]').selectOption({ label: 'AC Computer Power cable' });
       await page.locator('#preview-progress').waitFor({ state: 'visible' });
       await ready();
-      assert.equal(await inlet.getAttribute('href'), 'https://a.co/d/0bVBLXbD');
+      assert.equal(await inlet.getAttribute('href'), 'https://link.amazon/B0bh8KdOa');
       assert.equal(await powerpole.count(), 0);
       assert.equal(await hardwareLinks.count(), 3);
       await page.locator('select[name="type"]').selectOption({ label: 'Anderson Powerpole' });
       await page.locator('#preview-progress').waitFor({ state: 'visible' });
       await ready();
-      assert.equal(await powerpole.getAttribute('href'), 'https://a.co/d/0dKUi6iA');
+      assert.equal(await powerpole.getAttribute('href'), 'https://link.amazon/B02TqDRSY');
       assert.equal(await inlet.count(), 0);
       assert.equal(await hardwareLinks.count(), 3);
       await page.getByRole('button', { name: 'Reset parameters', exact: true }).click();
@@ -296,7 +296,7 @@ try {
       const items = page.locator('#other-items-needed');
       assert.equal(await items.isVisible(), true);
       const link = items.getByRole('link', { name: 'SaiDian 4-axis joystick potentiometer' });
-      assert.equal(await link.getAttribute('href'), 'https://a.co/d/0j8Pf0rt');
+      assert.equal(await link.getAttribute('href'), 'https://link.amazon/B0fko0yZH');
       assert.equal(await link.getAttribute('target'), '_blank');
       assert.match(await link.getAttribute('rel'), /sponsored.*noopener.*noreferrer/);
       assert.match(await items.locator('.affiliate-disclosure').innerText(),

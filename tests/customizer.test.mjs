@@ -123,7 +123,7 @@ test('manufacturing notes support local and external panels without requiring a 
 });
 
 test('purchase links preserve short URLs and reject unsafe protocols, credentials, and malformed values', () => {
-  assert.equal(purchaseUrl('https://a.co/d/0j8Pf0rt'), 'https://a.co/d/0j8Pf0rt');
+  assert.equal(purchaseUrl('https://link.amazon/B0fko0yZH'), 'https://link.amazon/B0fko0yZH');
   for (const url of ['javascript:alert(1)', 'data:text/html,test', '//example.com',
     'https://user:pass@example.com', 'https://example .com', undefined]) {
     assert.throws(() => purchaseUrl(url));

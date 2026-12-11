@@ -87,7 +87,7 @@ test('source-derived sections start at 1.2 mm and taper one-to-one', () => {
     }
 });
 
-test('0U rack uses the real outline, not slots or a bounding rectangle', () => {
+test('0U rack bevel uses the hole-free outline, not its slots', () => {
     const rack = strip(read('makerpanel/rack.scad'));
     const rail = strip(read('examples/rail_panel/RailPanel.scad'));
     assert.match(rail, /rail_panel_2d\(\);\s*rack_single_rail_outline_2d\(/);

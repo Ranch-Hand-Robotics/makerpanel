@@ -6,14 +6,14 @@ description: >-
   a folding VESA plate, and IsoGrid panel skins.
 otherItemsNeeded:
   - name: 13.3-Inch OLED Portable Monitor Touchscreen
-    url: https://a.co/d/07g29eUm
+    url: https://link.amazon/B0feoe5II
     quantity: 1
     notes: Verify monitor dimensions, mounting-hole spacing, and manufacturer-approved screw length before assembly.
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting only, not the M4 pivots or docking bolts. Order one per rail mounting hole; verify length and head fit.
 ---
 

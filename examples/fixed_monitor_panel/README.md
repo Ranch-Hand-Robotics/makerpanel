@@ -8,7 +8,7 @@ description: >-
   PCB clearance, side HDMI/USB openings, and concealed cable pockets.
 otherItemsNeeded:
   - name: M3 x 10mm Flat Head Self Tapping Screws
-    url: https://a.co/d/03zckpfG
+    url: https://link.amazon/B04SGrO8p
     quantity: 4
     notes: >-
       For the large top-mount capture clips. Verify head fit and screw engagement
@@ -18,10 +18,10 @@ otherItemsNeeded:
       monitor_model: large
       top_mount_only: true
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For the 3.6 mm rail bores and 6.5 mm head recesses, not the capture clips. Order one per rail mounting hole; verify length and head fit.
 ---
 
@@ -47,11 +47,18 @@ active display area, exposed components, or unsupported PCB edges.
 | `monitor_model` | Frame width x height x thickness | Combined HDMI/USB opening |
 | --- | --- | --- |
 | `large` (default) | 235 x 145 x 8 mm | Left; starts 85.5 mm from top; 33 mm long; drops 7 mm behind frame back |
-| `pcb` | 135 x 77 x 8 mm nominal cavity | Right; starts 13 mm from top; 44 mm long; drops 7 mm behind frame back, plus bounded PCB expansion |
-| `custom` | `custom_width` x `custom_height` x `frame_thickness` | Disabled until a cable side is selected |
+| `pcb` | 135 x 77 x 3 mm nominal cavity | Right; starts 13 mm from top; 44 mm long; drops 7 mm behind frame back, plus bounded PCB expansion |
+| `custom` | `custom_width` x `custom_height` x `custom_thickness` | Disabled |
 
-`frame_thickness` is adjustable for **all** models; its Customizer range is
-3-10 mm. `custom_width` and `custom_height` default to 130 and 77 mm.
+`monitor_model` is the only geometry selector. Each preset is a table of
+measured values (`monitor_spec()` in the SCAD file, read with `spec("key")`):
+frame size and thickness, display opening, cable openings, PCB cable
+expansion, the large model's rear PCB envelope, and the top-mount depth
+limit. Customizer exposes only the part, color, model, size, tilt, top-mount,
+and preview controls, plus `custom_width`, `custom_height`, and
+`custom_thickness` for the `custom` model. Edit the preset table to change a
+measurement. The `pcb` frame thickness is the 3 mm board itself, so its rear
+bearing meets the PCB backing; the other models use an 8 mm frame.
 These are rectangular frame envelopes, not active screen dimensions.
 Irregular boards can use conservative per-edge flange relief; there is
 no automatic shape recognition or inferred supplier geometry.
@@ -181,16 +188,12 @@ monitor's **top edge to the start of the opening**, not its center.
 Lengths run down the side. Rear drops are measured normal to the monitor
 back, not vertically in the assembled world coordinates.
 
-- `cable_1_side = "preset"` selects the preset's side. Choose `left`,
-  `right`, or `none` to override it.
-- `cable_1_top = -1` and `cable_1_length = -1` use the preset measurements;
-  nonnegative top offsets and positive lengths override them.
+- `cable_1_*` (side, top, length) comes from the model's table row.
   The large preset's 33 mm slit is extended 1.5 mm at each end of the
   original 30 mm opening, keeping its center unchanged.
-- `cable_2_side` defaults to `none`. Enable it for a separate USB or HDMI
-  opening on either side using `cable_2_top`, `cable_2_length`, and
-  `cable_2_rear_drop`. Both openings may share a side.
-- Both rear-drop controls default to **7 mm beyond the frame back**.
+- `cable_2_*` is `none` in every preset; a second opening is enabled by
+  setting its side in the table. Both openings may share a side.
+- Both rear drops are **7 mm beyond the frame back**.
   `cable_front_overlap = 1` also clears 1 mm toward the screen from
   that back. `cable_clearance = 0.5` pads the opening at both length
   ends and both depth faces without changing the nominal measurements.
@@ -232,9 +235,9 @@ the MakerPanel for the bottom retainer, connectors, and cable bends.
 
 The front opening is independent of the enclosing frame/PCB void:
 
-- `display_opening_width` and `display_opening_height` specify the actual
+- `opening_width` and `opening_height` in the model table specify the actual
   centered front aperture in mm, measured in the monitor plane.
-- Each defaults to **0**, independently using the model's default:
+- A value of **0** uses the default:
   **122 x 76 mm** for `pcb`; the corresponding frame dimension minus
   twice `retention_lip = 2.5` mm for `large` and `custom`.
 - The PCB opening encloses the **135 x 77 mm** board in its unchanged
@@ -274,15 +277,14 @@ rim. Use a suitable thin compliant pad on safe bearing surfaces to take
 up that play; tightening the flange bolts does not intentionally crush
 the monitor. There is no inherited Stream Deck seat recess or tab pattern.
 
-For `pcb`, `pcb_rear_extension = 4` extends the bearing rim **4 mm toward
-the screen**, perpendicular to the monitor plane. The original 3 mm plate
-becomes 7 mm deep; its back envelope, mounting flange, bolt positions,
-loading bore, and base thickness do not move. The bearing face changes
-from -8.2 to -4.2 mm at the nominal 8 mm cavity depth, retaining the
-0.2 mm seat clearance. The optional monitor preview reflects this shorter
-seated stack. Set the extension to 0 for the original fit, or tune it to
-the measured PCB stack; it must be nonnegative and smaller than
-`frame_thickness`. Large/custom presets do not use either PCB fit adjustment.
+For `pcb`, the 3 mm `thickness` (the board thickness) makes the shell's
+frame cavity 5 mm shorter than the 8 mm used by other models, so the rear
+bearing meets the PCB backing without raising the inner frame or using a
+rear-extension fudge factor. Cable openings and flange relief follow the
+cavity, the bearing face sits at -3.2 mm (retaining the 0.2 mm seat
+clearance), and the required panel depth drops accordingly. Change the
+table value if the measured board is thicker.
+Large/custom presets do not use PCB cable expansion.
 
 The `pcb` preset does **not** invent a flange size. Set:
 

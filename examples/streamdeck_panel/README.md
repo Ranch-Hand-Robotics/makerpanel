@@ -23,10 +23,10 @@ otherItemsNeeded:
       module_type: 32_key
     notes: Verify the module revision and dimensions before fabrication.
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting only, not the capture clips or rear frame. Order one per rail mounting hole; verify length and head fit.
 ---
 

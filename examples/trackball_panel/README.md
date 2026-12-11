@@ -9,10 +9,10 @@ otherItemsNeeded:
     quantity: 1
     notes: Verify module dimensions, mounting-hole spacing, and attachment hardware before assembly.
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For the panel's 3.5 mm rail bores, not the trackball module's 2.2 mm holes. Order one per rail mounting hole; verify length and head fit.
 ---
 

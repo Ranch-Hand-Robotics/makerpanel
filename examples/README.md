@@ -80,7 +80,7 @@ perimeter, beginning **1.2 mm above each plate's underside**. The lower
 inset at its top edge; plates at or below 1.2 mm remain square-edged.
 
 The bevel applies to the panel body, including the monitor's separate VESA
-face and the rack rail's offset ears. Component openings, mounting holes,
+face and the rack rail's outside perimeter. Component openings, mounting holes,
 and internal grid edges are not individually chamfered. Existing 2D/laser
 outputs remain unchanged. Gauges, component references, tabs, support walls,
 and the Stream Deck rear retainer do not receive panel-edge bevels.
@@ -110,4 +110,4 @@ renderer for screenshot and geometry validation when available.
 
 `node.exe --test tests/panel-chamfers.test.mjs` checks chamfer adoption and
 source-derived cross-section dimensions, including thin plates and the
-nonrectangular rack perimeter.
+rail perimeter.

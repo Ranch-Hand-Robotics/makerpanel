@@ -6,26 +6,26 @@ description: >-
   Powerpole cutouts, adapted from rear-interface connector geometry.
 otherItemsNeeded:
   - name: IEC C14 power inlet
-    url: https://a.co/d/0bVBLXbD
+    url: https://link.amazon/B0bh8KdOa
     quantity: 1
     notes: Verify cutout dimensions, mounting-hole spacing, and electrical ratings before assembly.
     when:
       type: AC Computer Power cable
   - name: PowerPole 45
-    url: https://a.co/d/0dKUi6iA
+    url: https://link.amazon/B02TqDRSY
     notes: Verify housing dimensions, retention, and electrical ratings for your application.
     when:
       type: Anderson Powerpole
   - name: Neutronic PowerCON Panel Inlets
-    url: https://a.co/d/0iQncXLy
+    url: https://link.amazon/B06WRKPR5
     notes: Verify housing dimensions, retention, and electrical ratings for your application.
     when: 
       type: Neutrik powerCON
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 

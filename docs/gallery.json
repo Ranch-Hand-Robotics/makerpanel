@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-10T04:12:07Z",
+  "updated_at": "2026-12-10T16:11:14Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -17,18 +17,18 @@
       "otherItemsNeeded": [
         {
           "name": "13.3-Inch OLED Portable Monitor Touchscreen",
-          "url": "https://a.co/d/07g29eUm",
+          "url": "https://link.amazon/B0feoe5II",
           "quantity": 1,
           "notes": "Verify monitor dimensions, mounting-hole spacing, and manufacturer-approved screw length before assembly."
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting only, not the M4 pivots or docking bolts. Order one per rail mounting hole; verify length and head fit."
         }
       ],
@@ -60,7 +60,7 @@
       "otherItemsNeeded": [
         {
           "name": "M3 x 10mm Flat Head Self Tapping Screws",
-          "url": "https://a.co/d/03zckpfG",
+          "url": "https://link.amazon/B04SGrO8p",
           "quantity": 4,
           "notes": "For the large top-mount capture clips. Verify head fit and screw engagement against the blind pilot depth before use; shorten or select another length if needed to avoid bottoming out.",
           "when": {
@@ -70,12 +70,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For the 3.6 mm rail bores and 6.5 mm head recesses, not the capture clips. Order one per rail mounting hole; verify length and head fit."
         }
       ],
@@ -102,12 +102,12 @@
       "otherItemsNeeded": [
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting only, not the clamshell through-bolts. Order one per rail mounting hole; verify length and head fit."
         }
       ],
@@ -159,12 +159,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -194,12 +194,12 @@
       "otherItemsNeeded": [
         {
           "name": "SaiDian 4-axis joystick potentiometer",
-          "url": "https://a.co/d/0j8Pf0rt",
+          "url": "https://link.amazon/B0fko0yZH",
           "notes": "Order one per joystick opening. Verify dimensions and wiring before assembly."
         },
         {
           "name": "E-Stop",
-          "url": "https://a.co/d/08Uz9oHH",
+          "url": "https://link.amazon/B07wQ33GX",
           "quantity": 1,
           "notes": "Optional when the e-stop opening is enabled. Verify the mounting diameter before fabrication.",
           "when": {
@@ -220,12 +220,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -263,12 +263,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -302,12 +302,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -324,7 +324,7 @@
       "horizontalPitch": 35,
       "verticalUnits": 2,
       "contributor": "Ranch Hand Robotics",
-      "description": "Mount MakerPanels to 10-inch or 19-inch racks.",
+      "description": "Mount MakerPanels to 10-inch or 19-inch racks, or build custom HP/U bridges.",
       "thumbnail": "images/makerpanel.png",
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/rail_panel",
       "buy_url": "",
@@ -332,7 +332,7 @@
       "otherItemsNeeded": [
         {
           "name": "M6 Screws",
-          "url": "https://a.co/d/0cNuFSED",
+          "url": "https://link.amazon/B0dawRcM2",
           "notes": "For mounting to a networking rack."
         }
       ],
@@ -345,7 +345,7 @@
       "scadAssets": [
         "RailPanel.rail_panel_2d.svg"
       ],
-      "updated_at": "2026-12-07T03:45:40Z"
+      "updated_at": "2026-12-10T16:11:14Z"
     },
     {
       "slug": "makerstack_control_box",
@@ -387,12 +387,12 @@
       "otherItemsNeeded": [
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -418,12 +418,12 @@
       "otherItemsNeeded": [
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -450,7 +450,7 @@
       "otherItemsNeeded": [
         {
           "name": "IEC C14 power inlet",
-          "url": "https://a.co/d/0bVBLXbD",
+          "url": "https://link.amazon/B0bh8KdOa",
           "quantity": 1,
           "notes": "Verify cutout dimensions, mounting-hole spacing, and electrical ratings before assembly.",
           "when": {
@@ -459,7 +459,7 @@
         },
         {
           "name": "PowerPole 45",
-          "url": "https://a.co/d/0dKUi6iA",
+          "url": "https://link.amazon/B02TqDRSY",
           "notes": "Verify housing dimensions, retention, and electrical ratings for your application.",
           "when": {
             "type": "Anderson Powerpole"
@@ -467,7 +467,7 @@
         },
         {
           "name": "Neutronic PowerCON Panel Inlets",
-          "url": "https://a.co/d/0iQncXLy",
+          "url": "https://link.amazon/B06WRKPR5",
           "notes": "Verify housing dimensions, retention, and electrical ratings for your application.",
           "when": {
             "type": "Neutrik powerCON"
@@ -475,12 +475,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -512,12 +512,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -544,17 +544,17 @@
       "otherItemsNeeded": [
         {
           "name": "Bulkhead Mount WiFi Antenna",
-          "url": "https://a.co/d/0h9J7tWx",
+          "url": "https://link.amazon/B00L9DrOL",
           "notes": "Order one per WiFi antenna connection. Verify connector type, mounting dimensions, and frequency compatibility for your radio."
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -611,12 +611,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting only, not the capture clips or rear frame. Order one per rail mounting hole; verify length and head fit."
         }
       ],
@@ -643,12 +643,12 @@
       "otherItemsNeeded": [
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -674,17 +674,17 @@
       "otherItemsNeeded": [
         {
           "name": "Guarded switches",
-          "url": "https://a.co/d/0hwwCCa1",
+          "url": "https://link.amazon/B05013SJn",
           "notes": "Order one per switch opening. Verify mounting diameter, body clearance, and electrical ratings for your application."
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],
@@ -720,12 +720,12 @@
         },
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For the panel's 3.5 mm rail bores, not the trackball module's 2.2 mm holes. Order one per rail mounting hole; verify length and head fit."
         }
       ],
@@ -757,12 +757,12 @@
       "otherItemsNeeded": [
         {
           "name": "M3 T Nuts",
-          "url": "https://a.co/d/0g53iKBS",
+          "url": "https://link.amazon/B03Go05sK",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
         },
         {
           "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://a.co/d/0doZaJv7",
+          "url": "https://link.amazon/B06CMNqVg",
           "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
         }
       ],

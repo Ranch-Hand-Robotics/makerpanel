@@ -5,10 +5,10 @@ description: >-
   Panel for one or more SaiDian 4 Axis Joystick Components.
 otherItemsNeeded:
   - name: SaiDian 4-axis joystick potentiometer
-    url: https://a.co/d/0j8Pf0rt
+    url: https://link.amazon/B0fko0yZH
     notes: Order one per joystick opening. Verify dimensions and wiring before assembly.
   - name: E-Stop
-    url: https://a.co/d/08Uz9oHH
+    url: https://link.amazon/B07wQ33GX
     quantity: 1
     when:
       e_stop: true
@@ -22,10 +22,10 @@ otherItemsNeeded:
     quantity: 1
     notes: Four-channel ADC for the documented joystick wiring; verify board revision and Qwiic connections.
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 

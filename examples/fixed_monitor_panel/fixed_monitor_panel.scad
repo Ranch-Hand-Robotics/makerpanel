@@ -14,42 +14,79 @@ verticalUnits = 2.5; // [1:0.5:10]
 tilt_angle = 15; // [0:1:25]
 // Top Mount Only: recess the retainer so the assembled back is flush at Z=0.
 top_mount_only = true;
-top_mount_max_depth = monitor_model == "large" ? 30 : 9.9;
-frame_thickness = 8; // [3:0.5:10]
-custom_width = 130;
-custom_height = 77;
 show_monitor = false;
 assembly_gap = 0; // [0:1:50]
 
-/* [Display opening] */
-// Actual centered front aperture in mm; 0 uses the model's default opening.
-display_opening_width = 0;
-display_opening_height = 0;
+/* [Custom monitor frame] */
+// Used only when monitor_model is custom; large and pcb use measured presets.
+custom_width = 130;
+custom_height = 77;
+custom_thickness = 8; // [3:0.5:10]
 
-/* [PCB fit adjustments] */
-pcb_cable_expansion = 3;
-// Extend the rear bearing toward the screen without moving its mounting flange.
-pcb_rear_extension = 4;
+/* [Hidden] */
+module hidden() {}
 
-/* [Large monitor rear electronics] */
-// Left-side PCB, existing standoffs, and connector housing; not screw mounts.
-large_pcb_width = 115;
-large_pcb_height = 60;
-large_pcb_top = 75;
-large_pcb_rear_depth = 13;
-// Below this top-edge measurement, the rear stack is shallower.
-large_pcb_step_top = 105;
-large_pcb_lower_rear_depth = 9;
+// Measured geometry per monitor_model, as key/value pairs read with spec().
+// +Y is the monitor top; cable "top" is measured downward from that edge.
+// Openings of 0 use the frame minus retention_lip on each side.
+function monitor_spec(model) =
+	model == "large" ? [
+		["width", 235], ["height", 145],
+		// Thickness of the frame the rear bearing seats against.
+		["thickness", 8],
+		["opening_width", 0], ["opening_height", 0],
+		["max_depth", 30],
+		["cable_1_side", "left"], ["cable_1_top", 85.5], ["cable_1_length", 33],
+		["cable_2_side", "none"], ["cable_2_top", 20], ["cable_2_length", 25],
+		["cable_expansion", 0],
+		// Left-side PCB, standoffs, and connector housing behind the frame.
+		["env_width", 115], ["env_height", 60], ["env_top", 75],
+		["env_depth", 13],
+		// Below this top-edge measurement the rear stack is shallower.
+		["env_step_top", 105], ["env_lower_depth", 9]
+	] : model == "pcb" ? [
+		["width", 135], ["height", 77],
+		// The frame is the 3 mm board itself; the bearing seats on its backing.
+		["thickness", 3],
+		["opening_width", 122], ["opening_height", 76],
+		["max_depth", 9.9],
+		["cable_1_side", "right"], ["cable_1_top", 13], ["cable_1_length", 44],
+		["cable_2_side", "none"], ["cable_2_top", 20], ["cable_2_length", 25],
+		["cable_expansion", 3],
+		["env_width", 0], ["env_height", 0], ["env_top", 0],
+		["env_depth", 0], ["env_step_top", 0], ["env_lower_depth", 0]
+	] : [
+		["width", custom_width], ["height", custom_height],
+		["thickness", custom_thickness],
+		["opening_width", 0], ["opening_height", 0],
+		["max_depth", 9.9],
+		["cable_1_side", "none"], ["cable_1_top", 20], ["cable_1_length", 25],
+		["cable_2_side", "none"], ["cable_2_top", 20], ["cable_2_length", 25],
+		["cable_expansion", 0],
+		["env_width", 0], ["env_height", 0], ["env_top", 0],
+		["env_depth", 0], ["env_step_top", 0], ["env_lower_depth", 0]
+	];
+function spec(key) = let(table = monitor_spec(monitor_model),
+	found = search([key], table, 1, 0)[0]) table[found][1];
 
-/* [Cable openings] */
-// "preset" uses the model's combined HDMI/USB opening; -1 uses its measurement.
-cable_1_side = "preset"; // [preset, left, right, none]
-cable_1_top = -1;
-cable_1_length = -1;
+top_mount_max_depth = spec("max_depth");
+frame_thickness = spec("thickness");
+display_opening_width = spec("opening_width");
+display_opening_height = spec("opening_height");
+pcb_cable_expansion = spec("cable_expansion");
+large_pcb_width = spec("env_width");
+large_pcb_height = spec("env_height");
+large_pcb_top = spec("env_top");
+large_pcb_rear_depth = spec("env_depth");
+large_pcb_step_top = spec("env_step_top");
+large_pcb_lower_rear_depth = spec("env_lower_depth");
+cable_1_side = spec("cable_1_side");
+cable_1_top = spec("cable_1_top");
+cable_1_length = spec("cable_1_length");
 cable_1_rear_drop = 7;
-cable_2_side = "none"; // [left, right, none]
-cable_2_top = 20;
-cable_2_length = 25;
+cable_2_side = spec("cable_2_side");
+cable_2_top = spec("cable_2_top");
+cable_2_length = spec("cable_2_length");
 cable_2_rear_drop = 7;
 // Usable side-pocket width beyond the inner sleeve wall, not connector size.
 cable_side_space = 20;
@@ -57,7 +94,7 @@ cable_front_overlap = 1;
 cable_inward_reach = 6;
 cable_clearance = 0.5;
 
-/* [PCB flange] */
+// PCB flange relief
 // Extensions beyond the measured frame; zero disables that edge's relief.
 pcb_flange_left = 0;
 pcb_flange_right = 0;
@@ -67,7 +104,7 @@ pcb_flange_thickness = 1.6;
 // Positive moves the flange's front face toward the screen from the frame back.
 pcb_flange_front_from_back = 0;
 
-/* [Fit and fabrication] */
+// Fit and fabrication
 panel_depth = 3;
 panel_mount_diameter = 3.6;
 panel_mount_head_diameter = 6.5;
@@ -96,22 +133,16 @@ mount_nut_skin = 1.2;
 clip_corner_radius = 2;
 clip_boss_top_radius = 2;
 
-/* [Hidden] */
-module hidden() {}
 epsilon = 0.01;
 
-function monitor_width() = monitor_model == "large" ? 235 :
-	monitor_model == "pcb" ? 135 : custom_width;
-function monitor_height() = monitor_model == "large" ? 145 :
-	monitor_model == "pcb" ? 77 : custom_height;
+function monitor_width() = spec("width");
+function monitor_height() = spec("height");
 function bore_width() = monitor_width() + 2*module_clearance;
 function bore_height() = monitor_height() + 2*module_clearance;
 function effective_display_opening_width() = display_opening_width == 0
-	? (monitor_model == "pcb" ? 122 : monitor_width() - 2*retention_lip)
-	: display_opening_width;
+	? monitor_width() - 2*retention_lip : display_opening_width;
 function effective_display_opening_height() = display_opening_height == 0
-	? (monitor_model == "pcb" ? 76 : monitor_height() - 2*retention_lip)
-	: display_opening_height;
+	? monitor_height() - 2*retention_lip : display_opening_height;
 function flange_enabled() = max(pcb_flange_left, pcb_flange_right,
 	pcb_flange_top, pcb_flange_bottom) > 0;
 function sleeve_inner_width() = bore_width()
@@ -121,14 +152,9 @@ function sleeve_inner_height() = bore_height()
 function sleeve_width() = sleeve_inner_width() + 2*tray_wall;
 function outer_height() = sleeve_inner_height() + 2*tray_wall;
 
-function cable_side(index) = index == 2 ? cable_2_side :
-	cable_1_side != "preset" ? cable_1_side :
-	monitor_model == "large" ? "left" :
-	monitor_model == "pcb" ? "right" : "none";
-function cable_top(index) = index == 2 ? cable_2_top :
-	cable_1_top >= 0 ? cable_1_top : monitor_model == "large" ? 85.5 : 13;
-function cable_length(index) = index == 2 ? cable_2_length :
-	cable_1_length >= 0 ? cable_1_length : monitor_model == "large" ? 33 : 44;
+function cable_side(index) = index == 2 ? cable_2_side : cable_1_side;
+function cable_top(index) = index == 2 ? cable_2_top : cable_1_top;
+function cable_length(index) = index == 2 ? cable_2_length : cable_1_length;
 function cable_drop(index) = index == 2 ? cable_2_rear_drop : cable_1_rear_drop;
 function side_space(side) =
 	cable_side(1) == side || cable_side(2) == side
@@ -143,11 +169,10 @@ function cable_y(index) = monitor_height()/2
 	- cable_top(index) - cable_length(index)/2;
 function cable_z_low(index) = -frame_thickness - cable_drop(index) - cable_clearance;
 function cable_z_high() = -frame_thickness + cable_front_overlap + cable_clearance;
-function rear_extension() = monitor_model == "pcb" ? pcb_rear_extension : 0;
-function bearing_depth() = rear_plate_depth + rear_extension();
-function rear_seat_z() = -frame_thickness - rear_seat_clearance + rear_extension();
+function bearing_depth() = rear_plate_depth;
+function rear_seat_z() = -frame_thickness - rear_seat_clearance;
 function rear_ring_bottom() = rear_seat_z() - bearing_depth();
-function cable_expansion() = monitor_model == "pcb" ? pcb_cable_expansion : 0;
+function cable_expansion() = pcb_cable_expansion;
 function cable_opening_y_low(index) = max(
 	-monitor_height()/2 + rear_support_width,
 	cable_y(index) - cable_length(index)/2 - cable_clearance - cable_expansion());
@@ -629,9 +654,9 @@ module fixed_monitor_assembly() {
 		color([0.2, 0.65, 0.8, 0.3])
 			enclosure_placement() monitor_placement()
 				translate([-monitor_width()/2, -monitor_height()/2,
-					-frame_thickness + rear_extension()])
+						-frame_thickness])
 					cube([monitor_width(), monitor_height(),
-						frame_thickness - rear_extension()]);
+							frame_thickness]);
 		color([0.2, 0.65, 0.3, 0.5])
 			enclosure_placement() large_pcb_envelope();
 	}
@@ -691,9 +716,7 @@ assert(!compact_top_mount() || (rear_tab_overlap > 0
 assert(tilt_angle >= 0 && tilt_angle <= 25, "Tilt must be between 0 and 25 degrees.");
 assert(frame_thickness > 0 && min(monitor_width(), monitor_height()) >
 	2*max(retention_lip, rear_support_width), "Invalid monitor size or bearing overlap.");
-assert(pcb_cable_expansion >= 0 && pcb_rear_extension >= 0
-	&& rear_extension() < frame_thickness,
-	"PCB cable expansion and rear extension must be nonnegative; rear extension must be smaller than frame thickness.");
+assert(pcb_cable_expansion >= 0, "PCB cable expansion must be nonnegative.");
 assert(monitor_model != "large" || (min(large_pcb_width, large_pcb_height,
 	large_pcb_rear_depth, large_pcb_lower_rear_depth) > 0
 	&& large_pcb_lower_rear_depth <= large_pcb_rear_depth
@@ -727,11 +750,11 @@ assert(horizontalPitch > 0 && verticalUnits >= 1 && rear_rail_trim >= 0
 	&& rear_flange_width > rear_bolt_diameter + 2
 	&& rear_support_width > rear_insert_clearance,
 	"Invalid panel size, rear flange, or bolt edge clearance.");
-assert(cable_1_top >= 0 || cable_1_top == -1, "Cable 1 top must be nonnegative or -1.");
-assert(cable_1_length > 0 || cable_1_length == -1, "Cable 1 length must be positive or -1.");
+assert(cable_1_top >= 0, "Cable 1 top must be nonnegative.");
+assert(cable_1_length > 0, "Cable 1 length must be positive.");
 for (index = [1, 2]) {
 	assert(cable_side(index) == "left" || cable_side(index) == "right"
-		|| cable_side(index) == "none", "Cable side must be left, right, none, or preset.");
+		|| cable_side(index) == "none", "Cable side must be left, right, or none.");
 	if (cable_side(index) != "none") {
 		assert(!side_tab_top_mount()
 			|| (cable_top(index) - cable_clearance > capture_tab_length

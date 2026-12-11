@@ -152,7 +152,7 @@ Example purchase-item metadata:
 ```yaml
 otherItemsNeeded:
   - name: SaiDian 4-axis joystick potentiometer
-    url: https://a.co/d/0j8Pf0rt
+    url: https://link.amazon/B0fko0yZH
     notes: Order one per joystick opening. Verify dimensions before assembly.
 ```
 

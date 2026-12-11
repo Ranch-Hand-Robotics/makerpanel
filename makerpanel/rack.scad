@@ -140,7 +140,7 @@ module rack_faceplate_2d(
     // Height limit: keep margin from nearest MakerRail slot cutout edge.
     nearest_slot_edge_to_center = rail_row_center_offset - T_SLOT_HEIGHT/2;
     max_center_height_from_slots = 2 * (nearest_slot_edge_to_center - CENTER_CUTOUT_SLOT_MARGIN);
-    legacy_inner_height = max(1, height - 2 * (RACK_RAIL_HEIGHT + RACK_SUPPORT_WIDTH));
+    legacy_inner_height = max(0, height - 2 * (RACK_RAIL_HEIGHT + RACK_SUPPORT_WIDTH));
     center_open_height = min(height, max(legacy_inner_height, max_center_height_from_slots));
 
     difference() {
@@ -177,7 +177,7 @@ module rack_faceplate_2d(
 // ============================================
 // Helper: Single spanning MakerRail (0U)
 // ============================================
-// Rotate the second rail 180 degrees to place rail centerlines exactly 1U apart.
+// End mounting holes lie on the rail centerline; no protruding ears.
 
 // Hole-free orthogonal perimeter, also used by printed-panel bevel cutters.
 module rack_single_rail_outline_2d(
@@ -185,20 +185,7 @@ module rack_single_rail_outline_2d(
     center_clearance,
     rail_height=RACK_RAIL_HEIGHT
 ) {
-    center_open_width = min(outer_width - 2 * RACK_SUPPORT_WIDTH, center_clearance);
-    ear_width = (outer_width - center_open_width) / 2;
-    ear_top = RACK_HOLE_EDGE_OFFSET
-        + RACK_MOUNT_HOLE_DIAMETER/2
-        + CENTER_CUTOUT_SIDE_MARGIN;
-    ear_height = ear_top + rail_height/2;
-
-    union() {
-        square([outer_width, rail_height], center=true);
-        translate([-outer_width/2, -rail_height/2])
-            square([ear_width, ear_height]);
-        translate([center_open_width/2, -rail_height/2])
-            square([ear_width, ear_height]);
-    }
+    square([outer_width, rail_height], center=true);
 }
 
 module rack_single_rail_2d(
@@ -206,7 +193,8 @@ module rack_single_rail_2d(
     hole_c2c,
     center_clearance,
     rail_edge_margin=RACK_SUPPORT_WIDTH,
-    rail_height=RACK_RAIL_HEIGHT
+    rail_height=RACK_RAIL_HEIGHT,
+    rack_mounting_holes=true
 ) {
     center_open_width = min(outer_width - 2 * RACK_SUPPORT_WIDTH, center_clearance);
 
@@ -226,11 +214,12 @@ module rack_single_rail_2d(
                 edge_support_width=rail_edge_margin
             );
 
-        rack_mount_hole_pair_2d(
-            RACK_HOLE_EDGE_OFFSET,
-            hole_c2c,
-            hole_d=RACK_MOUNT_HOLE_DIAMETER
-        );
+        if (rack_mounting_holes)
+            rack_mount_hole_pair_2d(
+                0,
+                hole_c2c,
+                hole_d=RACK_MOUNT_HOLE_DIAMETER
+            );
     }
 }
 

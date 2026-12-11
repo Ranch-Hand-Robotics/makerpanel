@@ -5,13 +5,13 @@ description: >-
   MakerPanel for Guarded Switchs.
 otherItemsNeeded:
   - name: Guarded switches
-    url: https://a.co/d/0hwwCCa1
+    url: https://link.amazon/B05013SJn
     notes: Order one per switch opening. Verify mounting diameter, body clearance, and electrical ratings for your application.
   - name: M3 T Nuts
-    url: https://a.co/d/0g53iKBS
+    url: https://link.amazon/B03Go05sK
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail.
   - name: M3-0.5x8mm Flat Head Screws
-    url: https://a.co/d/0doZaJv7
+    url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
 
