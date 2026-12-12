@@ -1,0 +1,23 @@
+name: hermes-paper
+label: Hermes e-paper
+kind: platform
+version: 0.1.0
+manifest_version: 2
+description: Gateway-managed, read-only USB dashboard for a LILYGO e-paper display.
+python_runtime: external
+tags: [gateway, hardware, esp32, dashboard]
+config_schema:
+  port:
+    type: str
+    default: ""
+    description: USB serial port; empty auto-detects one ESP32-S3.
+  interval:
+    type: int
+    default: 300
+    description: Snapshot interval in seconds, at least 300.
+  python:
+    type: str
+    default: ""
+    description: Worker Python executable; empty uses this plugin's .venv.
+config_keys:
+  - platforms.hermes_paper

@@ -1,0 +1,14 @@
+.pio/
+.vscode/
+.venv/
+__pycache__/
+.env
+.env.*
+*.log
+*.png
+*.db
+*.db-*
+*.sqlite*
+*.bin
+*.elf
+local/
