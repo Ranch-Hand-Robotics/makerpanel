@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-10T16:11:14Z",
+  "updated_at": "2026-12-12T22:30:26Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -442,7 +442,7 @@
       "horizontalPitch": 20.0,
       "verticalUnits": 1.0,
       "contributor": "Ranch Hand Robotics",
-      "description": "MakerPanel with selectable paired powerCON, IEC C14, or keyed Anderson Powerpole cutouts, adapted from rear-interface connector geometry.",
+      "description": "MakerPanel with selectable paired powerCON, IEC C14, keyed Anderson Powerpole, or antenna cutouts, adapted from rear-interface connector geometry.",
       "thumbnail": "images/makerpanel.png",
       "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/power_panel",
       "buy_url": "",
@@ -486,10 +486,13 @@
       ],
       "scadFile": "examples/power_panel/PowerPanel.scad",
       "scadParts": [
+        "assembly",
         "makerpanel",
-        "panel_2d"
+        "panel_2d",
+        "outer",
+        "inner"
       ],
-      "updated_at": "2026-12-07T04:49:04Z"
+      "updated_at": "2026-12-12T22:30:26Z"
     },
     {
       "slug": "prime79_panel",

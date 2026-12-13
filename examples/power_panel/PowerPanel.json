@@ -1,0 +1,28 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "Cyberdeck - powerCON": {
+      "style": "cyberdeck",
+      "type": "Neutrik powerCON",
+      "part": "assembly"
+    },
+    "Cyberdeck - IEC C14": {
+      "style": "cyberdeck",
+      "type": "AC Computer Power cable",
+      "part": "assembly"
+    },
+    "Cyberdeck - Powerpole": {
+      "style": "cyberdeck",
+      "type": "Anderson Powerpole",
+      "part": "assembly"
+    },
+    "Cyberdeck - Antenna": {
+      "style": "cyberdeck",
+      "type": "Antenna",
+      "part": "assembly",
+      "antennaCount": 4,
+      "antennaHoleDiameter": 8,
+      "antennaSpacing": 20
+    }
+  }
+}

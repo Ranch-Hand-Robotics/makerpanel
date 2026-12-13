@@ -7,9 +7,9 @@ use <MCAD/lego_compatibility.scad>
 /* [Customization] */
 // Filament color
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
-surfaceType = "studs"; // [studs: Studs, pin_holes: Pin holes]
+surfaceType = "pin_holes"; // [studs: Studs, pin_holes: Pin holes]
 horizontalPitch = 35; // [4:1:80] MakerPanel width in HP
-verticalUnits = 4; // [1:1:8] MakerPanel height in U
+verticalUnits = 1; // [1:1:8] MakerPanel height in U
 
 /* [Stud surface] */
 panelThickness = 3; // [1:0.5:3] Stud-mode plate thickness, excluding studs
