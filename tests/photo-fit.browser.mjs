@@ -597,6 +597,10 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   assert.ok(Math.abs(deeperBack[2] - back[2] - 6) < 0.01, 'Object thickness must deepen the retainer by the requested amount');
   await selectPart('assembly');
   await frame.getByRole('checkbox', { name: 'Above MakerPanel only', exact: true }).check();
+  await frame.getByRole('button', { name: 'Update preview', exact: true }).click();
+  await frame.locator('#customizer-status[data-error="true"]')
+    .filter({ hasText: 'Use at least 50 HP and 7 U' }).waitFor();
+  await frame.locator('[name="horizontalPitch"]').fill('50');
   await frame.locator('#preview-progress').waitFor({ state: 'visible' });
   await ready();
   const aboveBytes = await saveSTL();
@@ -817,6 +821,9 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   assert.ok(stlBounds(tiltedBlindAssembly).min[2] >= -0.00001);
   assert.deepEqual(stlSize(tiltedBlindAssembly).slice(0, 2), [177.8, 133.35]);
   assert.ok(stlSize(tiltedBlindAssembly)[2] <= 60);
+  await compactPage.locator('[name="horizontalPitch"]').fill('37');
+  await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready(compactFrame);
   for (const name of ['print_bed_width', 'print_bed_depth']) {
     await compactPage.locator(`[name="${name}"]`).fill('100');
     await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
