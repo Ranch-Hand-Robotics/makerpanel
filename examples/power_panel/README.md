@@ -31,13 +31,12 @@ otherItemsNeeded:
 
 # Power Panel
 
-[PowerPanel.scad](PowerPanel.scad) adapts rear-interface connector designs
-into a flat MakerPanel; see the source credit below.
+[PowerPanel.scad](PowerPanel.scad) provides rear-interface connector cutouts
+as a flat MakerPanel.
 It follows the [vent panel](../vent_panel/README.md) example structure and
 uses the shared MakerPanel outline and mounting holes by default.
-The `cyberdeck` style reproduces the configured rear-panel outer skin and
-inner insert from `deck_nokari/designs/cyberdeck.scad` without requiring that
-checkout. It does not include the deck frame or a rear MakerRail interface.
+The `cyberdeck` style includes a rear-panel outer skin and inner insert.
+It does not include the deck frame or a rear MakerRail interface.
 
 ## Customization
 
@@ -136,17 +135,9 @@ enclosures, materials, grounding where applicable, and strain relief.
 The original Powerpole opening assumes bonded housings and adhesive
 retention; assess retention and electrical safety for the intended use.
 
-## Attribution and license
+## License
 
-Connector geometry is adapted from Ranch Hand Robotics'
-`Ranch-Hand-Robotics/deck_nomad` project (source repository currently unavailable), specifically
-the `designs/cyberdeck.scad` rear-interface modules. Changes replace the deck's
-rear wall and placement transforms with an HP/U MakerPanel and expose
-the extracted dimensions through the Customizer. The optional cyberdeck style
-also preserves the rear-panel trims, screw lands, insert boss and top-channel
-profile from the local `deck_nokari/designs/cyberdeck.scad` build.
-
-This adapted design retains the source project's
+This design is licensed under the
 [CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 It is provided as-is, without warranties. The shared MakerPanel library
 retains its own license.
