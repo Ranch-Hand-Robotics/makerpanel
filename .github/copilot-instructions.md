@@ -28,7 +28,7 @@ mkdocs build  # Generates static site in ./site/
 
 ### Adding Panel Designs to Gallery
 
-1. **Follow the panel detail page template** in [docs/contributing.md](../docs/contributing.md)—this ensures consistency across all panels
+1. **Follow the panel submission form** in [submit-panel.yml](ISSUE_TEMPLATE/submit-panel.yml)—this ensures consistency across all panels
 2. **Three required file types**:
    - Thumbnail image: `docs/images/panels/{name}-thumb.{png|jpg|svg}` (400×400px minimum)
    - Detail page: `docs/panels/{name}.md` (Markdown with standardized sections)
@@ -98,9 +98,9 @@ docs/contributing.md  ← Submission guide; includes panel template
 |------|---------|
 | [mkdocs.yml](../mkdocs.yml) | Build config; defines nav, theme, extensions, strict mode |
 | [docs/specification.md](../docs/specification.md) | Master reference for all technical standards; **read before approving panel designs** |
-| [docs/contributing.md](../docs/contributing.md) | Panel submission template and process; enforces consistency |
+| [submit-panel.yml](ISSUE_TEMPLATE/submit-panel.yml) | Panel submission template and process; enforces consistency |
 | [docs/gallery.md](../docs/gallery.md) | Gallery index; shows current panel count and categories |
-| [docs/panels/pot-panel.md](../docs/panels/pot-panel.md) | Example panel with all required sections—use as template for new submissions |
+| [examples/joystick/README.md](../examples/joystick/README.md) | Example panel with gallery metadata and assembly details |
 | [workflows/deploy.yml](workflows/deploy.yml) | CI/CD pipeline; understand for release coordination |
 
 ## Common Tasks & Patterns
@@ -108,7 +108,7 @@ docs/contributing.md  ← Submission guide; includes panel template
 ### Reviewing a Panel Submission
 
 1. **Verify specification compliance** using the checklist in [docs/specification.md](../docs/specification.md)
-2. **Check template adherence**: Ensure all sections from [docs/contributing.md](../docs/contributing.md) panel template are present
+2. **Check template adherence**: Ensure all fields from the [panel submission form](ISSUE_TEMPLATE/submit-panel.yml) are present
 3. **Validate image paths**: Images must exist in `docs/images/panels/` and reference correctly
 4. **Confirm gallery updates**: Panel must be added to `docs/gallery.md` with matching filename and category
 5. **Test build locally**: `mkdocs build` to catch broken links before merge

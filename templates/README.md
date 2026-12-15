@@ -116,7 +116,7 @@ You can create custom templates by:
 2. Calculating your width: `HP_count × 5.08 mm`
 3. Modifying `template.kicad_pcb` with new dimensions
 4. Updating `meta.json` with new metadata
-5. Following the coordinate calculations in [TECHNICAL_REFERENCE.md](../TECHNICAL_REFERENCE.md)
+5. Following the coordinate calculations in [TECHNICAL_REFERENCE.md](TECHNICAL_REFERENCE.md)
 
 ### Pro Tips
 

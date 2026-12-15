@@ -139,7 +139,7 @@ retention; assess retention and electrical safety for the intended use.
 ## Attribution and license
 
 Connector geometry is adapted from Ranch Hand Robotics'
-[source project](https://github.com/Ranch-Hand-Robotics/deck_nomad), specifically
+`Ranch-Hand-Robotics/deck_nomad` project (source repository currently unavailable), specifically
 the `designs/cyberdeck.scad` rear-interface modules. Changes replace the deck's
 rear wall and placement transforms with an HP/U MakerPanel and expose
 the extracted dimensions through the Customizer. The optional cyberdeck style

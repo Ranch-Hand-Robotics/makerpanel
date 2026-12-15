@@ -28,8 +28,8 @@ description: Customize open MakerPanel designs and download print-ready STL and 
       <button class="button button-dark" id="update-preview" type="submit" form="customizer-form">Update preview</button>
       <button id="reset-parameters" type="button">Reset parameters</button>
     </div>
-    <p class="customizer-camera">Drag to orbit / right-drag to pan / scroll to zoom</p>
-    <p>2D outputs are shown as SVG profiles. Downloads retain their original dimensions in millimeters.</p>
+    <p class="customizer-camera">Drag to orbit / right-drag to pan / scroll or pinch over the model to zoom. Zoom sensitivity scales with the viewing distance.</p>
+    <p>Preview updates after a 1.2-second pause in typing. Choose <strong>Update preview</strong> to apply changes immediately. 2D outputs are shown as SVG profiles. Downloads retain their original dimensions in millimeters.</p>
   </section>
   <form id="customizer-form" class="customizer-controls" aria-label="Design customizer">
     <fieldset id="customizer-fields">
@@ -46,13 +46,21 @@ description: Customize open MakerPanel designs and download print-ready STL and 
     <fieldset id="customizer-download-fields">
       <legend>Downloads and Cart</legend>
       <p id="manufacturing-note" class="manufacturing-note" hidden><strong>Fabrication note:</strong> <span></span></p>
-      <fieldset class="customizer-parts">
+      <fieldset id="standard-download-parts" class="customizer-parts">
         <legend>Choose parts to download</legend>
         <p>Select the parts you need and their output format. Assembly views are unchecked by default.</p>
         <div id="download-parts"></div>
       </fieldset>
       <button class="button button-dark" id="download-zip" type="button">Render &amp; download ZIP</button>
-      <p>No account, payment, or server rendering. Each selected part is rendered with OpenSCAD WASM and zipped on your device. Complex parts may take several minutes.</p>
+      <p id="standard-download-help">No account, payment, or server rendering. Each selected part is rendered with OpenSCAD WASM and zipped on your device. Complex parts may take several minutes.</p>
+      <section id="photo-downloads" hidden>
+        <p>The standalone photo-fit clamshell uses your traced SVG as its cavity. Measure <strong>Object thickness</strong> and set <strong>Upper lip overlap</strong> to a clear bezel area. HP and U start at the next whole sizes that fit the shell, retainer and rail strips. Enable <strong>Above MakerPanel only</strong> to keep the assembled back flush at Z=0, with screws from underneath into blind pilots and closed mounting-boss tops. Choose screws that cannot bottom out in the 6 mm pilots. <strong>Show traced object</strong> adds a translucent debug reference, never printable geometry. <strong>Print bed size</strong> defaults to 300 × 300 mm; oversized parts split automatically with integral sliding dovetails. <strong>Download Parts</strong> includes every nonempty tile as a separate STL, editable OpenSCAD with your current settings already set, the traced SVG, required libraries, and attribution. Assembly and debug views are excluded from the STLs. See <a href="photo-fit-troubleshooting.html#printing-and-joining-oversized-parts" target="_blank" rel="noopener noreferrer">printing and joining guidance</a> before fabrication.</p>
+        <div class="customizer-actions">
+          <button id="photo-download-parts" class="button button-dark" type="button">Download Parts</button>
+          <button id="photo-download-svg" type="button">Download traced SVG</button>
+        </div>
+        <a id="photo-share" class="button button-dark" href="https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new?template=share-panel.yml" target="_blank" rel="noopener noreferrer" title="Opens the Share panel issue on GitHub, where you enter Device Name and Purchase Url. Downloads a ZIP with the SVG, its PNG preview, OpenSCAD source and settings. Attach the ZIP and its extracted svg-preview.png manually; GitHub links cannot upload attachments. Your original photo is never included.">Share on MakerPanel.tech</a>
+      </section>
     </fieldset>
   </section>
 </div>

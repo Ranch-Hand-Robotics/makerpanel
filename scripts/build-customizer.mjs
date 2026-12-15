@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { filamentPalette, modelFiles, modelNotices } from './customizer-assets.mjs';
@@ -17,6 +17,21 @@ await copy('jszip/dist/jszip.min.js', 'jszip.js');
 await copy('openscad-wasm-prebuilt/dist/openscad.js', 'openscad.js');
 await copy('openscad-wasm-prebuilt/COPYING', 'OpenSCAD-COPYING.txt');
 await copy('@ranchhandrobotics/babylon_ros/dist/openscad-wasm-build/dist/openscad.fonts.js', 'openscad.fonts.js');
+
+const photoFit = path.join(root, 'docs/generated/photo-fit');
+await mkdir(path.join(photoFit, 'makerpanel'), { recursive: true });
+for (const name of ['cv.js', 'aruco.js']) {
+  await copyFile(path.join(root, 'node_modules/js-aruco2/src', name), path.join(photoFit, name));
+}
+await copyFile(path.join(root, 'node_modules/js-aruco2/LICENSE.txt'), path.join(photoFit, 'ArUco-LICENSE.txt'));
+await copyFile(path.join(root, 'LICENSE'), path.join(photoFit, 'LICENSE'));
+await rm(path.join(photoFit, 'fixed-monitor-template.scad'), { force: true });
+for (const [source, filename] of [['clamshell.scad', 'photo-fit-clamshell.scad'], ['tiles.scad', 'photo-fit-tiles.scad']]) {
+  await copyFile(path.join(root, 'features/photo-fit', source), path.join(photoFit, filename));
+}
+for (const name of ['common.scad', 'panel.scad', 'rails.scad', 'joints.scad']) {
+  await copyFile(path.join(root, 'makerpanel', name), path.join(photoFit, 'makerpanel', name));
+}
 
 const inputs = new Map();
 const documents = new Map([['LICENSE', await readFile(path.join(root, 'LICENSE'), 'utf8')]]);

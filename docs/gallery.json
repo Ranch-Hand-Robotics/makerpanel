@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-12T22:30:26Z",
+  "updated_at": "2026-12-14T06:04:54Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -492,7 +492,14 @@
         "outer",
         "inner"
       ],
-      "updated_at": "2026-12-12T22:30:26Z"
+      "scadAssets": [
+        "Cyberdeck_-_Antenna.PowerPanel.panel_2d.svg",
+        "Cyberdeck_-_IEC_C14.PowerPanel.panel_2d.svg",
+        "Cyberdeck_-_powerCON.PowerPanel.panel_2d.svg",
+        "Cyberdeck_-_Powerpole.PowerPanel.panel_2d.svg",
+        "PowerPanel.panel_2d.svg"
+      ],
+      "updated_at": "2026-12-14T06:04:54Z"
     },
     {
       "slug": "prime79_panel",
@@ -636,7 +643,7 @@
       "title": "Stud Compatible Panel",
       "category": "Other",
       "horizontalPitch": 35.0,
-      "verticalUnits": 4.0,
+      "verticalUnits": 1.0,
       "contributor": "Ranch Hand Robotics",
       "description": "MakerPanel with selectable 8 mm-pitch studs or retaining pin holes, adjustable print fit, and a flat printed underside.",
       "thumbnail": "images/makerpanel.png",
@@ -660,7 +667,10 @@
         "makerpanel",
         "panel_2d"
       ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "scadAssets": [
+        "StudCompatiblePanel.panel_2d.svg"
+      ],
+      "updated_at": "2026-12-14T06:04:54Z"
     },
     {
       "slug": "switch_panel",

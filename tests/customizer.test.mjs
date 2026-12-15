@@ -14,6 +14,30 @@ function stl() {
 }
 const svg = new TextEncoder().encode('<svg><path d="M0 0 L10 0 L10 10 Z"/></svg>');
 
+test('tile ZIP exports omit only explicitly empty probes and reject oversized or failed tiles', async () => {
+  const configuration = { print_bed_width: 300, print_bed_depth: 300 };
+  const parts = ['makerpanel_0x0', 'makerpanel_1x1'].map(token =>
+    ({ token, format: 'stl', optional: true, maxSize: [300, 300] }));
+  const progress = [];
+  const blob = await exportParts({
+    parts, configuration, notices: 'Design notices', zip: new JSZip(), onProgress: message => progress.push(message),
+    convert: async (values, format, { allowEmpty }) => {
+      assert.equal(allowEmpty, true);
+      return values.part === 'makerpanel_1x1' ? null : stl();
+    },
+  });
+  const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+  assert.deepEqual(Object.keys(zip.files).sort(), ['ATTRIBUTION.txt', 'makerpanel_0x0.stl', 'parameters.json']);
+  assert.deepEqual(JSON.parse(await zip.file('parameters.json').async('string')).parts, [parts[0]]);
+  assert.ok(progress.includes('Skipping empty tile: makerpanel_1x1'));
+  const options = { parts, configuration, notices: 'Design notices', zip: new JSZip(), onProgress() {} };
+  await assert.rejects(exportParts({ ...options, convert: async () => { throw new Error('Compiler failed'); } }), /Compiler failed/);
+  await assert.rejects(exportParts({ ...options, convert: async () => null }), /No printable geometry/);
+  const oversized = stl();
+  new DataView(oversized.buffer).setFloat32(84 + 12, 300.01, true);
+  await assert.rejects(exportParts({ ...options, convert: async () => oversized }), /exceeds.*print bed/);
+});
+
 test('control-box M x N ZIP exports sparse cells and every required tier with distinct names', async () => {
   const configuration = { horizontalPitch: 96, verticalUnits: 7, layers: 5, bed_size: 180,
     greebles: true, mounting: 'tabs', split_columns: 4, split_rows: 3 };

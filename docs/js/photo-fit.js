@@ -1,0 +1,331 @@
+import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, rectify, trace, validOutline } from './photo-fit-geometry.mjs';
+import { createPhotoProject, photoProjectKey } from './photo-fit-project.mjs';
+
+const $ = id => document.getElementById(`photo-${id}`);
+const number = id => $(id).valueAsNumber;
+const svg = (name, attributes, parent) => {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  if (parent) parent.append(element);
+  return element;
+};
+const overlay = $('overlay');
+let board, scan, points, dragging, seed, projectId, imageUrl;
+let photoVersion = 0;
+let phase = 1;
+
+function selectPhase(next) {
+  if (next === 3 && $('stage-3').disabled) return;
+  if (next === 3 && !projectId) {
+    try {
+      const project = createPhotoProject(centeredOutline(points, false, 0));
+      const id = crypto.randomUUID();
+      sessionStorage.setItem(photoProjectKey(id), JSON.stringify(project));
+      projectId = id;
+      const url = new URL('customizer.html', location.href);
+      url.searchParams.set('photo', id);
+      url.searchParams.set('embedded', '1');
+      $('customizer').src = url.href;
+    } catch (error) {
+      $('outline-status').textContent = `Could not open the customizer: ${error.message}`;
+      return;
+    }
+  }
+  phase = next;
+  for (const step of [1, 2, 3]) {
+    $(`phase-${step}`).hidden = step !== phase;
+    $(`stage-${step}`).setAttribute('aria-selected', String(step === phase));
+    $(`stage-${step}`).tabIndex = step === phase ? 0 : -1;
+    if (step === phase) $(`stage-${step}`).setAttribute('aria-current', 'step');
+    else $(`stage-${step}`).removeAttribute('aria-current');
+  }
+  $(`stage-${phase}`).focus();
+}
+
+function updateDesign() {
+  const ready = Boolean(points && validOutline(points) && $('confirm').checked);
+  $('stage-3').disabled = $('next-2').disabled = !ready;
+  if (projectId) {
+    sessionStorage.removeItem(photoProjectKey(projectId));
+    projectId = undefined;
+    $('customizer').removeAttribute('src');
+  }
+  if (!ready && phase === 3) selectPhase(2);
+}
+
+function updateTarget() {
+  try {
+    board = makeBoard($('paper').value, number('width'), number('height'));
+    $('target-status').textContent = `${board.cols * board.rows} sheet(s), ${board.cols} across by ${board.rows} down, ${board.orientation}. ` +
+      `Usable scan area: ${Math.floor(board.scan.width)} × ${Math.floor(board.scan.height)} mm.`;
+  } catch (error) {
+    board = undefined;
+    $('target-status').textContent = error.message;
+  }
+  $('target-summary').textContent = `${number('width')} × ${number('height')} mm object. ${$('target-status').textContent}`;
+  $('print').disabled = !board;
+}
+
+function printTarget() {
+  document.querySelector('.photo-fit-print')?.remove();
+  const dictionary = new window.AR.Dictionary(dictionaryName);
+  const root = document.createElement('div');
+  root.className = 'photo-fit-print';
+  const { margin: m, tileWidth: w, tileHeight: h, pageWidth, pageHeight } = board;
+  const style = document.createElement('style');
+  style.textContent = `@page { size: ${pageWidth}mm ${pageHeight}mm; margin: 0; }`;
+  root.append(style);
+  for (const tile of board.tiles) {
+    // Leave 1 mm at the far page edges to avoid blank pages from print-engine rounding.
+    const sheet = svg('svg', {
+      class: 'photo-fit-sheet', width: `${pageWidth-1}mm`, height: `${pageHeight-1}mm`,
+      viewBox: `0 0 ${pageWidth-1} ${pageHeight-1}`,
+    }, root);
+    const line = (x1, y1, x2, y2, attributes = {}) => svg('line',
+      { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 0.25, ...attributes }, sheet);
+    const text = (x, y, value, attributes = {}) => {
+      svg('text', { x, y, fill: '#000', 'font-family': 'sans-serif', 'font-size': 2.8, ...attributes }, sheet).textContent = value;
+    };
+    const label = `MakerPanel ${board.paper.toUpperCase()} ${board.orientation} | sheet ${tile.col+1}/${board.cols} across, ${tile.row+1}/${board.rows} down`;
+    text(m, 7, `${label} | ${number('width')} x ${number('height')} mm object | Print at 100%`);
+    text(m, m+h+8, 'Match corner ticks. Trim only dashed internal left/top edges.');
+    for (const y of [m, m+h]) for (const x of [m, m+w]) {
+      line(x + (x === m ? -5 : 2), y, x + (x === m ? -1 : 6), y);
+      line(x, y + (y === m ? -4 : 1), x, y + (y === m ? -1 : 5));
+    }
+    if (tile.col) line(m, m, m, m+h, { 'stroke-dasharray': '1 1', 'stroke-width': 0.15, stroke: '#666' });
+    if (tile.row) line(m, m, m+w, m, { 'stroke-dasharray': '1 1', 'stroke-width': 0.15, stroke: '#666' });
+    const startX = m + 26, startY = m + 26;
+    line(startX, 11, startX+100, 11);
+    line(11, startY, 11, startY+100);
+    for (const offset of [0, 100]) {
+      line(startX+offset, 9.5, startX+offset, 12.5);
+      line(9.5, startY+offset, 12.5, startY+offset);
+    }
+    text(startX+102, 12, '100 mm');
+    text(8, startY+50, '100 mm', { transform: `rotate(-90 8 ${startY+50})` });
+    for (const marker of tile.markers) {
+      const image = new DOMParser().parseFromString(dictionary.generateSVG(marker.id), 'image/svg+xml').documentElement;
+      const total = board.tagSize * 10 / 8; // Quiet zone surrounds the 8-cell black square.
+      for (const [key, value] of Object.entries({
+        x: marker.x-total/2, y: marker.y-total/2, width: total, height: total,
+      })) image.setAttribute(key, value);
+      sheet.append(image);
+    }
+  }
+  document.body.append(root);
+  const cleanup = () => root.remove();
+  window.addEventListener('afterprint', cleanup, { once: true });
+  const dialogOpen = $('target-dialog').open;
+  if (dialogOpen) $('target-dialog').close();
+  window.print();
+  if (dialogOpen) $('target-dialog').showModal();
+}
+
+function clearCapture() {
+  scan = points = seed = undefined;
+  $('matching-target').textContent = 'Target layout is detected automatically from the markers.';
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+  imageUrl = undefined;
+  $('original').removeAttribute('src');
+  $('original').hidden = true;
+  overlay.replaceChildren();
+  $('trace-tools').hidden = true;
+  $('confirm').disabled = true;
+  $('confirm').checked = false;
+  updateDesign();
+}
+
+const paint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+async function loadPhoto(event) {
+  const version = ++photoVersion;
+  clearCapture();
+  const file = event.target.files[0];
+  $('filename').textContent = file?.name || 'No file chosen';
+  if (!file) {
+    $('capture-status').textContent = 'Choose a photo of a printed target to begin.';
+    return;
+  }
+  if (!['image/png', 'image/jpeg'].includes(file.type.toLowerCase()) &&
+      !(file.type === '' && /\.(png|jpe?g)$/i.test(file.name))) {
+    $('capture-status').textContent = 'Choose a PNG or JPG photo. HEIC is not supported; export or convert it to PNG or JPG first.';
+    return;
+  }
+  $('capture-status').textContent = 'Reading the ArUco markers and correcting perspective…';
+  const url = URL.createObjectURL(file);
+  imageUrl = url;
+  $('original').src = url;
+  $('original').hidden = false;
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    await paint();
+    if (version !== photoVersion) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 2200 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.round(image.naturalWidth * scale);
+    canvas.height = Math.round(image.naturalHeight * scale);
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const data = context.getImageData(0, 0, canvas.width, canvas.height);
+    const detector = new window.AR.Detector({ dictionaryName, maxHammingDistance: 2 });
+    const { board: detectedBoard, calibration } = detectBoard(detector.detect(data));
+    $('matching-target').textContent = `Detected target: ${detectedBoard.paper.toUpperCase()}, ${detectedBoard.orientation}, ${detectedBoard.cols} across by ${detectedBoard.rows} down.`;
+    scan = rectify(data, detectedBoard.scan, calibration.toPixels);
+    const display = $('rectified');
+    display.width = scan.width;
+    display.height = scan.height;
+    const output = new ImageData(scan.width, scan.height);
+    for (let i = 0; i < scan.gray.length; i++) {
+      output.data.fill(scan.gray[i], 4*i, 4*i+3);
+      output.data[4*i+3] = 255;
+    }
+    display.getContext('2d').putImageData(output, 0, 0);
+    overlay.setAttribute('viewBox', `0 0 ${scan.width / scan.scale} ${scan.height / scan.scale}`);
+    $('capture-status').textContent = `${calibration.count} markers. Worst held-out marker check: ${calibration.error.toFixed(2)} mm. ` +
+      'This checks the target, not the object dimensions.' +
+      (calibration.warning ? ` Warning: ${calibration.warning}` : '');
+    $('trace-tools').hidden = false;
+    $('original').hidden = true;
+    retrace();
+  } catch (error) {
+    if (version !== photoVersion) return;
+    $('capture-status').textContent = error.name === 'EncodingError'
+      ? 'The browser could not open this photo. Save or convert it to JPEG or PNG and try again.'
+      : error.message;
+  }
+}
+
+function retrace() {
+  if (!scan) return;
+  try {
+    points = trace(scan, number('threshold'), $('polarity').value === 'light', seed);
+    if (!validOutline(points)) throw new Error('The trace crosses itself or is too noisy. Adjust the threshold or improve lighting.');
+    overlay.replaceChildren();
+    svg('polygon', {}, overlay);
+    points.forEach((point, index) => {
+      const handle = svg('circle', { r: 1.65, tabindex: 0, 'aria-label': `Outline point ${index+1}`, 'data-index': index }, overlay);
+      handle.addEventListener('keydown', event => {
+        const shifts = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        const shift = shifts[event.key];
+        if (!shift) return;
+        event.preventDefault();
+        movePoint(index, point.map((value, i) => value + shift[i] * (event.shiftKey ? 2 : 0.25)));
+      });
+    });
+    drawOutline();
+  } catch (error) {
+    points = undefined;
+    overlay.replaceChildren();
+    $('outline-status').textContent = error.message;
+    $('confirm').disabled = true;
+    $('confirm').checked = false;
+    updateDesign();
+  }
+}
+
+function drawOutline() {
+  overlay.querySelector('polygon').setAttribute('points', points.map(p => p.join(',')).join(' '));
+  overlay.querySelectorAll('circle').forEach((circle, index) => {
+    circle.setAttribute('cx', points[index][0]);
+    circle.setAttribute('cy', points[index][1]);
+  });
+  const { minX, maxX, minY, maxY } = bounds(points);
+  const valid = validOutline(points);
+  $('outline-status').textContent = valid
+    ? `Traced width ${(maxX-minX).toFixed(1)} mm × height ${(maxY-minY).toFixed(1)} mm.`
+    : 'The edited outline crosses itself or is too small. Move the point back or reset the trace.';
+  $('confirm').disabled = !valid;
+  $('confirm').checked = false;
+  updateDesign();
+}
+
+function overlayPoint(event) {
+  return new DOMPoint(event.clientX, event.clientY).matrixTransform(overlay.getScreenCTM().inverse());
+}
+
+function movePoint(index, pos) {
+  const max = [scan.width / scan.scale, scan.height / scan.scale];
+  points[index][0] = Math.max(0, Math.min(max[0], pos[0]));
+  points[index][1] = Math.max(0, Math.min(max[1], pos[1]));
+  drawOutline();
+}
+
+$('target').addEventListener('input', updateTarget);
+$('print').addEventListener('click', printTarget);
+$('image').addEventListener('change', loadPhoto);
+$('choose').addEventListener('click', () => {
+  $('image').removeAttribute('capture');
+  $('image').click();
+});
+$('camera').addEventListener('click', () => {
+  $('image').setAttribute('capture', 'environment');
+  $('image').click();
+});
+$('camera').hidden = !(navigator.userAgentData?.mobile ||
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+$('threshold').addEventListener('input', retrace);
+$('polarity').addEventListener('change', () => { seed = undefined; retrace(); });
+$('retrace').addEventListener('click', () => { seed = undefined; retrace(); });
+$('confirm').addEventListener('change', updateDesign);
+for (const step of [1, 2, 3]) {
+  $(`stage-${step}`).addEventListener('click', () => {
+    selectPhase(step);
+  });
+  $(`stage-${step}`).addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const enabled = [1, 2, 3].filter(index => !$(`stage-${index}`).disabled);
+    const index = enabled.indexOf(step);
+    const next = event.key === 'Home' ? enabled[0] : event.key === 'End' ? enabled.at(-1)
+      : enabled[(index + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length];
+    selectPhase(next);
+  });
+}
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.source !== $('customizer').contentWindow ||
+      event.data?.type !== 'makerpanel-customizer-height') return;
+  const { height } = event.data;
+  if (!Number.isFinite(height) || height <= 0) return;
+  const frame = $('customizer');
+  const style = getComputedStyle(frame);
+  frame.style.height = `${Math.ceil(height) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)}px`;
+});
+$('open-target').addEventListener('click', () => $('target-dialog').showModal());
+$('close-target').addEventListener('click', () => $('target-dialog').close());
+$('next-1').addEventListener('click', () => selectPhase(2));
+$('next-2').addEventListener('click', () => selectPhase(3));
+$('back-2').addEventListener('click', () => selectPhase(1));
+window.addEventListener('pagehide', () => {
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+});
+overlay.addEventListener('click', event => {
+  if (event.target !== overlay) return;
+  const { x, y } = overlayPoint(event);
+  const px = Math.floor(x * scan.scale), py = Math.floor(y * scan.scale);
+  if (px < 0 || py < 0 || px >= scan.width || py >= scan.height) return;
+  seed = py * scan.width + px;
+  retrace();
+});
+overlay.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || event.target.dataset.index == null) return;
+  dragging = Number(event.target.dataset.index);
+  event.target.setPointerCapture(event.pointerId);
+});
+overlay.addEventListener('pointermove', event => {
+  if (!event.isPrimary || dragging == null) return;
+  const { x, y } = overlayPoint(event);
+  movePoint(dragging, [x, y]);
+});
+overlay.addEventListener('lostpointercapture', () => { dragging = undefined; });
+
+if (!window.AR) {
+  $('target-status').textContent = 'The photo-fit runtime did not load. Rebuild the website assets and reload this page.';
+  $('target').disabled = $('capture').disabled = true;
+} else {
+  updateTarget();
+}

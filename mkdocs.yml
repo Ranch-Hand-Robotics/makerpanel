@@ -10,9 +10,8 @@ edit_uri: edit/main/docs/
 nav:
   - Home: index.md
   - Explore panels: gallery.md
+  - Create panel: create-panel.md
   - The standard: specification.md
-  - MakerStack: makerstack.md
-  - Start building: create-panel.md
   - About: about.md
 
 theme:
@@ -40,10 +39,13 @@ use_directory_urls: false
 strict: true
 not_in_nav: |
   panels/**/index.md
+  makerstack.md
   openscad.md
   freecad.md
   fusion360.md
   customizer.md
+  photo-fit.md
+  photo-fit-troubleshooting.md
 
 hooks:
   - .github/hooks.py

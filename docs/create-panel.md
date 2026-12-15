@@ -4,10 +4,20 @@ title: Create Panel
 
 # Create a MakerPanel
 
-Choose the design tool that fits your workflow. All three options use the same
+Choose the design tool that fits your workflow. All options use the same
 MakerPanel HP/U dimensions and mounting standards.
 
 <div class="creation-tool-grid">
+  <article class="creation-tool-card creation-tool-card--available">
+    <div class="creation-tool-card__header">
+      <span class="creation-tool-card__icon" aria-hidden="true">+</span>
+      <span class="creation-tool-status creation-tool-status--available">Available</span>
+    </div>
+    <h2>Photo to panel</h2>
+    <p>Trace a device from a calibrated photo, then customize its SVG into a flat or 3D MakerPanel.</p>
+    <a class="creation-tool-card__action" href="photo-fit.html">Start with a photo</a>
+  </article>
+
   <article class="creation-tool-card creation-tool-card--available">
     <div class="creation-tool-card__header">
       <span class="creation-tool-card__icon" aria-hidden="true">⚙️</span>

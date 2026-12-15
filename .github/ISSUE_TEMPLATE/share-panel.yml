@@ -1,0 +1,60 @@
+name: Share panel
+description: Share a device panel with its SVG, SVG preview image and OpenSCAD customizer settings.
+title: "[Share panel] "
+labels: ["new-panel"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share the editable design prepared by Photo to panel.
+        Sharing downloads makerpanel-photo-design.zip from the customizer.
+        Attach that ZIP below, then extract svg-preview.png and attach it too
+        so GitHub displays the SVG preview as an inline image.
+        The bundle includes traced-object.svg, its PNG preview, OpenSCAD source,
+        library attribution and settings; the original photograph is not included.
+        New-issue links cannot upload files automatically.
+        A maintainer will review and integrate accepted designs into the gallery.
+  - type: input
+    id: device_name
+    attributes:
+      label: Device Name
+      description: Manufacturer, model and any relevant variant.
+    validations:
+      required: true
+  - type: input
+    id: purchase_url
+    attributes:
+      label: Purchase Url
+      description: Link to the device this panel fits, if available.
+      placeholder: https://...
+  - type: textarea
+    id: settings
+    attributes:
+      label: Customizer settings
+      description: Settings copied from the customizer when you chose Share.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: attachment
+    attributes:
+      label: SVG and preview image
+      description: Attach makerpanel-photo-design.zip (containing traced-object.svg) and its extracted svg-preview.png here. The PNG displays your SVG as an inline preview; the ZIP preserves the editable design.
+      placeholder: Drag the ZIP and svg-preview.png here and wait for both uploads to finish.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and fit checks
+      description: Describe the panel, measurements, fit testing, required hardware and intended use.
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: Design license
+      description: State the license you grant for your original trace and design. Keep the included MakerPanel library notices.
+      placeholder: MIT, CC-BY-SA-4.0, CERN-OHL-S-2.0, etc.
+    validations:
+      required: true
