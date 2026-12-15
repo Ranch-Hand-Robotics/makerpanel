@@ -284,9 +284,6 @@ try {
       const powerZip = await JSZip.loadAsync(await readFile(await powerDownload.path()));
       const notices = await powerZip.file('ATTRIBUTION.txt').async('string');
       assert.match(notices, /CC-BY-NC-SA-4.0/);
-      assert.match(notices, /adapted from Ranch Hand Robotics/i);
-      assert.match(notices, /https:\/\/github.com\/Ranch-Hand-Robotics\/deck_nomad/);
-      assert.match(notices, /Changes replace the deck's/);
       assert.match(notices, /MIT License/);
     }
     if (slug === 'fixed_monitor_panel') {

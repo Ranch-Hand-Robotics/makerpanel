@@ -270,7 +270,7 @@ test('model notices retain design attribution, distinct dependency licenses, and
   } };
   const documents = new Map([
     ['LICENSE', 'Shared MakerPanel MIT license'],
-    ['examples/power/README.md', 'Adapted from Nomad. CC BY-NC-SA 4.0. Changes: flattened panel.'],
+    ['examples/power/README.md', 'Adapted from a connector design. CC BY-NC-SA 4.0. Changes: flattened panel.'],
     ['makerpanel/BOSL2/LICENSE', 'BOSL2 license notice'],
     ['examples/other/README.md', 'Unrelated design'],
   ]);
@@ -280,7 +280,7 @@ test('model notices retain design attribution, distinct dependency licenses, and
   }, bundle, documents);
   assert.match(notices, /Source: https:\/\/github.com\/Ranch-Hand-Robotics\/makerpanel/);
   assert.match(notices, /CC-BY-NC-SA-4.0/);
-  assert.match(notices, /Adapted from Nomad.*Changes: flattened panel/);
+  assert.match(notices, /Adapted from a connector design.*Changes: flattened panel/);
   assert.match(notices, /BOSL2 license notice/);
   assert.match(notices, /License: BSD-2-Clause/);
   assert.equal(notices.split('Shared MakerPanel MIT license').length - 1, 1);
