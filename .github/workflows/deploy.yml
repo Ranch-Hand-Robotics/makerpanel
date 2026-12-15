@@ -1,6 +1,9 @@
 name: Deploy MkDocs to GitHub Pages
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
@@ -8,17 +11,16 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: pages-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     # Keep the browser build on an OS supported by the pinned Playwright version.
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,15 +68,36 @@ jobs:
           path: .cache/thumbnails/report.json
           if-no-files-found: ignore
 
-      - name: Build MkDocs site
-        run: npm run customizer:build && mkdocs build --strict
+      - name: Build MkDocs site and test customizer workflows
+        run: |
+          npm run test:customizer:browser
+          npm run test:customizer:scroll
+
+      - name: Test photo-to-panel workflow
+        env:
+          MAKERPANEL_TEST_ARTIFACTS: ${{ runner.temp }}/photo-fit-artifacts
+        run: npm run test:photo-fit:browser
+
+      - name: Upload photo-to-panel diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: photo-fit-report
+          path: ${{ runner.temp }}/photo-fit-artifacts
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
 
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -23,11 +23,11 @@ MakerRail rim, start with the
 
 ## Documentation
 
-Visit our [documentation site](https://ranch-hand-robotics.github.io/makerpanel) for:
+Visit our [documentation site](https://makerpanel.tech/) for:
 
-- **[Specification](https://ranch-hand-robotics.github.io/makerpanel/specification/)**: Detailed technical specifications for designing Makerpanel-compatible panels
-- **[Gallery](https://ranch-hand-robotics.github.io/makerpanel/gallery/)**: Browse community-contributed panel designs
-- **[Contributing](https://ranch-hand-robotics.github.io/makerpanel/contributing/)**: Submit your panel design using our easy form
+- **[Specification](https://makerpanel.tech/specification.html)**: Detailed technical specifications for designing Makerpanel-compatible panels
+- **[Gallery](https://makerpanel.tech/gallery.html)**: Browse community-contributed panel designs
+- **[Contributing](https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new?template=submit-panel.yml)**: Submit your panel design using our easy form
 
 ## Quick Start
 
@@ -182,9 +182,9 @@ catalog SVG assets default to SVG; assemblies and previews start unchecked.
 Parameter comments are used as control labels, with readable names when no
 comment exists. String option lists, including single-option lists, are dropdowns.
 Parameter edits automatically rerender after a short typing delay; the preview
-shows a wait cursor and progress overlay while working. Update preview remains
-available for manual retries. Successful previews dismiss the status block;
-errors and download progress remain visible.
+shows a wait cursor and progress overlay while working, without an extra status
+header that shifts the display. Update preview remains available for manual
+retries; errors and download progress remain visible.
 Every example also exposes a filament-color dropdown. The name-to-hex mapping
 is shared in `makerpanel/common.scad` and packaged into the browser model.
 The 3D preview uses that color independently of the site theme; exported STL
@@ -203,7 +203,10 @@ stays consistent even with long download lists. On narrow screens, these boxes s
 The manufacturing worker uses full CSG rendering rather than OpenSCAD preview
 mode, rejects compiler errors, and creates no download if any selected part
 fails. Each render has a five-minute timeout. 2D profiles preview as SVG;
-3D parts have an interactive camera. ZIPs include `parameters.json` for reproducibility
+3D parts have an interactive camera. Wheel and trackpad pinch gestures over the
+3D preview zoom the model without scrolling or zooming the page; browser gestures
+outside the preview retain their normal behavior.
+ZIPs include `parameters.json` for reproducibility
 and `ATTRIBUTION.txt` with the design's source link, original README, and relevant
 source/dependency license notices. Preserve these notices when sharing exports;
 individual designs may have different licenses from the shared MakerPanel library.
@@ -220,6 +223,72 @@ keyboard scrolling checks without rendering models or building runtime assets.
 
 `npm test` includes the metadata tests and requires the Python dependencies
 from `requirements.txt`. Run only these tests with `npm run test:metadata`.
+
+### Photo to panel
+
+Open **Create panel → Start with a photo** for three connected stage tabs
+(arrow keys, Home and End also select available stages):
+
+1. Enter the approximate object width and height and select Letter or A4 paper.
+   Print the matching ArUco target if needed; the tool minimizes sheets by
+   preferring landscape and switching to portrait only when it saves sheets.
+2. Choose a PNG or JPG photo (or use direct camera capture on mobile), adjust the threshold
+   and trace, and check its measured dimensions.
+   Marker disagreement above 1.2 mm now produces an approximate-calibration warning
+   rather than blocking the trace; errors above 5 mm remain blocked. An overhead
+   photo can still have paper, printing, lens or marker-detection inconsistencies.
+   Manually measure and correct the outline before confirming it.
+3. Open the 3D OpenSCAD customizer with the standalone photo-fit clamshell and
+   your SVG-shaped cavity already loaded. Set **Object thickness** to the
+   measured depth (8 mm is only a starting value), and adjust **Upper lip
+   overlap** to retain the object without covering controls. HP and U default
+   to the next whole sizes that fit the shell, retainer and rail strips.
+   Sizing checks the actual rear retainer and fastener footprint, not rail
+   strips around all four upper-shell edges: a 153.25 × 60 mm trace at zero
+   tilt fits 35 HP × 2U with the default clearance in either mounting mode.
+   Tilt starts at zero. **Above MakerPanel only** keeps the assembled back at
+   Z=0 and uses screws from underneath into blind pilots, leaving the mounting
+   bosses closed on top. Choose screw lengths that cannot bottom out in the
+   6 mm pilots. **Show traced object** adds a debug reference excluded from STL exports.
+   The embedded customizer expands with its content, leaving only the main page
+   and parameter controls to scroll. **Download Parts** renders every printable
+   part from the part selector (`makerpanel` and `bottom`) into one ZIP as separate
+   STLs, with settings and attribution; assembly/debug views are excluded.
+   The ZIP also includes editable `photo-fit.scad` with the current settings
+   already set, `traced-object.svg`, and all required SCAD dependencies.
+   Extract the full ZIP to edit it in desktop OpenSCAD; no preset loading is needed.
+   **Print bed size** defaults to 300 x 300 mm. Oversized parts use the shared
+   MakerStack sliding-dovetail masks and export as individually bed-sized tiles;
+   empty cells in the opening are omitted. Dovetail clearance defaults to
+   0.15 mm per side. Test the prototype joints and qualify retention against
+   Z-axis sliding before loading the panel.
+   Project data stays in the current browser tab.
+
+Photo to panel is a top-level web feature, not a gallery example.
+Its SVG-only geometry lives in [`features/photo-fit/clamshell.scad`](features/photo-fit/clamshell.scad)
+and [`features/photo-fit/tiles.scad`](features/photo-fit/tiles.scad); the browser
+workflow lives in `docs/js/photo-fit*.mjs` and `docs/js/photo-fit.js`.
+`scripts/build-customizer.mjs` packages the feature geometry independently of
+the gallery. Both ZIP types include `photo-fit-clamshell.scad` and
+`photo-fit-tiles.scad`, plus the shared MakerPanel libraries, with no monitor
+template, monitor presets or example dependency.
+
+Photos and rendering stay on-device. Choose **Share on MakerPanel.tech** to open
+the **Share panel** GitHub issue template directly in a new tab, prefilled with
+the customizer settings. Enter **Device Name** and an optional **Purchase Url**
+in that issue form, not on the customizer page. The Share button's tooltip explains
+the handoff.
+Sharing also downloads a ZIP containing the SVG, an 800 × 800 PNG preview of the
+SVG, editable SCAD, library attribution and current settings. Attach the ZIP
+and its extracted `svg-preview.png` manually before submitting so the issue
+shows an inline preview: GitHub new-issue links cannot upload attachments.
+The original photograph is never included.
+Submissions require a design license and maintainer review before gallery inclusion.
+
+After `npm run customizer:build` and `python -m mkdocs build --strict`, run
+`npm run test:photo-fit:browser` to verify stage navigation, target PDFs, live
+tracing, mobile capture, SVG customizer rendering, STL downloads and sharing
+handoff in Playwright Chromium.
 
 ### Generate gallery thumbnails
 
@@ -275,8 +344,16 @@ bytes are fingerprinted. Unchanged previews are reused. Outputs and caches are
 ignored by Git and generated in CI before the final MkDocs build. Errors are
 recorded in `.cache/thumbnails/report.json`; missing inputs, empty geometry,
 or timed-out renders fail the command instead of silently publishing success.
-The Pages workflow runs on main pushes or manual dispatch and uploads the
-diagnostic report. Panel-submission processing delegates generation to that
+The Pages workflow validates pull requests targeting main, main pushes and
+manual dispatches. Validation runs the full unit suite, thumbnail generation,
+strict site build, shared customizer/scroll browser tests and photo-to-panel
+browser tests. Thumbnail diagnostics and photo-workflow screenshots are uploaded
+as workflow artifacts. The photo integration test renders and exports actual parts;
+its 15-minute timeout allows headroom for slower CI runners. Build jobs have
+read-only repository permissions; only a
+successful non-PR run on main can upload the Pages site and deploy with Pages
+permissions. PR updates cancel older validation runs without canceling production
+deployments. Panel-submission processing delegates generation to that
 deployment workflow. To update the pinned WASM release, update both its URL
 and SHA-256, then rerun `npm run thumbnails:setup`.
 
@@ -288,7 +365,7 @@ We welcome contributions!
 - Report bugs or suggest features
 - Improve the specification or documentation
 
-See our [Contributing Guide](https://ranch-hand-robotics.github.io/makerpanel/contributing/) for more details.
+See our [submission guide](.github/README.md) for more details.
 
 ## Project Structure
 

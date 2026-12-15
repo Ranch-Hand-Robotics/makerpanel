@@ -1,0 +1,1017 @@
+import assert from 'node:assert/strict';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { resolve, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { chromium } from 'playwright';
+import JSZip from 'jszip';
+import sharp from 'sharp';
+
+const site = fileURLToPath(new URL('../site', import.meta.url));
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css' };
+const base = '/makerpanel/';
+
+async function serveSite(t) {
+  const server = createServer(async (request, response) => {
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    const file = resolve(site, pathname.slice(base.length));
+    if (!pathname.startsWith(base) || !file.startsWith(site + sep)) return response.writeHead(404).end();
+    try {
+      response.writeHead(200, { 'Content-Type': mime[extname(file)] || 'application/octet-stream' }).end(await readFile(file));
+    } catch (error) {
+      if (!response.headersSent) response.writeHead(error.code === 'ENOENT' ? 404 : 500);
+      response.end();
+    }
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  return `http://127.0.0.1:${server.address().port}`;
+}
+
+function stlBounds(bytes) {
+  assert.ok(bytes.length > 84);
+  const triangles = bytes.readUInt32LE(80);
+  assert.equal(bytes.length, 84 + triangles * 50);
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let offset = 84; offset < bytes.length; offset += 50) {
+    for (let vertex = 0; vertex < 3; vertex++) {
+      for (let axis = 0; axis < 3; axis++) {
+        const value = bytes.readFloatLE(offset + 12 + vertex*12 + axis*4);
+        min[axis] = Math.min(min[axis], value);
+        max[axis] = Math.max(max[axis], value);
+      }
+    }
+  }
+  return { min, max };
+}
+
+function stlSize(bytes) {
+  const { min, max } = stlBounds(bytes);
+  return min.map((v, i) => Math.round((max[i]-v)*100) / 100);
+}
+
+function combinedStl(parts) {
+  const header = Buffer.alloc(84);
+  header.writeUInt32LE(parts.reduce((sum, bytes) => sum + bytes.readUInt32LE(80), 0), 80);
+  return Buffer.concat([header, ...parts.map(bytes => bytes.subarray(84))]);
+}
+
+function verticalIntersections(bytes, x, y) {
+  const hits = [];
+  for (let offset = 84; offset < bytes.length; offset += 50) {
+    const [a, b, c] = [0, 1, 2].map(vertex =>
+      [0, 1, 2].map(axis => bytes.readFloatLE(offset + 12 + vertex * 12 + axis * 4)));
+    const denominator = (b[1]-c[1]) * (a[0]-c[0]) + (c[0]-b[0]) * (a[1]-c[1]);
+    if (Math.abs(denominator) < 1e-8) continue;
+    const u = ((b[1]-c[1]) * (x-c[0]) + (c[0]-b[0]) * (y-c[1])) / denominator;
+    const v = ((c[1]-a[1]) * (x-c[0]) + (a[0]-c[0]) * (y-c[1])) / denominator;
+    const w = 1-u-v;
+    if (Math.min(u, v, w) < -1e-7) continue;
+    const hit = u*a[2] + v*b[2] + w*c[2];
+    if (!hits.some(value => Math.abs(value-hit) < 1e-5)) hits.push(hit);
+  }
+  return hits.sort((a, b) => a - b);
+}
+
+function containsPoint(bytes, [x, y, z]) {
+  return verticalIntersections(bytes, x, y).filter(hit => hit > z + 1e-6).length % 2 === 1;
+}
+
+test('photo-fit stage actions match in size and styling while retaining disabled states', async t => {
+  const [markdown, siteCss, photoCss] = await Promise.all([
+    readFile(new URL('../docs/photo-fit.md', import.meta.url), 'utf8'),
+    readFile(new URL('../docs/css/site.css', import.meta.url), 'utf8'),
+    readFile(new URL('../docs/css/photo-fit.css', import.meta.url), 'utf8'),
+  ]);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(`<style>${siteCss}\n${photoCss}</style>
+    ${markdown.slice(markdown.indexOf('<div'), markdown.indexOf('<script'))}`);
+  for (const stage of [1, 2]) {
+    await page.evaluate(stage => {
+      for (const number of [1, 2]) document.querySelector(`#photo-phase-${number}`).hidden = number !== stage;
+    }, stage);
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+        const [back, next] = await page.locator(`#photo-phase-${stage} .photo-fit-stage-actions button`)
+          .evaluateAll(nodes => nodes.map(node => {
+            const bounds = node.getBoundingClientRect(), style = getComputedStyle(node);
+            return {
+              appearance: { width: bounds.width, height: bounds.height, background: style.backgroundColor, color: style.color },
+              opacity: style.opacity, disabled: node.disabled,
+            };
+          }));
+        assert.deepEqual(back.appearance, next.appearance, `Stage ${stage} actions must match at ${width}px in ${theme} mode`);
+        assert.ok(back.appearance.height >= 52);
+        assert.equal(back.disabled, false);
+        assert.equal(back.opacity, '1', 'Back and Print must look active');
+        assert.equal(next.disabled, stage === 2);
+        assert.equal(next.opacity, stage === 2 ? '0.55' : '1', 'Only disabled Next should look inactive');
+        if (stage === 1) {
+          await page.locator('#photo-target-dialog').evaluate(dialog => dialog.showModal());
+          const done = await page.getByRole('button', { name: 'Done', exact: true }).evaluate(node => {
+            const style = getComputedStyle(node);
+            return {
+              height: node.getBoundingClientRect().height, background: style.backgroundColor,
+              color: style.color, opacity: style.opacity, disabled: node.disabled,
+            };
+          });
+          assert.equal(done.background, back.appearance.background);
+          assert.equal(done.color, back.appearance.color);
+          assert.ok(done.height >= 52, 'Done must use the standard button touch target');
+          assert.equal(done.opacity, '1', 'Done must look active');
+          assert.equal(done.disabled, false);
+          await page.locator('#photo-target-dialog').evaluate(dialog => dialog.close());
+        }
+      }
+    }
+  }
+});
+
+test('photo-fit detects existing targets without matching print settings and preserves a trace when settings change', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  for (const [index, target] of [
+    { paper: 'a4', width: 60, height: 300, orientation: 'portrait', cols: 1, rows: 2 },
+    { paper: 'letter', width: 300, height: 60, orientation: 'landscape', cols: 2, rows: 1 },
+  ].entries()) {
+    await page.goto(`${origin}${base}photo-fit.html`);
+    await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+    const photo = await page.evaluate(async ({ paper, width, height, rotate }) => {
+      const { makeBoard, dictionaryName } = await import('./js/photo-fit-geometry.mjs');
+      const board = makeBoard(paper, width, height), scale = 3, padding = 45;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(board.cols*board.tileWidth*scale+2*padding);
+      canvas.height = Math.ceil(board.rows*board.tileHeight*scale+2*padding);
+      const context = canvas.getContext('2d');
+      context.fillStyle = 'white';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const dictionary = new window.AR.Dictionary(dictionaryName);
+      for (const marker of board.markers) {
+        const url = URL.createObjectURL(new Blob([dictionary.generateSVG(marker.id)], { type: 'image/svg+xml' }));
+        try {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          const size = board.tagSize*10/8;
+          context.drawImage(image, padding+(marker.x-size/2)*scale, padding+(marker.y-size/2)*scale, size*scale, size*scale);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+      context.fillStyle = '#222';
+      context.fillRect(padding+(board.scan.x+12)*scale, padding+(board.scan.y+12)*scale, 80*scale, 40*scale);
+      if (!rotate) return canvas.toDataURL('image/png').split(',')[1];
+      const rotated = document.createElement('canvas');
+      rotated.width = canvas.height;
+      rotated.height = canvas.width;
+      const rotatedContext = rotated.getContext('2d');
+      rotatedContext.translate(rotated.width, 0);
+      rotatedContext.rotate(Math.PI/2);
+      rotatedContext.drawImage(canvas, 0, 0);
+      return rotated.toDataURL('image/png').split(',')[1];
+    }, { ...target, rotate: index === 1 });
+    if (index === 1) {
+      await page.locator('#photo-paper').selectOption('a4');
+      await page.locator('#photo-width').fill('0');
+      assert.equal(await page.locator('#photo-print').isDisabled(), true);
+    }
+    assert.equal(await page.locator('#photo-stage-2').isDisabled(), false);
+    await page.locator('#photo-next-1').click();
+    assert.equal(await page.locator('#photo-choose').isDisabled(), false);
+    await page.locator('#photo-image').setInputFiles({ name: 'existing-target.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+    await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+    assert.match(await page.locator('#photo-capture-status').textContent(), /12 markers\. Worst held-out marker check:/);
+    assert.equal(await page.locator('#photo-matching-target').textContent(),
+      `Detected target: ${target.paper.toUpperCase()}, ${target.orientation}, ${target.cols} across by ${target.rows} down.`);
+    const outline = await page.locator('#photo-outline-status').textContent();
+    const dimensions = outline.match(/width (\d+\.\d+) mm × height (\d+\.\d+) mm/);
+    assert.ok(dimensions, outline);
+    assert.ok(Math.abs(Number(dimensions[1])-80) < 0.5 && Math.abs(Number(dimensions[2])-40) < 0.5, outline);
+    await page.locator('#photo-confirm').check();
+    await page.locator('#photo-stage-1').click();
+    await page.locator('#photo-width').fill('2000');
+    await page.locator('#photo-height').fill('2000');
+    await page.locator('#photo-stage-2').click();
+    assert.equal(await page.locator('#photo-outline-status').textContent(), outline);
+    assert.equal(await page.locator('#photo-filename').textContent(), 'existing-target.png');
+    assert.equal(await page.locator('#photo-confirm').isChecked(), true);
+    assert.equal(await page.locator('#photo-stage-3').isDisabled(), false);
+    if (process.env.MAKERPANEL_TEST_ARTIFACTS) {
+      await mkdir(process.env.MAKERPANEL_TEST_ARTIFACTS, { recursive: true });
+      await page.screenshot({ path: resolve(process.env.MAKERPANEL_TEST_ARTIFACTS, `photo-fit-detected-${target.paper}.png`), fullPage: true });
+    }
+  }
+});
+
+test('photo-fit stages print, trace to SVG, customize, export and prepare sharing on-device', { timeout: 900000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  const errors = [], external = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== origin) external.push(url.href);
+  });
+  await page.addInitScript(() => { window.print = () => {}; });
+  await page.goto(`${origin}${base}create-panel.html`);
+  await page.getByRole('link', { name: 'Start with a photo' }).click();
+  assert.equal(await page.locator('#photo-width').isVisible(), true);
+  await page.locator('#photo-target-status').filter({ hasText: 'landscape' }).waitFor();
+  assert.match(await page.locator('#photo-target-status').textContent(), /1 sheet\(s\), 1 across by 1 down, landscape/);
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), true);
+  const firstTab = page.getByRole('tab', { name: /1\. Print Calibration Target/ });
+  const secondTab = page.getByRole('tab', { name: /2\. Photograph and trace/ });
+  await firstTab.press('End');
+  assert.equal(await secondTab.getAttribute('aria-selected'), 'true');
+  assert.equal(await page.getByRole('tabpanel', { name: /2\. Photograph and trace/ }).isVisible(), true);
+  await secondTab.press('ArrowRight');
+  assert.equal(await firstTab.getAttribute('aria-selected'), 'true', 'Keyboard navigation must skip the disabled third tab');
+  await firstTab.press('ArrowLeft');
+  await secondTab.press('Home');
+  assert.equal(await firstTab.getAttribute('tabindex'), '0');
+  assert.equal(await secondTab.getAttribute('tabindex'), '-1');
+  await page.locator('#photo-width').fill('0');
+  assert.equal(await page.locator('#photo-next-1').isDisabled(), false);
+  assert.equal(await page.locator('#photo-stage-2').isDisabled(), false);
+  await page.locator('#photo-width').fill('150');
+  await page.locator('#photo-height').fill('60');
+  assert.match(await page.locator('#photo-target-status').textContent(), /1 sheet\(s\), 1 across by 1 down, landscape/);
+  await page.locator('#photo-open-target').click();
+  assert.match(await page.locator('#photo-target-summary').textContent(), /150 × 60 mm object/);
+  await page.getByRole('button', { name: 'Print or save target PDF' }).click();
+  assert.equal(await page.locator('.photo-fit-sheet').count(), 1);
+  const singlePage = (await page.pdf({ preferCSSPageSize: true })).toString('latin1');
+  assert.equal((singlePage.match(/\/Type \/Page\b/g) || []).length, 1);
+  const mediaBox = singlePage.match(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/);
+  assert.ok(mediaBox, 'PDF must declare a page size');
+  assert.ok(Math.abs(Number(mediaBox[1]) - 792) < 1 && Math.abs(Number(mediaBox[2]) - 612) < 1,
+    'PDF must use landscape Letter at actual size');
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-width').fill('245');
+  await page.locator('#photo-height').fill('270');
+  await page.locator('#photo-open-target').click();
+  await page.getByRole('button', { name: 'Print or save target PDF' }).click();
+  assert.equal(await page.locator('.photo-fit-sheet').count(), 4);
+  const photo = await page.evaluate(async () => {
+    const { makeBoard } = await import('./js/photo-fit-geometry.mjs');
+    const board = makeBoard('letter', 245, 270);
+    const canvas = document.createElement('canvas');
+    const scale = 3;
+    canvas.width = Math.ceil(board.cols * board.tileWidth * scale + 90);
+    canvas.height = Math.ceil(board.rows * board.tileHeight * scale + 90);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (const [index, sheet] of [...document.querySelectorAll('.photo-fit-sheet')].entries()) {
+      const { col, row } = board.tiles[index];
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sheet)], { type: 'image/svg+xml' }));
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const sx = image.naturalWidth / (board.pageWidth - 1);
+        const sy = image.naturalHeight / (board.pageHeight - 1);
+        ctx.drawImage(image, sx*board.margin, sy*board.margin, sx*board.tileWidth, sy*board.tileHeight,
+          45+col*board.tileWidth*scale, 45+row*board.tileHeight*scale, board.tileWidth*scale, board.tileHeight*scale);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    ctx.fillStyle = '#222';
+    ctx.fillRect(250, 200, 660, 780); // 220 × 260 mm, spanning both joins.
+    ctx.fillStyle = 'white';
+    ctx.fillRect(790, 200, 120, 150); // An asymmetric notch.
+    const flat = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const warped = ctx.createImageData(canvas.width, canvas.height);
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const z = 1 + .000015*x - .000035*y;
+        const u = Math.round((x - .017*y - 10) / z), v = Math.round((y + .02*x - 15) / z);
+        const i = 4*(y*canvas.width+x);
+        const value = u >= 0 && u < canvas.width && v >= 0 && v < canvas.height ? flat.data[4*(v*canvas.width+u)] : 255;
+        warped.data.set([value,value,value,255], i);
+      }
+    }
+    ctx.putImageData(warped, 0, 0);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  assert.equal((pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length, 4);
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-next-1').click();
+  assert.equal(await page.locator('#photo-stage-2').getAttribute('aria-current'), 'step');
+  assert.equal(await page.locator('#photo-camera').isVisible(), false);
+  assert.equal(await page.locator('input[type="file"]').count(), 1);
+  assert.equal(await page.locator('#photo-filename').textContent(), 'No file chosen');
+  await page.locator('#photo-image').setInputFiles({ name: 'device.heic', mimeType: 'image/heic', buffer: Buffer.from('unsupported') });
+  assert.match(await page.locator('#photo-capture-status').textContent(), /PNG or JPG.*HEIC is not supported/);
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), true);
+  await page.locator('#photo-image').setInputFiles({ name: 'target.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+  await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+  const captureStatus = await page.locator('#photo-capture-status').textContent();
+  assert.match(captureStatus, /16 markers\. Worst held-out marker check:/);
+  const outline = await page.locator('#photo-outline-status').textContent();
+  const dimensions = outline.match(/width (\d+\.\d+) mm × height (\d+\.\d+) mm/);
+  assert.ok(dimensions, outline);
+  assert.ok(Math.abs(Number(dimensions[1])-220) < 1 && Math.abs(Number(dimensions[2])-260) < 1, outline);
+  assert.equal(await page.locator('#photo-rectified').isVisible(), true);
+  assert.equal(await page.locator('#photo-filename').textContent(), 'target.png');
+  const pendingHelp = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'Troubleshooting and how it works (opens in a new tab)', exact: true }).click();
+  const help = await pendingHelp;
+  await help.waitForLoadState();
+  assert.equal(await help.getByRole('heading', { name: /^Photo to panel: troubleshooting/ }).isVisible(), true);
+  assert.equal(await help.getByRole('heading', { name: /^How it works/ }).isVisible(), true);
+  await help.close();
+  assert.equal(await page.locator('#photo-stage-2').getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('#photo-filename').textContent(), 'target.png');
+  assert.equal(await page.locator('#photo-outline-status').textContent(), outline,
+    'Opening troubleshooting must preserve the uploaded photo and traced outline');
+  const confirm = page.locator('#photo-confirm');
+  await confirm.check();
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), false);
+  await page.locator('#photo-threshold').evaluate(input => {
+    input.value = '25';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  assert.equal(await confirm.isChecked(), false);
+  assert.equal(await page.locator('#photo-next-2').isDisabled(), true);
+  await page.locator('#photo-threshold').evaluate(input => {
+    input.value = '135';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await confirm.check();
+  await page.locator('#photo-overlay circle').first().press('ArrowDown');
+  assert.equal(await confirm.isChecked(), false);
+  await page.getByRole('button', { name: 'Reset to automatic trace' }).click();
+  await confirm.check();
+  const artifacts = process.env.MAKERPANEL_TEST_ARTIFACTS;
+  if (artifacts) {
+    await mkdir(artifacts, { recursive: true });
+    await page.screenshot({ path: resolve(artifacts, 'photo-fit-trace.png'), fullPage: true });
+  }
+  await page.locator('#photo-next-2').click();
+  assert.equal(await page.locator('#photo-stage-3').getAttribute('aria-current'), 'step');
+  assert.equal((await page.locator('#photo-phase-3').innerText()).trim(), '',
+    'Stage three must show the customizer without introductory text or a Back button');
+  const frame = await (await page.locator('#photo-customizer').elementHandle()).contentFrame();
+  const ready = async (customizer = frame) => {
+    await customizer.waitForFunction(() => {
+      const status = document.querySelector('#customizer-status');
+      return status && (status.dataset.error === 'true' ||
+        !document.querySelector('#customizer-workspace').hidden &&
+        !document.querySelector('#customizer-fields').disabled &&
+        document.querySelector('#preview-viewport').getAttribute('aria-busy') === 'false');
+    }, undefined, { timeout: 110000 });
+    assert.notEqual(await customizer.locator('#customizer-status').getAttribute('data-error'), 'true',
+      await customizer.locator('#customizer-status').textContent());
+  };
+  await ready();
+  const fitsFrame = async () => {
+    await page.waitForFunction(() => {
+      const frame = document.querySelector('#photo-customizer'), root = frame.contentDocument?.documentElement;
+      return root && root.scrollHeight <= root.clientHeight + 1 &&
+        root.scrollWidth <= root.clientWidth + 1 &&
+        Math.abs(frame.clientHeight - frame.contentDocument.body.getBoundingClientRect().height) <= 1;
+    }, undefined, { timeout: 10000 });
+  };
+  await fitsFrame();
+  const wideHeight = await page.locator('#photo-customizer').evaluate(node => node.clientHeight);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await fitsFrame();
+  const narrowHeight = await page.locator('#photo-customizer').evaluate(node => node.clientHeight);
+  assert.ok(narrowHeight > wideHeight, 'The iframe must expand for the stacked mobile layout');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await fitsFrame();
+  assert.ok(await page.locator('#photo-customizer').evaluate(node => node.clientHeight) < narrowHeight,
+    'The iframe must shrink again when the side-by-side layout returns');
+  assert.equal(await frame.locator('#renderCanvas').isVisible(), true);
+  assert.equal(await frame.locator('#svg-preview').isVisible(), false);
+  assert.equal(await frame.getByRole('button', { name: 'Download Parts', exact: true }).isEnabled(), true);
+  assert.equal(await frame.getByRole('button', { name: 'Download STL', exact: true }).count(), 0);
+  assert.equal(await frame.locator('[name="part"] option:checked').textContent(), 'assembly');
+  assert.equal(await frame.getByRole('spinbutton', { name: 'Object thickness (mm)', exact: true }).inputValue(), '8');
+  assert.equal(await frame.getByRole('spinbutton', { name: 'Upper lip overlap (mm)', exact: true }).inputValue(), '2.5');
+  assert.equal(await frame.getByRole('spinbutton', { name: 'Lip thickness (mm)', exact: true }).inputValue(), '2');
+  assert.equal(await frame.getByRole('spinbutton', { name: 'Print bed width (mm)', exact: true }).inputValue(), '300');
+  assert.equal(await frame.getByRole('spinbutton', { name: 'Print bed depth (mm)', exact: true }).inputValue(), '300');
+  assert.equal(await frame.locator('[name="horizontalPitch"]').inputValue(), '48');
+  assert.equal(await frame.locator('[name="verticalUnits"]').inputValue(), '7');
+  const canvas = frame.locator('#renderCanvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const canvasBox = await canvas.boundingBox();
+  await page.mouse.move(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
+  const pageView = () => page.evaluate(() => ({
+    width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio,
+    scale: visualViewport.scale, top: window.scrollY,
+  }));
+  const fittedRadius = await frame.evaluate(() => window.BABYLON.Engine.Instances[0].scenes[0].activeCamera.radius);
+  for (const scale of [0.25, 1, 4]) {
+    await frame.evaluate(radius => {
+      window.BABYLON.Engine.Instances[0].scenes[0].activeCamera.radius = radius;
+    }, fittedRadius * scale);
+    for (const deltaY of [-20, 20, -120, 120]) {
+      const beforeView = await pageView();
+      const beforeRadius = await frame.evaluate(() => window.BABYLON.Engine.Instances[0].scenes[0].activeCamera.radius);
+      await canvas.evaluate(node => {
+        delete node.dataset.wheelPrevented;
+        node.addEventListener('wheel', event => {
+          node.dataset.wheelPrevented = String(event.defaultPrevented);
+        }, { once: true });
+      });
+      await page.keyboard.down('Control');
+      try {
+        await page.mouse.wheel(0, deltaY);
+      } finally {
+        await page.keyboard.up('Control');
+      }
+      await frame.waitForFunction(({ beforeRadius, deltaY }) => {
+        const camera = window.BABYLON.Engine.Instances[0].scenes[0].activeCamera;
+        return (deltaY < 0 ? camera.radius < beforeRadius : camera.radius > beforeRadius) &&
+          Math.abs(camera.inertialRadiusOffset) < 0.001;
+      }, { beforeRadius, deltaY });
+      const afterRadius = await frame.evaluate(() => window.BABYLON.Engine.Instances[0].scenes[0].activeCamera.radius);
+      const fraction = Math.abs(afterRadius - beforeRadius) / beforeRadius;
+      const [minimum, maximum] = Math.abs(deltaY) === 20 ? [0.02, 0.08] : [0.1, 0.35];
+      assert.ok(fraction >= minimum && fraction <= maximum,
+        `Pinch delta ${deltaY} must produce responsive, controlled zoom at radius ${beforeRadius}; changed by ${fraction}`);
+      assert.equal(await canvas.getAttribute('data-wheel-prevented'), 'true',
+        'Trackpad-style Ctrl+wheel gestures must cancel browser page zoom over the model');
+      assert.deepEqual(await pageView(), beforeView, 'Pinching the model must not zoom or scroll the containing page');
+    }
+  }
+  const outsideCancelled = await frame.locator('.customizer-preview-tools p').first().evaluate(node => {
+    const event = new WheelEvent('wheel', { deltaY: -120, ctrlKey: true, bubbles: true, cancelable: true });
+    node.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(outsideCancelled, false, 'Browser zoom gestures outside the model must remain available');
+  await frame.getByRole('button', { name: 'Reset view', exact: true }).click();
+  if (artifacts) {
+    await frame.locator('#customizer-workspace').screenshot({ path: resolve(artifacts, 'photo-fit-clamshell.png') });
+  }
+  const save = async (name, customizer = frame) => {
+    const result = customizer.page().waitForEvent('download', { timeout: 110000 });
+    await customizer.getByRole('button', { name, exact: true }).click();
+    const download = await result;
+    await ready(customizer);
+    return readFile(await download.path());
+  };
+  const archives = new Map();
+  const saveSTL = async (customizer = frame) => {
+    const configuration = await customizer.locator('#customizer-form [name]').evaluateAll(inputs =>
+      Object.fromEntries(inputs.map(input => [input.name, input.type === 'checkbox' ? input.checked : input.value])));
+    const { part, ...shape } = configuration;
+    const key = JSON.stringify(shape);
+    let cached = archives.get(customizer);
+    if (cached?.key !== key) {
+      const zip = await JSZip.loadAsync(await save('Download Parts', customizer));
+      const expected = Number(configuration.verticalUnits) === 7
+        ? ['makerpanel_0x0', 'makerpanel_0x1', 'bottom'] : ['makerpanel', 'bottom'];
+      assert.deepEqual(Object.keys(zip.files).filter(name => !zip.files[name].dir).sort(), [
+        'ATTRIBUTION.txt', 'parameters.json', 'README.txt', 'photo-fit.scad', 'traced-object.svg',
+        'photo-fit-clamshell.scad', 'photo-fit-tiles.scad', 'makerpanel/common.scad',
+        'makerpanel/panel.scad', 'makerpanel/rails.scad', 'makerpanel/joints.scad',
+        ...expected.map(name => `${name}.stl`),
+      ].sort(), 'Download Parts must include every printable part and the complete editable source, without assembly/debug STLs or the photograph');
+      const settings = JSON.parse(await zip.file('parameters.json').async('string'));
+      const savedDefaults = await customizer.evaluate(source => Object.fromEntries(
+        window.babylon_ros.parseOpenSCADCustomizer(source).variables.map(variable => [variable.name, variable.defaultValue])),
+      await zip.file('photo-fit.scad').async('string'));
+      assert.deepEqual(savedDefaults, settings.configuration,
+        'The SCAD customizer must open with exactly the settings used for the printed parts');
+      assert.deepEqual(settings.parts.map(part => part.token), expected);
+      assert.equal(settings.configuration.object_thickness, Number(configuration.object_thickness));
+      assert.equal(settings.configuration.top_mount_only, configuration.top_mount_only);
+      assert.equal(await customizer.locator('[name="part"]').inputValue(), part,
+        'Exporting all parts must not change the preview selection');
+      assert.match(await zip.file('ATTRIBUTION.txt').async('string'), /Ranch Hand Robotics/);
+      cached = { key, files: await Promise.all(['makerpanel', 'bottom'].map(async name => {
+        const tiles = await Promise.all(settings.parts.filter(part => part.token === name || part.token.startsWith(`${name}_`))
+          .map(async part => {
+            const bytes = await zip.file(`${part.token}.stl`).async('nodebuffer');
+            const size = stlSize(bytes);
+            assert.ok(size[0] <= Number(configuration.print_bed_width) + 0.0001 &&
+              size[1] <= Number(configuration.print_bed_depth) + 0.0001, 'Every exported STL must fit the configured print bed');
+            return bytes;
+          }));
+        return [name, combinedStl(tiles)];
+      })) };
+      archives.set(customizer, cached);
+    }
+    const selected = await customizer.locator('[name="part"] option:checked').textContent();
+    return selected === 'assembly' ? combinedStl(cached.files.map(([, bytes]) => bytes))
+      : cached.files.find(([name]) => name === selected)[1];
+  };
+  const captureGeometry = async filename => {
+    await frame.getByRole('button', { name: 'Reset view', exact: true }).click();
+    await page.evaluate(() => {
+      const top = document.querySelector('#photo-customizer').getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top - 110, behavior: 'instant' });
+    });
+    await frame.locator('#renderCanvas').screenshot({ path: resolve(artifacts, filename) });
+  };
+  const flatSvg = (await save('Download traced SVG')).toString();
+  assert.match(flatSvg, /<svg\b/);
+  const flatDimensions = await frame.evaluate(text => {
+    const svg = document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement, true);
+    svg.style.position = 'absolute';
+    svg.style.visibility = 'hidden';
+    document.body.append(svg);
+    try {
+      const box = svg.getBBox(), view = svg.viewBox.baseVal;
+      return [box.width * parseFloat(svg.getAttribute('width')) / view.width,
+        box.height * parseFloat(svg.getAttribute('height')) / view.height];
+    } finally {
+      svg.remove();
+    }
+  }, flatSvg);
+  assert.ok(Math.abs(flatDimensions[0] - 220) < 1 && Math.abs(flatDimensions[1] - 260) < 1,
+    `SVG geometry must remain 220 × 260 mm: ${flatDimensions}`);
+  const previewTop = () => frame.locator('#preview-viewport').evaluate(node => node.getBoundingClientRect().top + window.scrollY);
+  const beforeRenderTop = await previewTop();
+  await frame.locator('[name="object_thickness"]').fill('12');
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  assert.equal(await frame.locator('#customizer-status').isHidden(), true,
+    'Preview rendering feedback must not create a header above the display');
+  assert.equal(await previewTop(), beforeRenderTop, 'Starting a preview must not shift the display');
+  await ready();
+  assert.equal(await previewTop(), beforeRenderTop, 'Finishing a preview must not shift the display');
+  const solid = stlSize(await saveSTL());
+  assert.ok(Math.abs(solid[0]-48*5.08) < 0.01 && Math.abs(solid[1]-7*44.45) < 0.01);
+  assert.ok(Math.abs(solid[2]-17.2) < 0.01);
+  if (artifacts) {
+    await frame.locator('#customizer-workspace').screenshot({ path: resolve(artifacts, 'photo-fit-solid-customizer.png') });
+  }
+  await frame.locator('[name="show_object"]').check();
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready();
+  assert.equal(await frame.evaluate(() => {
+    const meshes = window.BABYLON.Engine.Instances[0].scenes[0].meshes;
+    return meshes.some(mesh => mesh.material?.name === 'traced-object-debug' &&
+      mesh.material.alpha === 0.3 && !mesh.isPickable && mesh.getTotalVertices() > 0);
+  }), true, 'Traced object must be a translucent, separate debug layer');
+  const debugExport = await saveSTL();
+  assert.equal(containsPoint(debugExport, [0, 0, 1]), false, 'Debug reference must not fill the exported cavity');
+  if (artifacts) {
+    await captureGeometry('photo-fit-debug.png');
+  }
+  const selectPart = async (part, customizer = frame) => {
+    await customizer.locator('[name="part"]').selectOption({ label: part });
+    await customizer.locator('#preview-progress').waitFor({ state: 'visible' });
+    await ready(customizer);
+  };
+  await selectPart('makerpanel');
+  assert.equal(await frame.evaluate(() => window.BABYLON.Engine.Instances[0].scenes[0].meshes
+    .some(mesh => mesh.material?.name === 'traced-object-debug')), false, 'Debug layer belongs to the assembly only');
+  const frontBytes = await saveSTL();
+  const front = stlSize(frontBytes);
+  assert.equal(front[2], 5);
+  assert.equal(containsPoint(frontBytes, [0, 0, 1]), false, 'Traced object must be removed from the panel');
+  assert.equal(containsPoint(frontBytes, [90, 105, 1]), true, 'An asymmetric notch must retain material, not use a rectangular cavity');
+  const lipProbe = [-Number(dimensions[1])/2 + 3.5, 0, 4.5];
+  assert.equal(containsPoint(frontBytes, lipProbe), false, 'Default 2.5 mm lip must leave this point open');
+  await frame.locator('[name="upper_lip"]').fill('4.5');
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready();
+  const widerLip = await saveSTL();
+  assert.equal(containsPoint(widerLip, lipProbe), true, 'Increasing Upper lip must add retaining material over the object');
+  if (artifacts) {
+    await frame.locator('#customizer-workspace').screenshot({ path: resolve(artifacts, 'photo-fit-upper-lip.png') });
+  }
+  await selectPart('bottom');
+  const back = stlSize(await saveSTL());
+  await frame.locator('[name="object_thickness"]').fill('18');
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready();
+  const deeperBack = stlSize(await saveSTL());
+  assert.ok(Math.abs(deeperBack[2] - back[2] - 6) < 0.01, 'Object thickness must deepen the retainer by the requested amount');
+  await selectPart('assembly');
+  await frame.getByRole('checkbox', { name: 'Above MakerPanel only', exact: true }).check();
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready();
+  const aboveBytes = await saveSTL();
+  assert.ok(stlBounds(aboveBytes).min[2] >= -0.00001, 'Above-only assembly must have no geometry below Z=0');
+  assert.ok(Math.abs(stlSize(aboveBytes)[2] - 23.2) < 0.01);
+  assert.equal(containsPoint(aboveBytes, [0, 0, 10]), false, 'Above-only mode must preserve the object cavity');
+  await frame.locator('[name="tilt_angle"]').fill('5');
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready();
+  const tiltedAbove = await saveSTL();
+  assert.ok(stlBounds(tiltedAbove).min[2] >= -0.00001, 'Tilted above-only assembly must also stay above Z=0');
+  assert.ok(stlSize(tiltedAbove)[2] <= 60);
+  await fitsFrame();
+  if (artifacts) {
+    await captureGeometry('photo-fit-above-only.png');
+    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    await frame.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.screenshot({ path: resolve(artifacts, 'photo-fit-dark-tabs.png'), fullPage: true });
+  }
+  assert.equal(await frame.getByRole('textbox', { name: 'Device Name', exact: true }).count(), 0);
+  assert.equal(await frame.getByRole('textbox', { name: 'Purchase Url', exact: true }).count(), 0);
+  assert.match(await frame.getByRole('link', { name: 'Share on MakerPanel.tech', exact: true }).getAttribute('title'),
+    /Device Name and Purchase Url.*Attach the ZIP.*manually/);
+  await page.context().route('https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new?*',
+    route => route.fulfill({ contentType: 'text/html', body: '<title>Share panel issue</title>' }));
+  const pendingIssue = page.waitForEvent('popup');
+  const pendingBundle = page.waitForEvent('download');
+  await frame.getByRole('link', { name: 'Share on MakerPanel.tech', exact: true }).click();
+  const issuePage = await pendingIssue;
+  await issuePage.waitForLoadState();
+  const issue = new URL(issuePage.url());
+  await issuePage.close();
+  assert.equal(issue.searchParams.get('template'), 'share-panel.yml');
+  assert.equal(issue.searchParams.has('device_name'), false);
+  assert.equal(issue.searchParams.has('purchase_url'), false);
+  const settings = JSON.parse(issue.searchParams.get('settings'));
+  assert.equal(settings.object_thickness, 18);
+  assert.equal(settings.upper_lip, 4.5);
+  assert.equal(settings.part, 'assembly');
+  assert.equal(settings.top_mount_only, true);
+  assert.equal(settings.show_object, true);
+  const zip = await JSZip.loadAsync(await readFile(await (await pendingBundle).path()));
+  await ready();
+  assert.ok(zip.file('traced-object.svg'));
+  assert.ok(zip.file('makerpanel/panel.scad'));
+  assert.ok(zip.file('makerpanel/joints.scad'));
+  assert.ok(zip.file('photo-fit-tiles.scad'));
+  assert.match(await zip.file('photo-fit.scad').async('string'), /include <photo-fit-clamshell.scad>/);
+  assert.match(await zip.file('photo-fit-clamshell.scad').async('string'), /import\(outline_file, center=true\)/);
+  assert.equal(zip.file('fixed-monitor-template.scad'), null, 'Photo projects must not depend on a gallery example');
+  assert.deepEqual(JSON.parse(await zip.file('settings.json').async('string')),
+    { configuration: settings });
+  assert.equal(JSON.parse(await zip.file('customizer-preset.json').async('string')).parameterSets['Shared panel'].object_thickness, '18');
+  assert.deepEqual(Object.keys(zip.files).filter(name => /\.(png|jpe?g)$/i.test(name)), ['svg-preview.png'],
+    'Share only the generated SVG preview, never the source photograph');
+  const preview = await zip.file('svg-preview.png').async('nodebuffer');
+  const { data: pixels, info } = await sharp(preview).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.deepEqual([info.width, info.height], [800, 800]);
+  const pixel = (x, y) => [...pixels.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4)];
+  assert.deepEqual(pixel(400, 400), [0, 0, 0, 255], 'Preview must show the traced silhouette');
+  assert.deepEqual(pixel(675, 80), [255, 255, 255, 255], 'Preview must preserve the asymmetric SVG notch');
+  assert.deepEqual(pixel(150, 80), [0, 0, 0, 255]);
+  const libraryFiles = Object.fromEntries(await Promise.all(Object.keys(zip.files)
+    .filter(name => /\.(scad|svg)$/.test(name)).map(async name => [`/workspace/${name}`, await zip.file(name).async('base64')])));
+  const sharedDefaults = await frame.evaluate(source => Object.fromEntries(
+    window.babylon_ros.parseOpenSCADCustomizer(source).variables.map(variable => [variable.name, variable.defaultValue])),
+  await zip.file('photo-fit.scad').async('string'));
+  assert.deepEqual(sharedDefaults, settings, 'Sharing must also include source with its settings already applied');
+  const empty = await frame.evaluate(async ({ libraryFiles, settings }) => window.babylon_ros.convertOpenSCAD({
+    scadContent: '', filename: 'photo-fit.scad', input: '/workspace/photo-fit.scad', libraryFiles,
+    exportFormat: 'stl', allowEmpty: true, timeout: 110000,
+    parameterOverrides: { ...settings, part: 'makerpanel_1x1', print_bed_width: 100, print_bed_depth: 100 },
+    openscadScriptUrl: window.__BABYLON_ROS_OPENSCAD_URL,
+  }), { libraryFiles, settings });
+  assert.equal(empty.success, true);
+  assert.equal(empty.empty, true, 'An intentionally empty interior tile must be reported explicitly, not as a compiler failure');
+  await page.getByRole('tab', { name: /2\. Photograph and trace/ }).click();
+  await page.locator('#photo-stage-3').click();
+  assert.equal(await frame.locator('[name="object_thickness"]').inputValue(), '18');
+  await page.getByRole('tab', { name: /2\. Photograph and trace/ }).click();
+  await page.evaluate(async () => {
+    const { makeBoard } = await import('./js/photo-fit-geometry.mjs');
+    const id = makeBoard('letter', 245, 270).markers[1].id;
+    const detect = window.AR.Detector.prototype.detect;
+    window.AR.Detector.prototype.detect = function (...args) {
+      window.AR.Detector.prototype.detect = detect;
+      const detections = detect.apply(this, args);
+      for (const detection of detections.filter(marker => marker.id === id)) {
+        for (const corner of detection.corners) corner.x += 9;
+      }
+      return detections;
+    };
+  });
+  await page.locator('#photo-image').setInputFiles({ name: 'noisy-markers.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+  await page.locator('#photo-capture-status').filter({ hasText: 'Warning: Approximate calibration' }).waitFor();
+  assert.equal(await page.locator('#photo-trace-tools').isVisible(), true,
+    'Moderate marker disagreement must allow tracing instead of rejecting an overhead photo');
+  assert.equal(await confirm.isChecked(), false);
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), true,
+    'Approximate calibration must still require the user to check the measured outline');
+  await confirm.check();
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), false);
+  const confirmedOutline = await page.locator('#photo-outline-status').textContent();
+  const detectedTarget = await page.locator('#photo-matching-target').textContent();
+  await page.locator('#photo-stage-1').click();
+  await page.locator('#photo-paper').selectOption('a4');
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), false,
+    'Printing settings must not invalidate a trace calibrated from the photographed markers');
+  assert.equal(await page.locator('#photo-outline-status').textContent(), confirmedOutline);
+  assert.equal(await page.locator('#photo-matching-target').textContent(), detectedTarget);
+  await page.locator('#photo-stage-2').click();
+  assert.equal(await page.locator('#photo-filename').textContent(), 'noisy-markers.png');
+  assert.equal(await page.locator('#photo-trace-tools').isVisible(), true);
+
+  const compactPage = await browser.newPage({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
+  compactPage.on('pageerror', error => errors.push(error.message));
+  await compactPage.addInitScript(() => sessionStorage.setItem('makerpanel-photo-fit:compact-fit', JSON.stringify({
+    version: 1, outline: [[-76.625,-30], [76.625,-30], [76.625,30], [-76.625,30]],
+  })));
+  await compactPage.goto(`${origin}${base}customizer.html?photo=compact-fit`);
+  const compactFrame = compactPage.mainFrame();
+  await ready(compactFrame);
+  assert.equal(await compactPage.locator('[name="horizontalPitch"]').inputValue(), '35');
+  assert.equal(await compactPage.locator('[name="verticalUnits"]').inputValue(), '2');
+  const captureCompact = async filename => {
+    if (!artifacts) return;
+    await compactPage.getByRole('button', { name: 'Reset view', exact: true }).click();
+    await compactPage.evaluate(() => {
+      const top = document.querySelector('#renderCanvas').getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: top - 110, behavior: 'instant' });
+    });
+    await compactPage.locator('#renderCanvas').screenshot({ path: resolve(artifacts, filename) });
+  };
+  await captureCompact('photo-fit-35hp-2u-normal.png');
+  const compactAssembly = await saveSTL(compactFrame);
+  assert.deepEqual(stlSize(compactAssembly), [177.8, 88.9, 13.2],
+    'The combined printable parts must honor exactly 35HP/2U, not silently enlarge them');
+  assert.equal(containsPoint(compactAssembly, [0, 0, 1]), false);
+  await selectPart('makerpanel', compactFrame);
+  const compactFront = await saveSTL(compactFrame);
+  await selectPart('bottom', compactFrame);
+  const compactBack = await saveSTL(compactFrame);
+  const rearBounds = stlBounds(compactBack);
+  assert.ok(rearBounds.min[0] >= -177.8/2 && rearBounds.max[0] <= 177.8/2);
+  assert.ok(rearBounds.min[1] >= -(88.9/2 - 11 - 0.3) && rearBounds.max[1] <= 88.9/2 - 11 - 0.3,
+    'The underhanging retainer must leave both 11 mm rail strips clear, plus fit clearance');
+  const checkFasteners = (front, back, x, y, frontZ, backZ) => {
+    for (const side of [-1, 1]) for (const end of [-1, 1]) {
+      assert.equal(containsPoint(front, [side*x, end*y, frontZ]), false, 'Shell must retain each rear fastener bore');
+      assert.equal(containsPoint(back, [side*x, end*y, backZ]), false, 'Retainer bores must align with the shell');
+      assert.equal(containsPoint(front, [side*(x+2.7), end*y, frontZ]), true, 'Shell must retain material around each bore');
+      assert.equal(containsPoint(back, [side*(x+2.7), end*y, backZ]), true, 'Retainer pads must retain material around each bore');
+      assert.equal(containsPoint(front, [side*(177.8-11)/2, end*(88.9-11)/2, 1]), false,
+        'All four MakerRail mounting holes must remain open');
+      assert.equal(containsPoint(front, [side*((177.8-11)/2-2.7), end*(88.9-11)/2, 1]), true,
+        'Rail mounting holes must retain their surrounding material');
+    }
+  };
+  checkFasteners(compactFront, compactBack, 160.45/2 + 9/2 - 1, 67.2/2 - 12, 1, -1);
+  await compactPage.getByRole('checkbox', { name: 'Above MakerPanel only', exact: true }).check();
+  await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
+  await ready(compactFrame);
+  await selectPart('assembly', compactFrame);
+  await captureCompact('photo-fit-35hp-2u-above.png');
+  const compactAbove = await saveSTL(compactFrame);
+  assert.deepEqual(stlSize(compactAbove), [177.8, 88.9, 13.3]);
+  assert.ok(stlBounds(compactAbove).min[2] >= -0.00001);
+  assert.equal(containsPoint(compactAbove, [0, 0, 8]), false, 'Compact above-only retainer must preserve the cavity');
+  await selectPart('makerpanel', compactFrame);
+  const compactAboveFront = await saveSTL(compactFrame);
+  await selectPart('bottom', compactFrame);
+  const compactAboveBack = await saveSTL(compactFrame);
+  checkFasteners(compactAboveFront, compactAboveBack, 160.45/2 - 12, 67.2/2 - 2 + 9/2 - 1, 6, 3.2);
+  const checkBlindPilots = (front, back, positions) => {
+    for (const [x, y] of positions) {
+      for (const [dx, dy] of [[0,0], [1.2,0], [-1.2,0], [0,1.2], [0,-1.2]]) {
+        const surfaces = verticalIntersections(front, x + dx, y + dy);
+        assert.ok(surfaces.length >= 2, 'The pilot must end in a solid closed cap');
+        const pilotEnd = surfaces.findIndex(z => Math.abs(z - 10.1) < 0.0001);
+        assert.ok(pilotEnd >= 0 && pilotEnd % 2 === 0,
+          `Blind pilot must end in solid material 6 mm above its 4.1 mm entry: ${JSON.stringify({ x, y, dx, dy, surfaces })}`);
+        assert.ok(surfaces[pilotEnd + 1] - surfaces[pilotEnd] >= 1.2 - 0.0001,
+          'The top must remain closed by at least 1.2 mm across the pilot diameter');
+      }
+      assert.equal(containsPoint(front, [x, y, 4.2]), false, 'Pilot must remain open from underneath');
+      assert.equal(containsPoint(front, [x + 1.4, y, 6]), true, 'Shell must use a 2.5 mm pilot, not a 3.2 mm clearance bore');
+      assert.equal(containsPoint(back, [x, y + 3.1, 1]), false, 'Retainer must have a round screw-head recess, not a hex nut pocket');
+      assert.equal(containsPoint(back, [x, y + 3.1, 3.2]), true, 'Screw-head recess must retain its bearing roof');
+    }
+  };
+  const tabX = 160.45/2 - 12, flatTabY = 67.2/2 - 2 + 9/2 - 1;
+  checkBlindPilots(compactAboveFront, compactAboveBack,
+    [-1, 1].flatMap(side => [-1, 1].map(end => [side*tabX, end*flatTabY])));
+  await selectPart('makerpanel', compactFrame);
+  await captureCompact('photo-fit-blind-pilots.png');
+  for (const [name, value] of [['verticalUnits', '3'], ['object_thickness', '1'], ['tilt_angle', '25']]) {
+    await compactPage.locator(`[name="${name}"]`).fill(value);
+    await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
+    await ready(compactFrame);
+  }
+  const tiltedBlindFront = await saveSTL(compactFrame);
+  await captureCompact('photo-fit-tilted-blind-pilots.png');
+  await selectPart('bottom', compactFrame);
+  const tiltedBlindBack = await saveSTL(compactFrame);
+  const radians = 25 * Math.PI / 180;
+  const tiltedTabY = 67.2 / Math.cos(radians) / 2 - 2 + 9/2 - 1;
+  const shift = Math.max(0, 11.3 * Math.tan(radians) + 1.25 + 1.2
+    - (3 / Math.cos(radians) - 2 + 9/2 - 1));
+  checkBlindPilots(tiltedBlindFront, tiltedBlindBack,
+    [-1, 1].flatMap(side => [[side*tabX, tiltedTabY], [side*tabX, -tiltedTabY - shift]]));
+  for (const side of [-1, 1]) {
+    assert.equal(containsPoint(tiltedBlindBack, [side*(tabX + 2.7), -tiltedTabY - shift/2, 3.2]), true,
+      'Extended low tabs must stay connected to the original retainer flange');
+  }
+  await selectPart('assembly', compactFrame);
+  const tiltedBlindAssembly = await saveSTL(compactFrame);
+  assert.ok(stlBounds(tiltedBlindAssembly).min[2] >= -0.00001);
+  assert.deepEqual(stlSize(tiltedBlindAssembly).slice(0, 2), [177.8, 133.35]);
+  assert.ok(stlSize(tiltedBlindAssembly)[2] <= 60);
+  for (const name of ['print_bed_width', 'print_bed_depth']) {
+    await compactPage.locator(`[name="${name}"]`).fill('100');
+    await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
+    await ready(compactFrame);
+  }
+  await captureCompact('photo-fit-dovetail-assembly.png');
+  await selectPart('makerpanel', compactFrame);
+  await captureCompact('photo-fit-dovetail-panel.png');
+  const tiledZip = await JSZip.loadAsync(await save('Download Parts', compactFrame));
+  const tiledNames = Object.keys(tiledZip.files).filter(name => name.endsWith('.stl')).sort();
+  assert.deepEqual(tiledNames, ['bottom_0x0.stl', 'bottom_1x0.stl', 'makerpanel_0x0.stl',
+    'makerpanel_0x1.stl', 'makerpanel_1x0.stl', 'makerpanel_1x1.stl']);
+  for (const name of tiledNames) {
+    const bytes = await tiledZip.file(name).async('nodebuffer');
+    const size = stlSize(bytes);
+    assert.ok(size[0] <= 100.0001 && size[1] <= 100.0001, `${name} must fit a 100 × 100 mm bed`);
+    assert.ok(stlBounds(bytes).min[2] >= -0.0001, 'Tiling must preserve above-only geometry');
+  }
+  const tiledSettings = JSON.parse(await tiledZip.file('parameters.json').async('string'));
+  assert.deepEqual([tiledSettings.configuration.print_bed_width, tiledSettings.configuration.print_bed_depth], [100, 100]);
+  assert.equal(tiledSettings.parts.length, 6);
+  if (artifacts) {
+    await compactPage.locator('[name="tilt_angle"]').fill('0');
+    await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
+    await ready(compactFrame);
+    await captureCompact('photo-fit-rounded-lip.png');
+    await compactPage.evaluate(() => {
+      const camera = window.BABYLON.EngineStore.LastCreatedScene.activeCamera;
+      camera.setTarget(new window.BABYLON.Vector3(20, 12.5, 27.5));
+      camera.alpha = -Math.PI / 2;
+      camera.beta = Math.PI / 3;
+      camera.radius = 35;
+    });
+    await compactPage.locator('#renderCanvas').screenshot({ path: resolve(artifacts, 'photo-fit-rounded-lip-closeup.png') });
+  }
+  await compactPage.close();
+
+  const mobile = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+  });
+  await mobile.goto(`${origin}${base}photo-fit.html`);
+  await mobile.locator('#photo-stage-2').click();
+  assert.equal(await mobile.locator('#photo-camera').isVisible(), true);
+  assert.equal(await mobile.locator('input[type="file"]').count(), 1);
+  const chooseCamera = mobile.waitForEvent('filechooser');
+  await mobile.getByRole('button', { name: 'Take a photo', exact: true }).click();
+  const camera = await chooseCamera;
+  assert.equal(await camera.element().getAttribute('capture'), 'environment');
+  await camera.setFiles([]);
+  const chooseFile = mobile.waitForEvent('filechooser');
+  await mobile.getByRole('button', { name: 'Choose file', exact: true }).click();
+  const file = await chooseFile;
+  assert.equal(await file.element().getAttribute('capture'), null);
+  await file.setFiles([]);
+  await mobile.locator('#photo-image').setInputFiles({
+    name: 'a-very-long-device-photograph-filename-that-must-wrap-on-mobile.png',
+    mimeType: 'image/png', buffer: Buffer.from(photo, 'base64'),
+  });
+  const filename = await mobile.locator('#photo-filename').boundingBox();
+  const choose = await mobile.locator('#photo-choose').boundingBox();
+  assert.ok(filename.y >= choose.y + choose.height, 'Filename must be below the chooser');
+  assert.ok(filename.x + filename.width <= 390, 'Filename must not overflow on mobile');
+  if (artifacts) {
+    await mobile.screenshot({ path: resolve(artifacts, 'photo-fit-mobile.png'), fullPage: true });
+  }
+  await mobile.close();
+  assert.deepEqual(errors, []);
+  assert.deepEqual(external, []);
+});
+
+test('extra retainer screws render in the customizer and enforce space for split pads', { timeout: 180000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => sessionStorage.setItem('makerpanel-photo-fit:extra-screws', JSON.stringify({
+    version: 1, outline: [[-165,-105], [165,-105], [165,105], [-165,105]],
+  })));
+  const idle = async () => {
+    await page.waitForFunction(() =>
+      !document.querySelector('#customizer-workspace')?.hidden &&
+      !document.querySelector('#customizer-fields')?.disabled &&
+      document.querySelector('#preview-viewport')?.getAttribute('aria-busy') === 'false',
+    undefined, { timeout: 110000 });
+  };
+  const configure = async values => {
+    await page.evaluate(values => {
+      for (const [name, value] of Object.entries(values)) {
+        const input = document.querySelector(`[name="${name}"]`);
+        if (input.type === 'checkbox') input.checked = value;
+        else if (input.tagName === 'SELECT') {
+          input.value = [...input.options].find(option => option.textContent === value).value;
+        } else input.value = value;
+      }
+      document.querySelector('#customizer-form').requestSubmit();
+    }, values);
+    await idle();
+  };
+  const rendered = async () => {
+    assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true',
+      await page.locator('#customizer-status').textContent());
+    assert.ok(await page.evaluate(() => window.BABYLON.Engine.Instances[0].scenes[0].meshes
+      .some(mesh => mesh.getTotalVertices() > 0)), 'The actual worker must produce a visible model');
+  };
+  await page.goto(`${origin}${base}customizer.html?photo=extra-screws`);
+  await idle();
+  await rendered();
+  await configure({ top_mount_only: true, horizontalPitch: 70, print_bed_width: 200, print_bed_depth: 160 });
+  assert.equal(await page.locator('#customizer-status').getAttribute('data-error'), 'true');
+  assert.match(await page.locator('#customizer-status').textContent(), /at least 71 HP/);
+  await configure({ horizontalPitch: 74, part: 'makerpanel' });
+  await rendered();
+  const capture = async (name, beta) => {
+    if (!process.env.MAKERPANEL_TEST_ARTIFACTS) return;
+    await mkdir(process.env.MAKERPANEL_TEST_ARTIFACTS, { recursive: true });
+    await page.getByRole('button', { name: 'Reset view', exact: true }).click();
+    await page.evaluate(beta => {
+      const camera = window.BABYLON.Engine.Instances[0].scenes[0].activeCamera;
+      camera.beta = beta;
+      camera.radius *= 0.8;
+    }, beta);
+    await page.locator('#renderCanvas').screenshot({
+      path: resolve(process.env.MAKERPANEL_TEST_ARTIFACTS, name),
+    });
+  };
+  await capture('photo-fit-extra-screws-front.png', 0.55);
+  await configure({ part: 'bottom' });
+  await rendered();
+  await capture('photo-fit-extra-screws-retainer.png', 2.6);
+  assert.deepEqual(errors, []);
+});
+
+test('standalone photo feature downloads and shares editable projects without gallery dependencies', { timeout: 120000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.context().route('https://github.com/**', route => route.fulfill({ contentType: 'text/html', body: 'Share panel' }));
+  const assets = [], errors = [];
+  page.on('request', request => {
+    if (request.url().includes('/generated/photo-fit/')) assets.push(new URL(request.url()).pathname);
+  });
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => sessionStorage.setItem('makerpanel-photo-fit:standalone', JSON.stringify({
+    version: 1, outline: [[-76.625,-30], [76.625,-30], [76.625,30], [-76.625,30]],
+  })));
+  await page.goto(`${origin}${base}customizer.html?photo=standalone`);
+  const ready = async () => {
+    await page.waitForFunction(() =>
+      !document.querySelector('#customizer-workspace')?.hidden &&
+      !document.querySelector('#customizer-fields')?.disabled &&
+      document.querySelector('#preview-viewport')?.getAttribute('aria-busy') === 'false',
+    undefined, { timeout: 110000 });
+    assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true',
+      await page.locator('#customizer-status').textContent());
+  };
+  await ready();
+  const createLink = page.getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Create panel', exact: true });
+  assert.ok((await createLink.getAttribute('href')).endsWith('create-panel.html'));
+  assert.equal(await createLink.isVisible(), true, 'The creation tools must be discoverable from the main navigation');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'The extra navigation item must not overflow the page');
+  const sources = ['photo-fit.scad', 'photo-fit-clamshell.scad', 'photo-fit-tiles.scad',
+    'traced-object.svg', 'makerpanel/common.scad', 'makerpanel/panel.scad',
+    'makerpanel/rails.scad', 'makerpanel/joints.scad', 'README.txt', 'ATTRIBUTION.txt'];
+  const validateArchive = async (archive, extra, settingsFile) => {
+    assert.deepEqual(Object.keys(archive.files).filter(name => !archive.files[name].dir).sort(),
+      [...sources, ...extra].sort());
+    const configuration = JSON.parse(await archive.file(settingsFile).async('string')).configuration;
+    const defaults = await page.evaluate(source => Object.fromEntries(
+      window.babylon_ros.parseOpenSCADCustomizer(source).variables.map(variable => [variable.name, variable.defaultValue])),
+    await archive.file('photo-fit.scad').async('string'));
+    assert.deepEqual(defaults, configuration, 'Keep current settings in the independent editable entry point');
+    for (const name of sources.filter(name => name.endsWith('.scad'))) {
+      assert.doesNotMatch(await archive.file(name).async('string'), /fixed.monitor|monitor_model|custom_outline/i,
+        'The exported geometry must be SVG-specific, not a renamed monitor template');
+    }
+  };
+  const partsDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Parts', exact: true }).click();
+  const parts = await JSZip.loadAsync(await readFile(await (await partsDownload).path()));
+  await ready();
+  await validateArchive(parts, ['makerpanel.stl', 'bottom.stl', 'parameters.json'], 'parameters.json');
+  const sharedDownload = page.waitForEvent('download'), popup = page.waitForEvent('popup');
+  await page.locator('#photo-share').click();
+  const shared = await JSZip.loadAsync(await readFile(await (await sharedDownload).path()));
+  await (await popup).close();
+  await ready();
+  await validateArchive(shared, ['settings.json', 'customizer-preset.json', 'svg-preview.png'], 'settings.json');
+  assert.ok(assets.some(name => name.endsWith('/photo-fit-clamshell.scad')));
+  assert.ok(assets.some(name => name.endsWith('/photo-fit-tiles.scad')));
+  assert.ok(assets.every(name => !/fixed.monitor|examples/i.test(name)));
+  assert.deepEqual(errors, []);
+});

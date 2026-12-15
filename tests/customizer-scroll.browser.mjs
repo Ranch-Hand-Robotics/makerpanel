@@ -3,6 +3,40 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
+test('photo tool shows consolidated credits while the standalone customizer retains its attribution', async () => {
+  const [photo, customizer, css] = await Promise.all([
+    readFile(new URL('../docs/photo-fit.md', import.meta.url), 'utf8'),
+    readFile(new URL('../docs/customizer.md', import.meta.url), 'utf8'),
+    readFile(new URL('../docs/css/customizer.css', import.meta.url), 'utf8'),
+  ]);
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(photo.slice(photo.indexOf('<div'), photo.indexOf('<script')));
+    await page.locator('#photo-phase-3').evaluate(node => { node.hidden = false; });
+    const frame = await (await page.locator('#photo-customizer').elementHandle()).contentFrame();
+    await frame.setContent(`<style>${css}</style>${customizer.slice(customizer.indexOf('<section'), customizer.indexOf('<script'))}`);
+    const runtimeNotice = frame.locator('.customizer-runtime-notice');
+    assert.equal(await runtimeNotice.isVisible(), true, 'Standalone customizers must retain their runtime credits');
+    await frame.evaluate(() => document.documentElement.classList.add('customizer-embedded'));
+    assert.equal(await runtimeNotice.isVisible(), false, 'The embedded customizer must not repeat the parent credits');
+    const credits = page.locator('.photo-fit-credit');
+    assert.equal(await credits.isVisible(), true);
+    assert.match(await credits.textContent(), /babylon_ros.*OpenSCAD.*js-aruco2 \(MIT\).*Ranch Hand Robotics.*GPL-2.0-or-later/);
+    for (const [name, href] of [
+      ['babylon_ros', 'https://github.com/Ranch-Hand-Robotics/babylon_ros'],
+      ['OpenSCAD', 'https://github.com/openscad/openscad'],
+      ['js-aruco2 (MIT)', 'generated/photo-fit/ArUco-LICENSE.txt'],
+      ['license', 'generated/customizer/OpenSCAD-COPYING.txt'],
+      ['runtime source', 'https://github.com/Ranch-Hand-Robotics/openscad-wasm'],
+    ]) {
+      assert.equal(await credits.getByRole('link', { name, exact: true }).getAttribute('href'), href);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('customizer contains wheel and keyboard scrolling without blocking page scrolling', async () => {
   const [markdown, siteCss, customizerCss] = await Promise.all([
     readFile(new URL('../docs/customizer.md', import.meta.url), 'utf8'),

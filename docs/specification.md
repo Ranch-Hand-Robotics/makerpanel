@@ -272,13 +272,10 @@ End holes default to 3.5 mm diameter at the end-support centers.
 
 #### Stacked rail hosts
 
-[MakerStack](makerstack.md) is a prototype host that repeats MakerRail seating
-planes vertically while retaining removable flat MakerPanels. Integral
-supports and columns carry the tiers; panels are not structural connectors.
-Tier pitch is independent of panel height and must accommodate equipment,
-cables, and top-down fastener access. It does not redefine the panel standard
-or establish a load rating. The guide records its dimensions, fabrication
-options, and assembly clearances.
+[MakerStack](makerstack.md) extends this specification with vertically stacked
+MakerRail hosts, without changing the panel or rail interface. The extension
+defines tier datums, corner connections and access requirements; individual
+models document their configuration and fabrication options.
 
 #### Rail Configurations
 

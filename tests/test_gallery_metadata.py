@@ -339,7 +339,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             self.assertEqual(stud['title'], 'Stud Compatible Panel')
             self.assertEqual(stud['category'], 'Other')
             self.assertEqual(stud['horizontalPitch'], 35)
-            self.assertEqual(stud['verticalUnits'], 4)
+            self.assertEqual(stud['verticalUnits'], 1)
             self.assertEqual(stud['scadFile'],
                              'examples/stud_compatible_panel/StudCompatiblePanel.scad')
             self.assertEqual(stud['scadParts'], ['makerpanel', 'panel_2d'])
@@ -351,7 +351,8 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             self.assertEqual(power['verticalUnits'], 1)
             self.assertEqual(power['scadFile'],
                              'examples/power_panel/PowerPanel.scad')
-            self.assertEqual(power['scadParts'], ['makerpanel', 'panel_2d'])
+            self.assertEqual(power['scadParts'],
+                             ['assembly', 'makerpanel', 'panel_2d', 'outer', 'inner'])
             grid = entries['grid_plate']
             self.assertEqual(grid['title'], 'Grid Plate MakerPanel')
             self.assertEqual(grid['horizontalPitch'], 35)

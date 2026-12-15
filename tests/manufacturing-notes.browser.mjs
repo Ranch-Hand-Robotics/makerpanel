@@ -16,10 +16,69 @@ async function serveSite(route) {
   }
 }
 
+test('customizer waits for a typing pause and manual updates cancel the pending refresh', async () => {
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage();
+    await page.route('http://makerpanel.test/**', serveSite);
+    await page.goto('http://makerpanel.test/customizer.html?panel=rail_panel');
+    const idle = async () => {
+      await page.waitForFunction(() =>
+        !document.querySelector('#customizer-workspace')?.hidden &&
+        !document.querySelector('#customizer-fields')?.disabled &&
+        document.querySelector('#preview-viewport')?.getAttribute('aria-busy') === 'false',
+      undefined, { timeout: 30000 });
+    };
+    await idle();
+    assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true');
+    await page.evaluate(() => {
+      const convert = window.babylon_ros.convertOpenSCAD;
+      window.previewRequests = [];
+      window.babylon_ros = {
+        ...window.babylon_ros,
+        convertOpenSCAD: options => {
+          window.previewRequests.push(options.parameterOverrides.horizontalPitch);
+          return convert(options);
+        },
+      };
+    });
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(new Date(now.getTime() + 1000));
+    const width = page.locator('[name="horizontalPitch"]');
+    const requests = () => page.evaluate(() => window.previewRequests);
+    await width.fill('');
+    for (const digit of '100') {
+      await width.pressSequentially(digit);
+      await page.clock.runFor(600);
+      assert.equal(await width.isEnabled(), true, 'Keep the field editable between keystrokes');
+      assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true');
+      assert.deepEqual(await requests(), [], 'Do not render partial values while the user is still typing');
+    }
+    await page.clock.runFor(599);
+    assert.deepEqual(await requests(), [], 'Wait the full 1.2 seconds after the final keystroke');
+    await page.clock.runFor(1);
+    assert.deepEqual(await requests(), [100], 'Render once with the complete value');
+    await page.clock.resume();
+    await idle();
+    assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true');
+    await width.fill('90');
+    await page.getByRole('button', { name: 'Update preview', exact: true }).click();
+    assert.deepEqual(await requests(), [100, 90], 'Manual preview must not wait for the typing delay');
+    await idle();
+    await page.clock.runFor(1200);
+    assert.deepEqual(await requests(), [100, 90], 'Manual updates must cancel the pending automatic render');
+  } finally {
+    await browser.close();
+  }
+});
+
 test('fabrication warnings and explicit purchase lists appear without implicit hardware or format restrictions', async () => {
   const catalog = JSON.parse(await readFile(new URL('../site/gallery.json', import.meta.url), 'utf8'));
   const rail = catalog.panels.find(panel => panel.slug === 'rail_panel');
   assert.ok(rail.manufacturingNote);
+  // Keep the no-implicit-hardware case independent of catalog additions.
+  delete rail.otherItemsNeeded;
   const externalNote = 'Laser-cut only. <img src=x onerror=alert(1)>';
   catalog.panels.push(
     { slug: 'external-warning', title: 'External warning', panel_url: 'https://example.com/panel',

@@ -10,10 +10,10 @@ const openscad = read('../docs/openscad.md');
 const feature = home.match(
   /<section class="makerstack-section\b[\s\S]*?<\/section>/)?.[0] ?? '';
 
-test('MakerStack is a main navigation peer beside The standard', () => {
-  assert.match(config,
-    /  - The standard: specification\.md\r?\n  - MakerStack: makerstack\.md/);
-  assert.equal((config.match(/- MakerStack:/g) ?? []).length, 1);
+test('MakerStack remains a specification extension outside the main navigation', () => {
+  assert.doesNotMatch(config, /^\s*-\s*MakerStack:/m);
+  assert.match(config, /^  makerstack\.md\r?$/m);
+  assert.match(read('../docs/specification.md'), /\[MakerStack\]\(makerstack\.md\)/);
   assert.match(config, /use_directory_urls: false/);
 });
 
@@ -34,8 +34,8 @@ test('homepage explains stacking and links to the canonical guide', () => {
   assert.deepEqual(sections, ['00', '01', '02', '03', '04']);
 });
 
-test('OpenSCAD docs link to the guide, not a retired proposal', () => {
-  assert.match(openscad, /\[MakerStack guide\]\(makerstack\.md\)/);
+test('OpenSCAD docs link to the extension, not a retired proposal', () => {
+  assert.match(openscad, /\[MakerStack extension\]\(makerstack\.md\)/);
   for (const source of [config, home, openscad]) {
     assert.doesNotMatch(source, /proposals\/makersta(?:ck|x)/i);
   }

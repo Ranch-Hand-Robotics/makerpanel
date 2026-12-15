@@ -79,13 +79,29 @@ export function overrideArgs(values) {
   });
 }
 
-export function validateOutput(bytes, format) {
+export function validateOutput(bytes, format, maxSize) {
   if (format === 'stl') {
     if (bytes.byteLength < 84) throw new Error('OpenSCAD produced an empty STL.');
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const triangles = view.getUint32(80, true);
     if (!triangles || bytes.byteLength !== 84 + triangles * 50) {
       throw new Error('OpenSCAD produced an empty or invalid binary STL.');
+    }
+    if (maxSize) {
+      const min = [Infinity, Infinity], max = [-Infinity, -Infinity];
+      for (let offset = 84; offset < bytes.byteLength; offset += 50) {
+        for (let vertex = 0; vertex < 3; vertex++) {
+          for (let axis = 0; axis < 2; axis++) {
+            const value = view.getFloat32(offset + 12 + vertex * 12 + axis * 4, true);
+            if (!Number.isFinite(value)) throw new Error('OpenSCAD produced a nonfinite STL vertex.');
+            min[axis] = Math.min(min[axis], value);
+            max[axis] = Math.max(max[axis], value);
+          }
+        }
+      }
+      if (max.some((value, axis) => value - min[axis] > maxSize[axis] + 0.0001)) {
+        throw new Error(`Rendered tile exceeds the ${maxSize.join(' × ')} mm print bed.`);
+      }
     }
   } else if (format === 'svg') {
     const text = new TextDecoder().decode(bytes);
@@ -159,17 +175,24 @@ export async function exportParts({ parts, configuration, notices, convert, zip,
     throw new Error('Design attribution and license notices are missing. Rebuild the customizer assets.');
   }
   const names = new Set();
+  const rendered = [];
   for (const [index, part] of parts.entries()) {
     const name = `${(part.name ?? part.token).replace(/[^a-z0-9_-]/gi, '_') || 'complete-model'}.${part.format}`;
     if (names.has(name)) throw new Error(`Duplicate export filename: ${name}`);
     names.add(name);
     onProgress(`Rendering ${index + 1} of ${parts.length}: ${part.name ?? part.token} (${part.format.toUpperCase()})`);
     const result = await convert({ ...configuration,
-      ...(part.token ? { part: part.token } : {}) }, part.format);
-    validateOutput(result, part.format);
+      ...(part.token ? { part: part.token } : {}) }, part.format, { allowEmpty: part.optional === true });
+    if (result === null && part.optional === true) {
+      onProgress(`Skipping empty tile: ${part.token}`);
+      continue;
+    }
+    validateOutput(result, part.format, part.maxSize);
     zip.file(name, result);
+    rendered.push(part);
   }
-  zip.file('parameters.json', JSON.stringify({ configuration, parts }, null, 2));
+  if (!rendered.length) throw new Error('No printable geometry was found in the selected parts.');
+  zip.file('parameters.json', JSON.stringify({ configuration, parts: rendered }, null, 2));
   zip.file('ATTRIBUTION.txt', notices);
   onProgress('Assembling ZIP in your browser...');
   return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });

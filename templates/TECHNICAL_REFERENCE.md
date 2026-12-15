@@ -286,12 +286,12 @@ If you need a 6 HP (30.48 mm) template not provided:
 ## Resources & Links
 
 - **Maker Panel Specification**: ../docs/specification.md
-- **KiCad Documentation**: https://docs.kicad.org/en/8.0/
+- **KiCad Documentation**: https://docs.kicad.org/
 - **KiCad Forum**: https://forum.kicad.info/
 - **T-slot Rail Suppliers**:
   - OpenBeam: http://openbeamusa.com/
   - MiSUMi: https://us.misumi-ec.com/
-  - 80/20: https://www.80-20.net/
+  - 80/20: https://8020.net/
 - **PCB Fab Houses**:
   - JLCPCB: https://jlcpcb.com/
   - PCBWay: https://www.pcbway.com/

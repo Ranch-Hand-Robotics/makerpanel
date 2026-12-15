@@ -14,11 +14,13 @@
     "test:fusion": "python -m unittest discover -s tests -p test_fusion_dimensions.py",
     "test:customizer:scroll": "node --test tests/customizer-scroll.browser.mjs",
     "test:customizer:browser": "npm run customizer:build && python -m mkdocs build --strict && node tests/customizer.browser.mjs && node --test tests/manufacturing-notes.browser.mjs",
+    "test:photo-fit:browser": "node --test tests/photo-fit.browser.mjs",
     "build": "npm run thumbnails && npm run customizer:build && python -m mkdocs build --strict"
   },
   "devDependencies": {
     "@ranchhandrobotics/babylon_ros": "0.6.3",
     "adm-zip": "0.6.1",
+    "js-aruco2": "2.0.0",
     "jszip": "3.10.1",
     "openscad-wasm-prebuilt": "1.2.0",
     "playwright": "1.58.2",

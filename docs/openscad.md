@@ -157,10 +157,9 @@ control_panel();
 | `makerpanel/makerstack.scad` | Prototype stacked rail hosts, joints, and shared mounting-grid helpers |
 
 For vertically stacked MakerRail hosts, see the
-[MakerStack guide](makerstack.md).
-It covers reusable flat MakerPanels, tier spacing, top-down fastener access,
-and the `makerpanel/makerstack.scad` configuration and exports. Check equipment
-clearances and keep the driver paths accessible when planning each tier.
+[MakerStack extension](makerstack.md) for the stack interface and clearances.
+Configure and export the standalone host using
+[`makerstack.scad`](https://github.com/Ranch-Hand-Robotics/makerpanel/blob/main/makerpanel/makerstack.scad).
 
 Browse the repository's [`examples/`](https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples)
 directory for complete designs with Customizer controls and part selectors.

@@ -1,5 +1,7 @@
 import { controlBoxExportParts, customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
 import { safeUrl, manufacturingNote } from './gallery-data.mjs';
+import { photoProjectBundle, photoProjectKey, photoSourceFiles, sharePanelUrl } from './photo-fit-project.mjs';
+import { photoExportParts, planPrint } from './photo-fit-scad.mjs';
 
 const status = document.querySelector('#customizer-status');
 const form = document.querySelector('#customizer-form');
@@ -26,10 +28,17 @@ let camera;
 let material;
 let previewColorHex;
 let meshes = [];
+let debugMeshes = [];
+let debugMaterial;
 let busy = false;
 let defaults;
 let svgUrl;
 let previewTimer;
+let photoProject;
+
+function outputFormat(values) {
+  return defaultFormat(values.part || '', panel.scadAssets);
+}
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -134,7 +143,10 @@ function populateParts() {
   const text = manufacturingNote(panel);
   note.querySelector('span').textContent = text;
   note.hidden = !text;
-  const tokens = panel.scadParts?.length ? panel.scadParts : [''];
+  const tokens = photoProject
+    ? defaults.find(variable => variable.name === 'part')?.options?.map(option => String(option.value))
+    : panel.scadParts?.length ? panel.scadParts : [''];
+  if (!tokens?.length) throw new Error('The design has no printable part options.');
   for (const token of tokens) {
     const row = element('div');
     row.className = 'customizer-part';
@@ -166,6 +178,7 @@ function applyTheme() {
   const style = getComputedStyle(document.documentElement);
   scene.clearColor = window.BABYLON.Color4.FromHexString(`${style.getPropertyValue('--surface').trim()}ff`);
   material.diffuseColor = window.BABYLON.Color3.FromHexString(previewColorHex || style.getPropertyValue('--accent-dark').trim());
+  if (debugMaterial) debugMaterial.diffuseColor = window.BABYLON.Color3.FromHexString(style.getPropertyValue('--accent-dark').trim());
 }
 
 function populateOtherItems(values) {
@@ -195,12 +208,18 @@ function createPreview() {
   engine = new B.Engine(canvas, true);
   scene = new B.Scene(engine);
   camera = new B.ArcRotateCamera('camera', defaultCameraAlpha, defaultCameraBeta, 250, B.Vector3.Zero(), scene);
-  camera.attachControl(canvas, true);
+  camera.attachControl(canvas, false);
   camera.minZ = 0.1;
-  camera.wheelPrecision = 8;
+  camera.wheelDeltaPercentage = 0.02;
+  camera.useNaturalPinchZoom = true;
   new B.HemisphericLight('light', new B.Vector3(0, 1, 0), scene);
   material = new B.StandardMaterial('panel', scene);
   material.backFaceCulling = false;
+  if (photoProject) {
+    debugMaterial = new B.StandardMaterial('traced-object-debug', scene);
+    debugMaterial.alpha = 0.3;
+    debugMaterial.backFaceCulling = false;
+  }
   applyTheme();
   new MutationObserver(applyTheme).observe(document.documentElement, {
     attributes: true, attributeFilter: ['data-theme'],
@@ -237,13 +256,15 @@ function resetView() {
   camera.inertialPanningY = 0;
 }
 
-async function convert(values, format) {
+async function convert(values, format, { allowEmpty = false } = {}) {
+  if (photoProject) planPrint(photoProject.outline, values);
   const result = await window.babylon_ros.convertOpenSCAD({
     scadContent: '', filename: 'model.scad', input: bundle.input,
     libraryFiles: bundle.files, exportFormat: format,
-    parameterOverrides: values, timeout: 300000,
+    parameterOverrides: values, timeout: 300000, allowEmpty,
     openscadScriptUrl: window.__BABYLON_ROS_OPENSCAD_URL,
   });
+  if (allowEmpty && result.success && result.empty) return null;
   if (!result.success || !result.outputData) throw new Error(result.error || 'OpenSCAD conversion failed.');
   validateOutput(result.outputData, format);
   return result.outputData;
@@ -253,9 +274,12 @@ async function updatePreview() {
   const values = configuration();
   const selectedColor = previewColor(values, bundle.filamentColors);
   populateOtherItems(values);
-  const format = defaultFormat(values.part || '', panel.scadAssets);
-  report('Rendering preview with OpenSCAD in your browser...');
+  const format = outputFormat(values);
+  report('');
   const bytes = await convert(values, format);
+  // STL omits OpenSCAD background (%) geometry; render that preview layer separately.
+  const debugBytes = photoProject && values.show_object && values.part === 'assembly'
+    ? await convert({ ...values, outline_debug_only: true }, 'stl') : null;
   const image = document.querySelector('#svg-preview');
   const canvas = document.querySelector('#renderCanvas');
   if (format === 'svg') {
@@ -272,7 +296,22 @@ async function updatePreview() {
   try {
     const loaded = await window.BABYLON.SceneLoader.ImportMeshAsync('', '', url, scene, undefined, '.stl');
     for (const mesh of meshes) mesh.dispose();
+    for (const mesh of debugMeshes) mesh.dispose();
+    debugMeshes = [];
     meshes = loaded.meshes;
+    if (debugBytes) {
+      const debugUrl = URL.createObjectURL(new Blob([debugBytes]));
+      try {
+        const debug = await window.BABYLON.SceneLoader.ImportMeshAsync('', '', debugUrl, scene, undefined, '.stl');
+        debugMeshes = debug.meshes;
+        for (const mesh of debugMeshes) {
+          mesh.material = debugMaterial;
+          mesh.isPickable = false;
+        }
+      } finally {
+        URL.revokeObjectURL(debugUrl);
+      }
+    }
     previewColorHex = selectedColor;
     applyTheme();
     for (const mesh of meshes) mesh.material = material;
@@ -318,7 +357,7 @@ async function run(action) {
     }
     if (downloadProgress.open) {
       downloadProgress.close();
-      document.querySelector('#download-zip').focus();
+      document.querySelector(photoProject ? '#photo-download-parts' : '#download-zip').focus();
     }
   }
 }
@@ -328,11 +367,16 @@ async function downloadZip() {
   let parts = partRows.filter(row => row.checkbox.checked)
     .map(row => ({ token: row.token, format: row.format.value }));
   if (panel.slug === 'makerstack_control_box') parts = controlBoxExportParts(parts, values);
+  if (photoProject) parts = photoExportParts(parts, photoProject.outline, values);
   if (!parts.length) throw new Error('Select at least one part to download.');
   downloadProgressMessage.textContent = 'Starting OpenSCAD...';
   downloadProgress.showModal();
+  const zip = new window.JSZip();
+  if (photoProject) {
+    for (const [name, content] of Object.entries(photoSourceFiles(bundle, values))) zip.file(name, content);
+  }
   const blob = await exportParts({
-    parts, configuration: values, notices: bundle.notices, convert, zip: new window.JSZip(),
+    parts, configuration: values, notices: bundle.notices, convert, zip,
     onProgress: message => {
       downloadProgressMessage.textContent = message;
       report(message);
@@ -346,25 +390,127 @@ async function downloadZip() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  report(`ZIP ready: ${parts.length} part${parts.length === 1 ? '' : 's'} rendered on your device.`);
+  report(photoProject ? 'ZIP ready: printable parts, editable OpenSCAD and traced SVG saved with your settings.'
+    : `ZIP ready: ${parts.length} part${parts.length === 1 ? '' : 's'} rendered on your device.`);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = element('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function downloadPhotoSvg() {
+  downloadBlob(new Blob([bundle.svg], { type: 'image/svg+xml' }), 'traced-object.svg');
+}
+
+async function svgPreview() {
+  const url = URL.createObjectURL(new Blob([bundle.svg], { type: 'image/svg+xml' }));
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 800;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Cannot create an SVG preview image in this browser.');
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    const scale = 720 / Math.max(image.naturalWidth, image.naturalHeight);
+    const width = image.naturalWidth * scale, height = image.naturalHeight * scale;
+    context.drawImage(image, (800 - width) / 2, (800 - height) / 2, width, height);
+    return await new Promise((resolve, reject) => canvas.toBlob(
+      blob => blob ? resolve(blob) : reject(new Error('Cannot encode the SVG preview as PNG.')), 'image/png'));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function sharePhoto(values) {
+  report('Preparing the SVG and PNG preview bundle...');
+  const zip = new window.JSZip();
+  const sources = photoSourceFiles(bundle, values);
+  for (const [name, content] of Object.entries(sources)) zip.file(name, content);
+  zip.file('settings.json', JSON.stringify({ configuration: values }, null, 2));
+  zip.file('svg-preview.png', new Uint8Array(await (await svgPreview()).arrayBuffer()));
+  zip.file('customizer-preset.json', JSON.stringify({
+    fileFormatVersion: '1',
+    parameterSets: { 'Shared panel': Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)])) },
+  }, null, 2));
+  zip.file('ATTRIBUTION.txt', bundle.notices);
+  zip.file('README.txt', `${sources['README.txt']}\nsettings.json records the browser settings; customizer-preset.json also provides an optional Shared panel preset.\nEnter Device Name and Purchase Url in the GitHub issue form.\nsvg-preview.png is a preview of the SVG, not the original photo.\nAttach this ZIP to the Share panel GitHub issue for maintainer review. Extract svg-preview.png and attach it too for an inline image preview. GitHub new-issue links cannot upload files automatically.\n`);
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  downloadBlob(blob, 'makerpanel-photo-design.zip');
+  report('SVG bundle downloaded. Attach the ZIP and its svg-preview.png image to the GitHub issue before submitting.');
+}
+
+async function loadPhotoDesign(id) {
+  const saved = sessionStorage.getItem(photoProjectKey(id));
+  if (!saved) throw new Error('The photo project is no longer available in this tab. Return to Photo to panel and open the customizer again.');
+  photoProject = JSON.parse(saved);
+  bundle = await photoProjectBundle(photoProject, async name => {
+    const response = await fetch(`generated/photo-fit/${name}`);
+    if (!response.ok) throw new Error(`Could not load ${name}: HTTP ${response.status}`);
+    return response.text();
+  });
+  panel = { slug: 'photo-fit', title: 'Customize your photo-fit clamshell', description: 'A photo-fit MakerPanel with your SVG-shaped cavity, adjustable object thickness and an upper retaining lip.' };
+  if (new URLSearchParams(location.search).get('embedded') === '1' && window.parent !== window) {
+    document.documentElement.classList.add('customizer-embedded');
+    const reportHeight = () => window.parent.postMessage({
+      type: 'makerpanel-customizer-height', height: Math.ceil(document.body.getBoundingClientRect().height),
+    }, location.origin);
+    const observer = new ResizeObserver(reportHeight);
+    observer.observe(document.body);
+    reportHeight();
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+  }
+  for (const id of ['standard-download-parts', 'download-zip', 'standard-download-help']) {
+    document.getElementById(id).hidden = true;
+  }
+  document.querySelector('#photo-downloads').hidden = false;
+  document.querySelector('#photo-download-parts').addEventListener('click', () => void run(downloadZip));
+  document.querySelector('#photo-download-svg').addEventListener('click', () => void run(downloadPhotoSvg));
+  document.querySelector('#photo-share').addEventListener('click', event => {
+    if (busy) {
+      event.preventDefault();
+      return;
+    }
+    try {
+      const values = configuration();
+      event.currentTarget.href = sharePanelUrl(values);
+      void run(() => sharePhoto(values));
+    } catch (error) {
+      event.preventDefault();
+      console.error('MakerPanel sharing:', error);
+      report(error.message || String(error), true);
+    }
+  });
 }
 
 async function initialize() {
   try {
-    const slug = new URLSearchParams(location.search).get('panel');
-    if (!slug) throw new Error('Choose an OpenSCAD design from the gallery to customize.');
-    const [catalog, models] = await Promise.all([
-      requestJson('gallery.json'), requestJson('generated/customizer/models.json'),
-    ]);
-    panel = catalog.panels.find(item => item.slug === slug);
-    if (!panel?.scadFile) throw new Error('This design has no OpenSCAD source. Choose another design in the gallery.');
-    if (!Object.hasOwn(models, slug)) throw new Error('This OpenSCAD design is not packaged for browser rendering. Use its source files in desktop OpenSCAD.');
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('panel');
+    if (params.has('photo')) {
+      await loadPhotoDesign(params.get('photo'));
+    } else {
+      if (!slug) throw new Error('Choose an OpenSCAD design from the gallery to customize.');
+      const [catalog, models] = await Promise.all([
+        requestJson('gallery.json'), requestJson('generated/customizer/models.json'),
+      ]);
+      panel = catalog.panels.find(item => item.slug === slug);
+      if (!panel?.scadFile) throw new Error('This design has no OpenSCAD source. Choose another design in the gallery.');
+      if (!Object.hasOwn(models, slug)) throw new Error('This OpenSCAD design is not packaged for browser rendering. Use its source files in desktop OpenSCAD.');
+      const source = document.querySelector('#model-source');
+      source.href = safeUrl(panel.panel_url, 'gallery.html', location.href);
+      source.hidden = false;
+      bundle = await requestJson(`generated/customizer/${models[slug]}`);
+    }
     document.querySelector('#model-title').textContent = panel.title || panel.slug;
     document.querySelector('#model-description').textContent = panel.description || '';
-    const source = document.querySelector('#model-source');
-    source.href = safeUrl(panel.panel_url, 'gallery.html', location.href);
-    source.hidden = false;
-    bundle = await requestJson(`generated/customizer/${models[slug]}`);
     if (!window.babylon_ros?.convertOpenSCAD || !window.BABYLON || !window.JSZip) {
       throw new Error('The browser runtime could not load. Reload the page or use desktop OpenSCAD.');
     }
@@ -379,7 +525,7 @@ async function initialize() {
     controls.addEventListener('input', () => {
       if (busy) return;
       clearTimeout(previewTimer);
-      previewTimer = setTimeout(() => void run(updatePreview), 400);
+      previewTimer = setTimeout(() => void run(updatePreview), 1200);
     });
     form.addEventListener('submit', event => {
       event.preventDefault();

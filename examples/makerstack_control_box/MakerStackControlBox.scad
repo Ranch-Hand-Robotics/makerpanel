@@ -5,6 +5,7 @@ use <makerpanel/makerstack.scad>
 use <makerpanel/panel.scad>
 use <makerpanel/sbc_mounts.scad>
 use <makerpanel/rails.scad>
+use <makerpanel/joints.scad>
 
 /* [Box dimensions - MakerPanel units] */
 horizontalPitch = 36; // [24:1:192] Width in HP (rail-center span)
@@ -141,8 +142,7 @@ function box_stations(lo, hi, axis, kind) =
                 if (abs(p) < edge - floor_head) [p, floor_neck, floor_head]] : []);
 
 module box_dovetail_2d(neck, head) {
-    polygon([[0, -neck / 2], [joint_depth, -head / 2],
-        [joint_depth, head / 2], [0, neck / 2]]);
+    panel_dovetail_2d(joint_depth, neck, head);
 }
 
 module box_seam_2d(at, stations, axis, female = false) {
@@ -161,20 +161,8 @@ module box_tile_2d(ix, iy, kind) {
     xs = box_stations(c[1], c[3], 0, kind);
     ys = box_stations(c[0], c[2], 1, kind);
     margin = feature_margin + 0.1;
-    difference() {
-        union() {
-            translate([c[0] - (ix == 0 ? margin : 0),
-                c[1] - (iy == 0 ? margin : 0)])
-                square([c[2] - c[0] + (ix == 0 ? margin : 0)
-                    + (ix == nx - 1 ? margin : 0),
-                    c[3] - c[1] + (iy == 0 ? margin : 0)
-                    + (iy == ny - 1 ? margin : 0)]);
-            if (ix < nx - 1) box_seam_2d(c[2], xs, 0);
-            if (iy < ny - 1) box_seam_2d(c[3], ys, 1);
-        }
-        if (ix > 0) box_seam_2d(c[0], xs, 0, true);
-        if (iy > 0) box_seam_2d(c[1], ys, 1, true);
-    }
+    panel_dovetail_tile_2d(c, [ix, iy], [nx, ny], joint_depth,
+        join_clearance, xs, ys, margin);
 }
 
 module box_support(base = false) {

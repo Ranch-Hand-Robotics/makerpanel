@@ -18,7 +18,7 @@ async function renderModel(part, settings = {}, input = entry, format = 'stl') {
     })).getInstance();
     for (const file of [entry, 'examples/mount_panel/mount_panel.scad',
         'makerpanel/common.scad', 'makerpanel/panel.scad',
-        'makerpanel/makerstack.scad', 'makerpanel/rails.scad', 'makerpanel/sbc_mounts.scad']) {
+        'makerpanel/makerstack.scad', 'makerpanel/rails.scad', 'makerpanel/sbc_mounts.scad', 'makerpanel/joints.scad']) {
         runtime.FS.mkdirTree(`/${file.slice(0, file.lastIndexOf('/'))}`);
         runtime.FS.writeFile(`/${file}`, read(file));
     }
@@ -505,13 +505,15 @@ test('invalid SBC keys, undersized bays, and bottom-keyslot conflicts fail expli
         [entry, { sbc: '"missing"' }, /Unknown SBC pattern/],
         [entry, { sbc: '"all"', width: 145, length: 101 }, /does not fit the SBC bay/],
         [entry, { sbc: '"all"', mounting: '"keyslots"' }, /conflicts with a bottom keyslot/],
-        [entry, { sbc: '"pi"', sbc_hole_clearance: -0.1 }, /clearance/],
+        ['examples/mount_panel/mount_panel.scad',
+            { mountType: '"sbc"', sbc: '"pi"', sbc_hole_clearance: -0.1 }, /clearance/],
         ['examples/mount_panel/mount_panel.scad',
             { mountType: '"sbc"', sbc: '"latte"', horizontalPitch: 12, verticalUnits: 2 },
             /does not fit the SBC bay/],
     ]) {
         const result = await render('makerpanel', overrides, input);
-        assert.notEqual(result.status, 0);
+        assert.notEqual(result.status, 0,
+            `${input} must reject ${JSON.stringify(overrides)}\n${result.logs.join('\n')}`);
         assert.match(result.logs.join('\n'), message);
     }
 });

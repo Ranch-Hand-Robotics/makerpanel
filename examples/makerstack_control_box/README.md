@@ -23,11 +23,12 @@ an internal stack. Each tier includes its perimeter walls and compatible
 slotted rim. The bottom tier also includes the solid floor.
 Ordinary MakerPanels mount to the rims.
 
-![Exploded wall-bearing tiers with mounting tabs confined to the bottom base](assembly.png)
+[Preview and customize the box](https://makerpanel.tech/customizer.html?panel=makerstack_control_box)
+in your browser.
 
 The model uses the shared `makerstack_support()` geometry, nut channels,
 columns and top-down joints. Add the repository root to the OpenSCAD library
-search path. See the [MakerStack guide](../../docs/makerstack.md) and
+search path. See the [MakerStack extension](../../docs/makerstack.md) and
 [panel specification](../../docs/specification.md).
 
 ## Dimensions
@@ -136,7 +137,9 @@ in the cyberdeck's `rear_panel_geometry.scad`, using its reusable
 retained for saved configurations; it no longer means a 20HP x 1U MakerPanel.
 **No outer plate, inner insert or connectors are rendered.**
 
-![Cyberdeck universal rear opening, opposing plate recesses and end screw lands](power-panel.png)
+Enable `power_panel` in the
+[browser customizer](https://makerpanel.tech/customizer.html?panel=makerstack_control_box)
+to inspect the rear opening, plate recesses and screw lands.
 
 The base tier's rear MakerRail **between the corner pillars is removed**.
 Only the rear corner joint pads remain for the existing top-down tier

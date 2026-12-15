@@ -25,10 +25,15 @@ self.onmessage = async ({ data }) => {
     if (data.exportFormat === 'stl') args.push('--export-format=binstl');
     args.push(...overrideArgs(data.parameterOverrides), data.input);
     const code = instance.callMain(args);
-    if (code && code !== 0) throw new Error(`OpenSCAD exited with status ${code}`);
     if (logs.some(line => /ERROR:|Can't open|Cannot open|Could not (?:open|read)|WARNING:.*(?:Ignoring unknown|undefined)/i.test(line))) {
       throw new Error(logs.join('\n'));
     }
+    if (data.allowEmpty === true && (code === 0 || code === 1) &&
+        logs.some(line => /^Current top level object is empty\.?$/.test(line.trim()))) {
+      self.postMessage({ success: true, empty: true });
+      return;
+    }
+    if (code && code !== 0) throw new Error(`OpenSCAD exited with status ${code}`);
     const outputData = instance.FS.readFile(output);
     validateOutput(outputData, data.exportFormat);
     self.postMessage({ success: true, outputData, outputFormat: data.exportFormat });
