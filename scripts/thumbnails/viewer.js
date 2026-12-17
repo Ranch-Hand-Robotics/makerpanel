@@ -14,15 +14,25 @@ let camera;
 
 window.compile = data => new Promise((resolve, reject) => {
   const worker = new Worker('/worker.js', { type: 'module' });
+  let compiling = false;
   const timer = setTimeout(() => {
     worker.terminate();
-    reject(new Error(`OpenSCAD exceeded ${data.timeoutMs}ms`));
+    const error = new Error(`OpenSCAD exceeded ${data.timeoutMs}ms`);
+    error.submissionError = compiling;
+    if (compiling) error.submissionReason = 'cad-timeout';
+    reject(error);
   }, data.timeoutMs);
   const finish = () => { clearTimeout(timer); worker.terminate(); };
   worker.onerror = event => { finish(); reject(new Error(event.message)); };
   worker.onmessage = ({ data: result }) => {
+    if (result.type === 'compiling') { compiling = true; return; }
     finish();
-    if (result.error) return reject(new Error(`${result.error}\n${result.logs.join('\n')}`));
+    if (result.error) {
+      const error = new Error(`${result.error}\n${result.logs.join('\n')}`);
+      error.submissionError = result.submissionError === true;
+      error.submissionReason = result.submissionReason;
+      return reject(error);
+    }
     try {
       const bytes = result.output;
       const geometry = new STLLoader().parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
@@ -57,7 +67,11 @@ window.compile = data => new Promise((resolve, reject) => {
       camera.updateProjectionMatrix();
       renderer.setSize(data.width, data.height);
       resolve({ triangles: geometry.attributes.position.count / 3, logs: result.logs });
-    } catch (error) { reject(error); }
+    } catch (error) {
+      error.submissionError = true;
+      error.submissionReason = 'cad-empty';
+      reject(error);
+    }
   };
   worker.postMessage(data);
 });

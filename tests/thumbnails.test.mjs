@@ -16,6 +16,15 @@ test('brand placeholders and old generated thumbnails fall back to CAD', () => {
       { type: 'scad', path: 'b.scad' });
   }
 });
+test('imported issues without images retain a pending preview without masking missing CAD elsewhere', () => {
+  const panel = { source_repository: 'ranchhandrobotics/makerpanel_contrib', thumbnail: '' };
+  assert.deepEqual(sourceFor(panel), { type: 'placeholder' });
+  assert.deepEqual(sourceFor(panel, { scadFile: 'reviewed.scad' }),
+    { type: 'scad', path: 'reviewed.scad' });
+  assert.deepEqual(sourceFor({ thumbnail: '' }), { type: 'scad', path: undefined });
+  assert.deepEqual(sourceFor({ ...panel, thumbnail: 'panels/contrib-1/photo.png' }),
+    { type: 'image', path: 'docs/panels/contrib-1/photo.png' });
+});
 test('local paths cannot escape the checkout', () => {
   const root = path.resolve('test-root');
   assert.equal(containedPath(root, 'examples/model.scad'), path.join(root, 'examples/model.scad'));

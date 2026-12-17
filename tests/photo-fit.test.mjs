@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bounds, calibrate, centeredOutline, detectBoard, makeBoard, papers, project, trace, validOutline } from '../docs/js/photo-fit-geometry.mjs';
+import { bounds, calibrate, centeredOutline, detectBoard, makeBoard, papers, project, TargetNotFoundError, trace, validOutline } from '../docs/js/photo-fit-geometry.mjs';
 import { photoExportParts, planFit, planPrint } from '../docs/js/photo-fit-scad.mjs';
 import { createPhotoProject, outlineSvg, photoProjectBundle, photoSourceFiles, sharePanelUrl } from '../docs/js/photo-fit-project.mjs';
 
@@ -116,8 +116,8 @@ test('automatic target detection preserves warnings and rejects incomplete, dupl
     id, corners: [[-12,-12], [12,-12], [12,12], [-12,12]].map(([a,b]) =>
       ({ x: 3*(x+a)-0.5+offset+(index === 1 ? shift : 0), y: 3*(y+b)-0.5 })),
   }));
-  assert.throws(() => detectBoard([]), /No ArUco markers detected/);
-  assert.throws(() => detectBoard(tags(board).slice(0, 5)), /identify.*six markers.*each corner/);
+  assert.throws(() => detectBoard([]), TargetNotFoundError);
+  assert.throws(() => detectBoard(tags(board).slice(0, 5)), TargetNotFoundError);
   assert.throws(() => detectBoard([{ id: 999, corners: [] }]), /identify a MakerPanel target/);
   assert.match(detectBoard(tags(board, 0, 3.61)).calibration.warning, /Approximate calibration/);
   assert.throws(() => detectBoard(tags(board, 0, 15.01)), /Marker check failed.*limit 5 mm/);
@@ -125,6 +125,10 @@ test('automatic target detection preserves warnings and rejects incomplete, dupl
   assert.throws(() => detectBoard([...tags(board), duplicate]), /Duplicate target markers/);
   const other = makeBoard('a4', 281, 188);
   assert.throws(() => detectBoard([...tags(board), ...tags(other, 3000)]), /More than one target layout.*only one/);
+  for (const detections of [tags(board, 0, 15.01), [...tags(board), duplicate], [...tags(board), ...tags(other, 3000)]]) {
+    assert.throws(() => detectBoard(detections), error => !(error instanceof TargetNotFoundError),
+      'Invalid calibration, duplicate targets and ambiguous layouts must not become retryable missing-target failures.');
+  }
 });
 
 test('trace preserves the outside of a concave silhouette and supports picking a smaller object', () => {
@@ -164,8 +168,8 @@ test('sharing opens the issue template with exact settings, leaving device field
   const configuration = { object_thickness: 12, upper_lip: 2.5, horizontalPitch: 40, verticalUnits: 3, fit_clearance: 0.6 };
   const url = new URL(sharePanelUrl(configuration));
   assert.equal(url.origin, 'https://github.com');
-  assert.equal(url.pathname, '/Ranch-Hand-Robotics/makerpanel/issues/new');
-  assert.equal(url.searchParams.get('template'), 'share-panel.yml');
+  assert.equal(url.pathname, '/ranchhandrobotics/makerpanel_contrib/issues/new');
+  assert.equal(url.searchParams.get('template'), 'submit-panel.yml');
   assert.equal(url.searchParams.has('device_name'), false);
   assert.equal(url.searchParams.has('purchase_url'), false);
   assert.deepEqual(JSON.parse(url.searchParams.get('settings')), configuration);

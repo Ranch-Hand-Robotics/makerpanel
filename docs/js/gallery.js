@@ -76,6 +76,20 @@ function card(panel) {
     element('p', '', panel.description || 'Explore the design and source files for this panel.'), bottom);
   const note = manufacturingNote(panel);
   if (note) body.insertBefore(element('p', 'manufacturing-note', `Fabrication note: ${note}`), bottom);
+  for (const [label, value] of [
+    ['Creator', panel.contributor],
+    ['Design license', panel.license],
+    ['Listing content license / permission', panel.content_license],
+  ]) {
+    if (value) body.insertBefore(element('p', 'panel-card__attribution', `${label}: ${value}`), bottom);
+  }
+  if (panel.source_url) {
+    const attribution = element('p', 'panel-card__attribution');
+    const submission = element('a', '', 'Original submission');
+    submission.href = safeUrl(panel.source_url, sourceHref, location.href);
+    attribution.append(submission);
+    body.insertBefore(attribution, bottom);
+  }
   if (panel.buy_url) {
     const buy = element('a', 'panel-card__buy', 'Visit seller ↗');
     buy.href = safeUrl(panel.buy_url, fallback, location.href);

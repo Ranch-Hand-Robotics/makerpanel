@@ -16,6 +16,49 @@ async function serveSite(route) {
   }
 }
 
+test('gallery licensing shows creator, separate terms and original submission without inferring MIT', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const creator = 'Designer <img src=x onerror=alert(1)>';
+    const contentLicense = 'CC-BY-4.0; photos by Photographer.\nRetain photo attribution.';
+    await page.route('http://makerpanel.test/**', async route => {
+      if (new URL(route.request().url()).pathname === '/gallery.json') {
+        await route.fulfill({ json: { panels: [
+          { slug: 'licensed', title: 'Licensed panel', contributor: creator,
+            license: 'CERN-OHL-S-2.0', content_license: contentLicense,
+            panel_url: 'panels/licensed/index.html',
+            source_url: 'https://github.com/ranchhandrobotics/makerpanel_contrib/issues/1' },
+          { slug: 'listing', title: 'Listing only', contributor: 'Seller',
+            license: 'Listing only - design files not supplied',
+            content_license: 'MakerPanel may publish and archive these images.',
+            panel_url: 'https://example.com/product' },
+          { slug: 'legacy', title: 'Legacy panel', panel_url: 'https://example.com/design' },
+        ] } });
+        return;
+      }
+      await serveSite(route);
+    });
+    await page.goto('http://makerpanel.test/gallery.html');
+    await page.locator('#gallery-root[aria-busy="false"]').waitFor();
+    const licensed = page.locator('.panel-card').filter({ hasText: 'Licensed panel' });
+    const text = await licensed.textContent();
+    assert.ok(text.includes(`Creator: ${creator}`));
+    assert.ok(text.includes('Design license: CERN-OHL-S-2.0'));
+    assert.ok(text.includes(`Listing content license / permission: ${contentLicense}`));
+    assert.equal(await licensed.locator('.panel-card__attribution img').count(), 0);
+    assert.equal(await licensed.getByRole('link', { name: 'Original submission', exact: true })
+      .getAttribute('href'), 'https://github.com/ranchhandrobotics/makerpanel_contrib/issues/1');
+    assert.ok((await page.locator('.panel-card').filter({ hasText: 'Listing only' }).textContent())
+      .includes('Design license: Listing only - design files not supplied'));
+    assert.equal(await page.locator('.panel-card').filter({ hasText: 'Legacy panel' })
+      .locator('.panel-card__attribution').count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally {
+    await browser.close();
+  }
+});
+
 test('customizer waits for a typing pause and manual updates cancel the pending refresh', async () => {
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
   try {

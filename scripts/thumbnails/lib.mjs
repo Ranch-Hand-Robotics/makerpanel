@@ -21,6 +21,9 @@ export function sourceFor(panel, override = {}) {
     if (/^https?:\/\//i.test(panel.thumbnail)) return { type: 'remote', path: panel.thumbnail };
     return { type: 'image', path: `docs/${panel.thumbnail}` };
   }
+  if (panel.source_repository && !panel.thumbnail && !panel.scadFile && !override.scadFile) {
+    return { type: 'placeholder' };
+  }
   return { type: 'scad', path: override.scadFile || panel.scadFile };
 }
 
