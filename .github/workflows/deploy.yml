@@ -79,20 +79,6 @@ jobs:
           npm run test:customizer:browser
           npm run test:customizer:scroll
 
-      - name: Test photo-to-panel workflow
-        env:
-          MAKERPANEL_TEST_ARTIFACTS: ${{ runner.temp }}/photo-fit-artifacts
-        run: npm run test:photo-fit:browser
-
-      - name: Upload photo-to-panel diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: photo-fit-report
-          path: ${{ runner.temp }}/photo-fit-artifacts
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Upload artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

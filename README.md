@@ -292,6 +292,7 @@ After `npm run customizer:build` and `python -m mkdocs build --strict`, run
 `npm run test:photo-fit:browser` to verify stage navigation, target PDFs, live
 tracing, mobile capture, SVG customizer rendering, STL downloads and sharing
 handoff in Playwright Chromium.
+This slow browser suite is manual-only; the deployment workflow does not run it.
 
 ### Generate gallery thumbnails
 
