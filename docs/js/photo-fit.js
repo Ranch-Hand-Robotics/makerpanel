@@ -1,4 +1,4 @@
-import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, rectify, trace, validOutline } from './photo-fit-geometry.mjs';
+import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, rectify, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
 import { createPhotoProject, photoProjectKey } from './photo-fit-project.mjs';
 
 const $ = id => document.getElementById(`photo-${id}`);
@@ -137,6 +137,39 @@ function clearCapture() {
 }
 
 const paint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+function detectTarget(canvas, data) {
+  const longest = Math.max(canvas.width, canvas.height);
+  let failure;
+  for (const size of new Set([longest, 1200, 800])) {
+    if (size > longest) continue;
+    let sample = data;
+    if (size < longest) {
+      const reduced = document.createElement('canvas');
+      reduced.width = Math.round(canvas.width * size / longest);
+      reduced.height = Math.round(canvas.height * size / longest);
+      const context = reduced.getContext('2d', { willReadFrequently: true });
+      context.drawImage(canvas, 0, 0, reduced.width, reduced.height);
+      sample = context.getImageData(0, 0, reduced.width, reduced.height);
+    }
+    try {
+      const detector = new window.AR.Detector({ dictionaryName, maxHammingDistance: 2 });
+      const result = detectBoard(detector.detect(sample));
+      const toPixels = result.calibration.toPixels;
+      // Calibration uses pixel-center coordinates; retain the higher-resolution tracing image.
+      result.calibration.toPixels = point => {
+        const [x, y] = toPixels(point);
+        return [x * canvas.width / sample.width, y * canvas.height / sample.height];
+      };
+      return result;
+    } catch (error) {
+      if (!(error instanceof TargetNotFoundError)) throw error;
+      failure ??= error;
+    }
+  }
+  throw failure;
+}
+
 async function loadPhoto(event) {
   const version = ++photoVersion;
   clearCapture();
@@ -171,8 +204,7 @@ async function loadPhoto(event) {
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const data = context.getImageData(0, 0, canvas.width, canvas.height);
-    const detector = new window.AR.Detector({ dictionaryName, maxHammingDistance: 2 });
-    const { board: detectedBoard, calibration } = detectBoard(detector.detect(data));
+    const { board: detectedBoard, calibration } = detectTarget(canvas, data);
     $('matching-target').textContent = `Detected target: ${detectedBoard.paper.toUpperCase()}, ${detectedBoard.orientation}, ${detectedBoard.cols} across by ${detectedBoard.rows} down.`;
     scan = rectify(data, detectedBoard.scan, calibration.toPixels);
     const display = $('rectified');

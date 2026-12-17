@@ -73,8 +73,8 @@ export function photoSourceFiles(bundle, configuration) {
 }
 
 export function sharePanelUrl(configuration) {
-  const url = new URL('https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new');
-  url.searchParams.set('template', 'share-panel.yml');
+  const url = new URL('https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new');
+  url.searchParams.set('template', 'submit-panel.yml');
   url.searchParams.set('settings', JSON.stringify(configuration, null, 2));
   return url.href;
 }

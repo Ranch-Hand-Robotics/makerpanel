@@ -12,15 +12,18 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const scripts = path.join(root, 'scripts/thumbnails');
 const { values: options } = parseArgs({ options: {
   'wasm-dir': { type: 'string' }, slug: { type: 'string' },
+  catalog: { type: 'string' }, 'input-dir': { type: 'string' }, 'output-dir': { type: 'string' },
   force: { type: 'boolean', default: false },
 } });
 const config = JSON.parse(await readFile(path.join(root, 'thumbnails.config.json')));
-const catalog = JSON.parse(await readFile(path.join(root, 'docs/gallery.json')));
-const outputDir = path.join(root, 'docs/images/panels/generated');
+const catalog = JSON.parse(await readFile(path.resolve(root, options.catalog || 'docs/gallery.json')));
+const outputDir = options['output-dir']
+  ? containedPath(root, path.relative(root, path.resolve(root, options['output-dir'])))
+  : path.join(root, 'docs/images/panels/generated');
 const cacheDir = path.join(root, '.cache/thumbnails');
 const wasmDir = path.resolve(root, options['wasm-dir'] || '.cache/thumbnails/wasm');
 const manifestPath = path.join(outputDir, 'manifest.json');
-const reportPath = path.join(cacheDir, 'report.json');
+const reportPath = path.join(options['output-dir'] ? outputDir : cacheDir, 'report.json');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 async function exists(file) { try { return (await stat(file)).isFile(); } catch { return false; } }
 async function loadJson(file, fallback) {
@@ -60,6 +63,9 @@ async function collect(dir) {
   }
 }
 for (const folder of ['makerpanel', 'examples', 'docs/panels']) await collect(path.join(root, folder));
+if (options['input-dir']) {
+  await collect(containedPath(root, path.relative(root, path.resolve(root, options['input-dir']))));
+}
 // Resolve includes to stable VFS paths without relying on a desktop library path.
 for (const [name, bytes] of inputs) {
   if (!name.endsWith('.scad')) continue;
@@ -126,11 +132,18 @@ try {
     let page;
     try {
       if (!/^[a-z0-9_-]+$/i.test(panel.slug)) throw new Error('Invalid panel slug');
-      const override = config.panels[panel.slug] || {};
+      const override = { ...(config.panels[panel.slug] || {}) };
+      if (panel.thumbnailParameters) override.parameters = { ...override.parameters, ...panel.thumbnailParameters };
       if (override.module && !/^[A-Za-z_][\w]*$/.test(override.module)) {
         throw new Error('Invalid preview module name');
       }
       const source = sourceFor(panel, override);
+      if (source.type === 'placeholder') {
+        delete manifest.panels[panel.slug];
+        report.push({ slug: panel.slug, status: 'preview-pending' });
+        console.log(`[thumbnail] preview pending: ${panel.slug}`);
+        continue;
+      }
       if (source.type === 'remote') {
         delete manifest.panels[panel.slug];
         report.push({ slug: panel.slug, status: 'uploaded-remote', source: source.path });
@@ -158,27 +171,47 @@ try {
         page = await browser.newPage({ viewport: { width: config.width, height: config.height } });
         await page.goto(`${origin}/viewer.html`);
         await page.waitForFunction(() => typeof window.compile === 'function');
-        renderInfo = await page.evaluate(data => window.compile(data), {
+        renderInfo = await page.evaluate(async data => {
+          try { return await window.compile(data); }
+          catch (error) {
+            return { error: error.message, submissionError: error.submissionError === true,
+              submissionReason: error.submissionReason };
+          }
+        }, {
           input: `/workspace/${source.path.replaceAll('\\', '/')}`,
           args: overrideArgs({ $fn: 32, ...override.parameters }),
           width: config.width, height: config.height, timeoutMs: config.timeoutMs,
           camera: override.camera,
           module: override.module,
         });
+        if (renderInfo.error) {
+          const error = new Error(renderInfo.error);
+          error.submissionError = renderInfo.submissionError;
+          error.submissionReason = renderInfo.submissionReason;
+          throw error;
+        }
       }
       const entry = { fingerprint, source: source.path, type: source.type };
       for (const theme of ['light', 'dark']) {
         const name = `${panel.slug}-${fingerprint.slice(0, 12)}-${theme}.png`;
         const file = path.join(outputDir, name);
         if (source.type === 'image') {
-          await sharp(bytes).rotate().resize(config.width, config.height, {
-            fit: 'contain', background: config.themes[theme].background,
-          }).flatten({ background: config.themes[theme].background }).png().toFile(file);
+          let png;
+          try {
+            png = await sharp(bytes).rotate().resize(config.width, config.height, {
+              fit: 'contain', background: config.themes[theme].background,
+            }).flatten({ background: config.themes[theme].background }).png().toBuffer();
+          } catch (error) {
+            error.submissionError = true;
+            error.submissionReason = 'image-decode';
+            throw error;
+          }
+          await writeFile(file, png);
         } else {
           await page.evaluate(theme => window.renderTheme(theme), config.themes[theme]);
           await page.locator('canvas').screenshot({ path: file });
         }
-        entry[theme] = `images/panels/generated/${name}`;
+        entry[theme] = path.relative(path.join(root, 'docs'), file).split(path.sep).join('/');
       }
       manifest.panels[panel.slug] = entry;
       report.push({ slug: panel.slug, status: 'generated', source, ...renderInfo });
@@ -186,7 +219,8 @@ try {
     } catch (error) {
       // Never advertise stale geometry after a failed regeneration.
       delete manifest.panels[panel.slug];
-      report.push({ slug: panel.slug, status: 'failed', error: error.message });
+      report.push({ slug: panel.slug, status: 'failed', error: error.message,
+        submissionError: error.submissionError === true, submissionReason: error.submissionReason });
       console.error(`[thumbnail] FAILED ${panel.slug}: ${error.message}`);
     } finally { await page?.close(); }
   }

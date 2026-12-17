@@ -210,6 +210,139 @@ test('photo-fit detects existing targets without matching print settings and pre
   }
 });
 
+test('photo-fit detects softly focused targets across photo resolutions without changing measured dimensions', { timeout: 120000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  await page.locator('#photo-next-1').click();
+  const photos = await page.evaluate(async () => {
+    const { makeBoard, dictionaryName, detectBoard } = await import('./js/photo-fit-geometry.mjs');
+    const board = makeBoard('letter', 150, 60), dictionary = new AR.Dictionary(dictionaryName);
+    const original = document.createElement('canvas');
+    original.width = 1100;
+    original.height = 768;
+    const context = original.getContext('2d');
+    context.fillStyle = '#dedbd6';
+    context.fillRect(0, 0, original.width, original.height);
+    const scale = 1010 / board.tileWidth, left = 45, top = (original.height - board.tileHeight * scale) / 2;
+    for (const marker of board.markers) {
+      const image = new Image();
+      const svg = dictionary.generateSVG(marker.id).replaceAll('white', '#dedbd6').replaceAll('black', '#20221f');
+      image.src = `data:image/svg+xml;base64,${btoa(svg)}`;
+      await image.decode();
+      const size = board.tagSize * 10 / 8;
+      context.drawImage(image, left + (marker.x-size/2)*scale, top + (marker.y-size/2)*scale, size*scale, size*scale);
+    }
+    context.fillStyle = '#222';
+    context.fillRect(left + (board.scan.x+12)*scale, top + (board.scan.y+12)*scale, 80*scale, 40*scale);
+    const softened = document.createElement('canvas');
+    softened.width = original.width;
+    softened.height = original.height;
+    const softenedContext = softened.getContext('2d');
+    softenedContext.filter = 'blur(1.7px)';
+    softenedContext.drawImage(original, 0, 0);
+    const photos = [];
+    for (const [width, rotated] of [[800, false], [1100, false], [1800, false], [2200, true], [4400, true]]) {
+      const height = Math.round(original.height * width / original.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = rotated ? height : width;
+      canvas.height = rotated ? width : height;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (rotated) { context.translate(canvas.width, 0); context.rotate(Math.PI/2); }
+      context.drawImage(softened, 0, 0, width, height);
+      let singlePassFailure = '';
+      if (width === 1800) {
+        try {
+          detectBoard(new AR.Detector({ dictionaryName, maxHammingDistance: 2 })
+            .detect(context.getImageData(0, 0, canvas.width, canvas.height)));
+        } catch (error) { singlePassFailure = error.message; }
+      }
+      photos.push({ width, singlePassFailure, png: canvas.toDataURL('image/png').split(',')[1] });
+    }
+    return photos;
+  });
+  assert.match(photos.find(photo => photo.width === 1800).singlePassFailure, /Could not identify a MakerPanel target/,
+    'The fixture must reproduce the real detector failure, not just simulate a failed detector.');
+  for (const { width, png } of photos) {
+    await page.locator('#photo-image').setInputFiles({
+      name: `soft-target-${width}.png`, mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+    });
+    await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+    const status = await page.locator('#photo-capture-status').textContent();
+    assert.match(status, /8 markers\. Worst held-out marker check:/, `${width}px: ${status}`);
+    assert.doesNotMatch(status, /Warning:/, 'A change in upload resolution must not degrade this target calibration.');
+    assert.equal(await page.locator('#photo-matching-target').textContent(),
+      'Detected target: LETTER, landscape, 1 across by 1 down.');
+    const outline = await page.locator('#photo-outline-status').textContent();
+    const dimensions = outline.match(/width (\d+\.\d+) mm × height (\d+\.\d+) mm/);
+    assert.ok(dimensions, `${width}px: ${outline}`);
+    assert.ok(Math.abs(Number(dimensions[1])-80) < 0.75 && Math.abs(Number(dimensions[2])-40) < 0.75,
+      `${width}px: ${outline}`);
+    await page.locator('#photo-confirm').check();
+    assert.equal(await page.locator('#photo-stage-3').isDisabled(), false);
+  }
+
+  const blank = await sharp({ create: { width: 2200, height: 1536, channels: 3, background: 'white' } }).png().toBuffer();
+  await page.evaluate(() => {
+    const detect = AR.Detector.prototype.detect;
+    window.detectionAttempts = 0;
+    AR.Detector.prototype.detect = function (...args) { window.detectionAttempts++; return detect.apply(this, args); };
+  });
+  await page.locator('#photo-image').setInputFiles({ name: 'no-target.png', mimeType: 'image/png', buffer: blank });
+  await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+  assert.match(await page.locator('#photo-capture-status').textContent(), /No ArUco markers detected/);
+  const attempts = await page.evaluate(() => window.detectionAttempts);
+  assert.ok(attempts > 1 && attempts <= 3, 'Missing targets must exhaust a bounded number of detection attempts.');
+  assert.equal(await page.locator('#photo-trace-tools').isVisible(), false);
+  assert.equal(await page.locator('#photo-stage-3').isDisabled(), true);
+
+  for (const problem of ['geometry', 'duplicate']) {
+    await page.evaluate(async problem => {
+      const { makeBoard } = await import('./js/photo-fit-geometry.mjs');
+      const board = makeBoard('letter', 150, 60);
+      window.detectionAttempts = 0;
+      AR.Detector.prototype.detect = function () {
+        window.detectionAttempts++;
+        const detections = board.markers.map(({ id, x, y }) => ({
+          id, corners: [[-12,-12], [12,-12], [12,12], [-12,12]]
+            .map(([dx, dy]) => ({ x: 4*(x+dx)+40, y: 4*(y+dy)+40 })),
+        }));
+        if (window.detectionAttempts === 1) {
+          if (problem === 'geometry') detections[1].corners.forEach(point => { point.x += 40; });
+          else detections.push({
+            id: detections[0].id, corners: detections[0].corners.map(({ x, y }) => ({ x: x+600, y })),
+          });
+        }
+        return detections;
+      };
+    }, problem);
+    await page.locator('#photo-image').setInputFiles({
+      name: `${problem}-error.png`, mimeType: 'image/png', buffer: blank,
+    });
+    await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+    assert.match(await page.locator('#photo-capture-status').textContent(),
+      problem === 'geometry' ? /Marker check failed/ : /Duplicate target markers/);
+    assert.equal(await page.evaluate(() => window.detectionAttempts), 1,
+      'A smaller image must not bypass a known invalid target.');
+    assert.equal(await page.locator('#photo-stage-3').isDisabled(), true);
+  }
+
+  await page.evaluate(() => {
+    window.detectionAttempts = 0;
+    AR.Detector.prototype.detect = function () {
+      window.detectionAttempts++;
+      throw new Error('Detector unavailable');
+    };
+  });
+  await page.locator('#photo-image').setInputFiles({ name: 'detector-error.png', mimeType: 'image/png', buffer: blank });
+  await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+  assert.equal(await page.locator('#photo-capture-status').textContent(), 'Detector unavailable');
+  assert.equal(await page.evaluate(() => window.detectionAttempts), 1, 'Unexpected detector errors must not be hidden by retries.');
+});
+
 test('photo-fit stages print, trace to SVG, customize, export and prepare sharing on-device', { timeout: 900000 }, async t => {
   const origin = await serveSite(t);
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
@@ -624,8 +757,8 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   assert.equal(await frame.getByRole('textbox', { name: 'Device Name', exact: true }).count(), 0);
   assert.equal(await frame.getByRole('textbox', { name: 'Purchase Url', exact: true }).count(), 0);
   assert.match(await frame.getByRole('link', { name: 'Share on MakerPanel.tech', exact: true }).getAttribute('title'),
-    /Device Name and Purchase Url.*Attach the ZIP.*manually/);
-  await page.context().route('https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new?*',
+    /Panel Name and an optional purchase link.*Attach the ZIP.*manually/);
+  await page.context().route('https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?*',
     route => route.fulfill({ contentType: 'text/html', body: '<title>Share panel issue</title>' }));
   const pendingIssue = page.waitForEvent('popup');
   const pendingBundle = page.waitForEvent('download');
@@ -634,7 +767,8 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   await issuePage.waitForLoadState();
   const issue = new URL(issuePage.url());
   await issuePage.close();
-  assert.equal(issue.searchParams.get('template'), 'share-panel.yml');
+  assert.equal(issue.pathname, '/ranchhandrobotics/makerpanel_contrib/issues/new');
+  assert.equal(issue.searchParams.get('template'), 'submit-panel.yml');
   assert.equal(issue.searchParams.has('device_name'), false);
   assert.equal(issue.searchParams.has('purchase_url'), false);
   const settings = JSON.parse(issue.searchParams.get('settings'));

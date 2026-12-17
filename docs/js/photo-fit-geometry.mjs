@@ -13,6 +13,8 @@ class CalibrationError extends Error {
   }
 }
 
+export class TargetNotFoundError extends CalibrationError {}
+
 function paperLayout(paper, orientation) {
   const [pageWidth, pageHeight] = orientation === 'portrait' ? papers[paper] : [...papers[paper]].reverse();
   return { orientation, pageWidth, pageHeight, tileWidth: pageWidth - 2 * margin, tileHeight: pageHeight - 2 * margin };
@@ -110,7 +112,7 @@ function fit(from, to) {
 
 function detectedMarkers(detections) {
   if (!detections.length) {
-    throw new CalibrationError('No ArUco markers detected. Photograph the object on the printed calibration target, with the whole target in focus, all marker borders visible, and no glare. An object-only photo cannot be calibrated. The threshold slider only adjusts the object trace, not marker detection.');
+    throw new TargetNotFoundError('No ArUco markers detected. Photograph the object on the printed calibration target, with the whole target in focus, all marker borders visible, and no glare. An object-only photo cannot be calibrated. The threshold slider only adjusts the object trace, not marker detection.');
   }
   const found = new Map();
   for (const detection of detections) {
@@ -200,7 +202,7 @@ export function detectBoard(detections) {
     failures.sort((a, b) => b.count - a.count || a.error.errorMm - b.error.errorMm);
     throw failures[0].error;
   }
-  throw new CalibrationError('Could not identify a MakerPanel target. Keep at least six markers visible, including one near each corner, and photograph only one complete assembled target printed by this tool.');
+  throw new TargetNotFoundError('Could not identify a MakerPanel target. Keep at least six markers visible, including one near each corner, and photograph only one complete assembled target printed by this tool.');
 }
 
 export function rectify(image, scan, toPixels) {

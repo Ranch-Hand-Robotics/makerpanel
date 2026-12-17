@@ -27,7 +27,7 @@ Visit our [documentation site](https://makerpanel.tech/) for:
 
 - **[Specification](https://makerpanel.tech/specification.html)**: Detailed technical specifications for designing Makerpanel-compatible panels
 - **[Gallery](https://makerpanel.tech/gallery.html)**: Browse community-contributed panel designs
-- **[Contributing](https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new?template=submit-panel.yml)**: Submit your panel design using our easy form
+- **[Contributing](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml)**: Submit your panel design for gallery review in the contribution repository
 
 ## Quick Start
 
@@ -273,16 +273,19 @@ the gallery. Both ZIP types include `photo-fit-clamshell.scad` and
 `photo-fit-tiles.scad`, plus the shared MakerPanel libraries, with no monitor
 template, monitor presets or example dependency.
 
-Photos and rendering stay on-device. Choose **Share on MakerPanel.tech** to open
-the **Share panel** GitHub issue template directly in a new tab, prefilled with
-the customizer settings. Enter **Device Name** and an optional **Purchase Url**
+Photo tracing and interactive rendering stay on-device. Choose **Share on MakerPanel.tech** to open
+the **Submit a Panel Design** GitHub issue template directly in a new tab, prefilled with
+the customizer settings. Enter **Panel Name** and an optional purchase link
 in that issue form, not on the customizer page. The Share button's tooltip explains
 the handoff.
 Sharing also downloads a ZIP containing the SVG, an 800 × 800 PNG preview of the
 SVG, editable SCAD, library attribution and current settings. Attach the ZIP
-and its extracted `svg-preview.png` manually before submitting so the issue
-shows an inline preview: GitHub new-issue links cannot upload attachments.
-The original photograph is never included.
+manually before submitting; optionally attach its extracted `svg-preview.png`
+under **Design attachments** as a reference trace. GitHub new-issue links cannot
+upload attachments. Supply a finished-panel **Cover image** if desired;
+otherwise ingestion CI renders an 800×520 PNG from the OpenSCAD assembly, not
+the raw SVG or trace preview. Missing or unrenderable CAD without a cover stops
+publication. The original photograph is never included.
 Submissions require a design license and maintainer review before gallery inclusion.
 
 After `npm run customizer:build` and `python -m mkdocs build --strict`, run
@@ -361,11 +364,25 @@ and SHA-256, then rerun `npm run thumbnails:setup`.
 
 We welcome contributions!
 
-- **[Submit your panel design](https://github.com/Ranch-Hand-Robotics/makerpanel/issues/new/choose)** — use our easy form, no Git required!
+- **[Submit your panel design](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml)** — gallery submissions go to the contribution repository; no Git required!
 - Report bugs or suggest features
 - Improve the specification or documentation
 
-See our [submission guide](.github/README.md) for more details.
+Gallery submissions start as `pending` (awaiting review); `incomplete` means more
+information is needed from the submitter. A reviewer removes blocking labels
+(`pending`, `incomplete`, `rejected`, `nsfw`) and applies `approved` last. Manually
+run **Import Approved Gallery Panels** to import open approved issues, back up
+their original data and exploded editable designs in the contribution repo,
+and validate and deploy the gallery. Issues close only after backup and website
+deployment succeed. Later issue edits need reapproval; previous revisions remain.
+
+Contributors specify their design license, listing-content license or permission,
+creator attribution, and publication permission. These terms follow the panel
+into the gallery and archives; the repository's MIT license does not override
+third-party licenses. Commercial listing-only submissions need not release
+design files. See the [contribution licensing policy](https://github.com/ranchhandrobotics/makerpanel_contrib#licensing-and-publication-permission).
+
+See our [submission and CI guide](.github/README.md) for setup and details.
 
 ## Project Structure
 
@@ -390,7 +407,10 @@ makerpanel/
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Ranch Hand Robotics' original repository tooling and documentation are licensed
+under the [MIT License](LICENSE), unless otherwise noted. Third-party designs,
+listing content, and bundled dependencies retain their stated licenses and
+notices; gallery inclusion does not relicense them or grant reuse rights.
 
 ## Acknowledgments
 

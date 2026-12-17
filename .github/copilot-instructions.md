@@ -28,7 +28,7 @@ mkdocs build  # Generates static site in ./site/
 
 ### Adding Panel Designs to Gallery
 
-1. **Follow the panel submission form** in [submit-panel.yml](ISSUE_TEMPLATE/submit-panel.yml)—this ensures consistency across all panels
+1. **Follow the panel submission form** in [makerpanel_contrib](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml)—third-party submissions go there for gallery review, not specification changes
 2. **Three required file types**:
    - Thumbnail image: `docs/images/panels/{name}-thumb.{png|jpg|svg}` (400×400px minimum)
    - Detail page: `docs/panels/{name}.md` (Markdown with standardized sections)
@@ -98,7 +98,7 @@ docs/contributing.md  ← Submission guide; includes panel template
 |------|---------|
 | [mkdocs.yml](../mkdocs.yml) | Build config; defines nav, theme, extensions, strict mode |
 | [docs/specification.md](../docs/specification.md) | Master reference for all technical standards; **read before approving panel designs** |
-| [submit-panel.yml](ISSUE_TEMPLATE/submit-panel.yml) | Panel submission template and process; enforces consistency |
+| [makerpanel_contrib submission form](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml) | Third-party panel submission template for the website gallery |
 | [docs/gallery.md](../docs/gallery.md) | Gallery index; shows current panel count and categories |
 | [examples/joystick/README.md](../examples/joystick/README.md) | Example panel with gallery metadata and assembly details |
 | [workflows/deploy.yml](workflows/deploy.yml) | CI/CD pipeline; understand for release coordination |
@@ -108,7 +108,7 @@ docs/contributing.md  ← Submission guide; includes panel template
 ### Reviewing a Panel Submission
 
 1. **Verify specification compliance** using the checklist in [docs/specification.md](../docs/specification.md)
-2. **Check template adherence**: Ensure all fields from the [panel submission form](ISSUE_TEMPLATE/submit-panel.yml) are present
+2. **Check template adherence**: Ensure all fields from the [panel submission form](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml) are present
 3. **Validate image paths**: Images must exist in `docs/images/panels/` and reference correctly
 4. **Confirm gallery updates**: Panel must be added to `docs/gallery.md` with matching filename and category
 5. **Test build locally**: `mkdocs build` to catch broken links before merge
@@ -122,7 +122,7 @@ docs/contributing.md  ← Submission guide; includes panel template
 
 ### Community Interaction Pattern
 
-Contributors use Pull Requests (experienced) or GitHub Issues (casual). **Issue submissions require manual integration by maintainers**—extract files, create PR, and ensure all documentation follows existing patterns.
+Third-party panel submissions use [makerpanel_contrib](https://github.com/ranchhandrobotics/makerpanel_contrib), which only feeds the main website gallery. New submissions start as `pending` (awaiting review); `incomplete` means more information is needed from the submitter. Maintainers remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`) and apply `approved` after review. The manually activated [gallery importer](workflows/import-approved-panels.yml) selects open approved issues, preserves original submissions and attachments, backs up exploded editable designs to the contribution repository, and closes issues only after successful website deployment. `CONTRIB_TOKEN` needs Contents and Issues write access to the contribution repository. Changes after approval require review and reapplication of `approved`. Specification and website changes remain in the main repository; `process-panel.yml` is only for legacy issues.
 
 ## Architecture Rationale
 

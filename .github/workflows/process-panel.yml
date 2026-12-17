@@ -1,10 +1,10 @@
-name: Process Panel Submission
+name: Process Legacy Panel Submission
 
 on:
   workflow_dispatch:
     inputs:
       issue_number:
-        description: 'Issue number of the panel submission'
+        description: 'Existing issue number in this repository (legacy submissions only)'
         required: true
         type: number
 
