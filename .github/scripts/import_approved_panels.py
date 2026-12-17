@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 
-SOURCE_REPOSITORY = 'ranchhandrobotics/makerpanel_contrib'
+SOURCE_REPOSITORY = 'ranch-hand-robotics/makerpanel_contrib'
 API_ROOT = f'https://api.github.com/repos/{SOURCE_REPOSITORY}'
 APPROVAL_LABEL = 'approved'
 BLOCKING_LABELS = {'pending', 'incomplete', 'rejected', 'nsfw'}

@@ -898,7 +898,7 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   assert.equal(await frame.getByRole('textbox', { name: 'Purchase Url', exact: true }).count(), 0);
   assert.match(await frame.getByRole('link', { name: 'Share on MakerPanel.tech', exact: true }).getAttribute('title'),
     /Panel Name and an optional purchase link.*Attach the ZIP.*manually/);
-  await page.context().route('https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?*',
+  await page.context().route('https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?*',
     route => route.fulfill({ contentType: 'text/html', body: '<title>Share panel issue</title>' }));
   const pendingIssue = page.waitForEvent('popup');
   const pendingBundle = page.waitForEvent('download');
@@ -907,7 +907,7 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   await issuePage.waitForLoadState();
   const issue = new URL(issuePage.url());
   await issuePage.close();
-  assert.equal(issue.pathname, '/ranchhandrobotics/makerpanel_contrib/issues/new');
+  assert.equal(issue.pathname, '/ranch-hand-robotics/makerpanel_contrib/issues/new');
   assert.equal(issue.searchParams.get('template'), 'submit-panel.yml');
   assert.equal(issue.searchParams.has('device_name'), false);
   assert.equal(issue.searchParams.has('purchase_url'), false);

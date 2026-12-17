@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       issue_number:
-        description: Optional open, approved issue number in ranchhandrobotics/makerpanel_contrib (blank imports all open approved issues)
+        description: Optional open, approved issue number in ranch-hand-robotics/makerpanel_contrib (blank imports all open approved issues)
         required: false
         type: string
 
@@ -38,14 +38,14 @@ jobs:
           CONTRIB_TOKEN: ${{ secrets.CONTRIB_TOKEN }}
         run: |
           if [ -z "$CONTRIB_TOKEN" ]; then
-            echo "::error::Set CONTRIB_TOKEN with contents:write and issues:write on ranchhandrobotics/makerpanel_contrib."
+            echo "::error::Set CONTRIB_TOKEN with contents:write and issues:write on ranch-hand-robotics/makerpanel_contrib."
             exit 1
           fi
 
       - name: Checkout contribution backups
         uses: actions/checkout@v4
         with:
-          repository: ranchhandrobotics/makerpanel_contrib
+          repository: ranch-hand-robotics/makerpanel_contrib
           ref: main
           path: _contrib
           token: ${{ secrets.CONTRIB_TOKEN }}

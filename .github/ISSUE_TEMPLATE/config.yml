@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: Submit a Panel Design
-    url: https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml
+    url: https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml
     about: Submit third-party panels to the contribution repository for the website gallery
   - name: 📖 Documentation
     url: https://ranch-hand-robotics.github.io/makerpanel/

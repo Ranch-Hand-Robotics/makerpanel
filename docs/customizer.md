@@ -59,7 +59,7 @@ description: Customize open MakerPanel designs and download print-ready STL and 
           <button id="photo-download-parts" class="button button-dark" type="button">Download Parts</button>
           <button id="photo-download-svg" type="button">Download traced SVG</button>
         </div>
-        <a id="photo-share" class="button button-dark" href="https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml" target="_blank" rel="noopener noreferrer" title="Opens the Submit a Panel Design issue on GitHub, where you enter Panel Name and an optional purchase link. Attach the ZIP manually; GitHub links cannot upload attachments. Supply a finished-panel Cover image if desired; otherwise CI renders the OpenSCAD assembly. The optional svg-preview.png attachment is only a reference trace. Your original photo is never included.">Share on MakerPanel.tech</a>
+        <a id="photo-share" class="button button-dark" href="https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml" target="_blank" rel="noopener noreferrer" title="Opens the Submit a Panel Design issue on GitHub, where you enter Panel Name and an optional purchase link. Attach the ZIP manually; GitHub links cannot upload attachments. Supply a finished-panel Cover image if desired; otherwise CI renders the OpenSCAD assembly. The optional svg-preview.png attachment is only a reference trace. Your original photo is never included.">Share on MakerPanel.tech</a>
       </section>
     </fieldset>
   </section>

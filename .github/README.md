@@ -1,9 +1,9 @@
 # Panel Submissions and Legacy Automation
 
 New third-party panel submissions belong in
-[makerpanel_contrib](https://github.com/ranchhandrobotics/makerpanel_contrib),
+[makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib),
 which only feeds the [main website gallery](https://makerpanel.tech/gallery.html).
-Use its [panel submission form](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml)
+Use its [panel submission form](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml)
 or the customizer's **Share on MakerPanel.tech** action. Maintainers review
 submissions and apply the `approved` label before CI imports them.
 
@@ -31,7 +31,7 @@ to the contribution repository.
    **last**, after all edits and discussion are complete. A blocking label
    always overrides approval.
 4. Configure the main repository's Actions secret `CONTRIB_TOKEN` with a
-   fine-grained token scoped to `ranchhandrobotics/makerpanel_contrib`, granting
+   fine-grained token scoped to `ranch-hand-robotics/makerpanel_contrib`, granting
    **Contents: read/write** (backups) and **Issues: read/write** (closing published
    submissions). Use a fine-grained personal access token valid for the entire
    job, which can run for up to two hours. Do not store a GitHub App installation

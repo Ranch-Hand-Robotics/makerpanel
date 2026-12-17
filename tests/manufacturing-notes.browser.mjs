@@ -28,7 +28,7 @@ test('gallery licensing shows creator, separate terms and original submission wi
           { slug: 'licensed', title: 'Licensed panel', contributor: creator,
             license: 'CERN-OHL-S-2.0', content_license: contentLicense,
             panel_url: 'panels/licensed/index.html',
-            source_url: 'https://github.com/ranchhandrobotics/makerpanel_contrib/issues/1' },
+            source_url: 'https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/1' },
           { slug: 'listing', title: 'Listing only', contributor: 'Seller',
             license: 'Listing only - design files not supplied',
             content_license: 'MakerPanel may publish and archive these images.',
@@ -48,7 +48,7 @@ test('gallery licensing shows creator, separate terms and original submission wi
     assert.ok(text.includes(`Listing content license / permission: ${contentLicense}`));
     assert.equal(await licensed.locator('.panel-card__attribution img').count(), 0);
     assert.equal(await licensed.getByRole('link', { name: 'Original submission', exact: true })
-      .getAttribute('href'), 'https://github.com/ranchhandrobotics/makerpanel_contrib/issues/1');
+      .getAttribute('href'), 'https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/1');
     assert.ok((await page.locator('.panel-card').filter({ hasText: 'Listing only' }).textContent())
       .includes('Design license: Listing only - design files not supplied'));
     assert.equal(await page.locator('.panel-card').filter({ hasText: 'Legacy panel' })

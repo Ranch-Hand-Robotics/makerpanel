@@ -222,7 +222,7 @@ test('sharing opens the issue template with exact settings, leaving device field
   const configuration = { object_thickness: 12, upper_lip: 2.5, horizontalPitch: 40, verticalUnits: 3, fit_clearance: 0.6 };
   const url = new URL(sharePanelUrl(configuration));
   assert.equal(url.origin, 'https://github.com');
-  assert.equal(url.pathname, '/ranchhandrobotics/makerpanel_contrib/issues/new');
+  assert.equal(url.pathname, '/ranch-hand-robotics/makerpanel_contrib/issues/new');
   assert.equal(url.searchParams.get('template'), 'submit-panel.yml');
   assert.equal(url.searchParams.has('device_name'), false);
   assert.equal(url.searchParams.has('purchase_url'), false);

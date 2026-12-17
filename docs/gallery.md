@@ -9,7 +9,7 @@ description: Find your next starting point. Browse community MakerPanel designs 
     <h1 id="gallery-title">Good ideas.<br>Find your next panel.</h1>
     <p>Explore community designs and commercial panels. Reuse or modify files where their licenses permit.</p>
   </div>
-  <a class="button button-dark" href="https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml">Share your design <span aria-hidden="true">↗</span></a>
+  <a class="button button-dark" href="https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml">Share your design <span aria-hidden="true">↗</span></a>
 </section>
 
 <p>Each contribution retains its stated design and listing-content licenses or permissions.

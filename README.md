@@ -27,7 +27,7 @@ Visit our [documentation site](https://makerpanel.tech/) for:
 
 - **[Specification](https://makerpanel.tech/specification.html)**: Detailed technical specifications for designing Makerpanel-compatible panels
 - **[Gallery](https://makerpanel.tech/gallery.html)**: Browse community-contributed panel designs
-- **[Contributing](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml)**: Submit your panel design for gallery review in the contribution repository
+- **[Contributing](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml)**: Submit your panel design for gallery review in the contribution repository
 
 ## Quick Start
 
@@ -364,7 +364,7 @@ and SHA-256, then rerun `npm run thumbnails:setup`.
 
 We welcome contributions!
 
-- **[Submit your panel design](https://github.com/ranchhandrobotics/makerpanel_contrib/issues/new?template=submit-panel.yml)** — gallery submissions go to the contribution repository; no Git required!
+- **[Submit your panel design](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml)** — gallery submissions go to the contribution repository; no Git required!
 - Report bugs or suggest features
 - Improve the specification or documentation
 
@@ -380,7 +380,7 @@ Contributors specify their design license, listing-content license or permission
 creator attribution, and publication permission. These terms follow the panel
 into the gallery and archives; the repository's MIT license does not override
 third-party licenses. Commercial listing-only submissions need not release
-design files. See the [contribution licensing policy](https://github.com/ranchhandrobotics/makerpanel_contrib#licensing-and-publication-permission).
+design files. See the [contribution licensing policy](https://github.com/ranch-hand-robotics/makerpanel_contrib#licensing-and-publication-permission).
 
 See our [submission and CI guide](.github/README.md) for setup and details.
 

@@ -17,7 +17,7 @@ test('brand placeholders and old generated thumbnails fall back to CAD', () => {
   }
 });
 test('imported issues without images retain a pending preview without masking missing CAD elsewhere', () => {
-  const panel = { source_repository: 'ranchhandrobotics/makerpanel_contrib', thumbnail: '' };
+  const panel = { source_repository: 'ranch-hand-robotics/makerpanel_contrib', thumbnail: '' };
   assert.deepEqual(sourceFor(panel), { type: 'placeholder' });
   assert.deepEqual(sourceFor(panel, { scadFile: 'reviewed.scad' }),
     { type: 'scad', path: 'reviewed.scad' });
