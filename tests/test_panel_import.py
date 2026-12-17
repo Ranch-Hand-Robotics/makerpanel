@@ -108,7 +108,10 @@ class PanelImportTests(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def run_import(self, *issues):
-        return importer.import_issues(issues, self.root, self.template)
+        self.submissions = importer.import_issues(issues, self.root, self.template, self.contrib / 'panels')
+
+    def generate_covers(self, entries):
+        importer.generate_covers(entries, self.root, self.submissions)
 
     def entry(self):
         return next(entry for entry in json.loads(self.gallery.read_text(encoding='utf-8'))['panels']
@@ -119,7 +122,7 @@ class PanelImportTests(unittest.TestCase):
 
     def test_standard_form_preserves_fields_comments_uploads_and_existing_gallery(self):
         submission = issue()
-        self.assertEqual(self.run_import(submission), 1)
+        self.run_import(submission)
         entry = self.entry()
         self.assertEqual((entry['horizontalPitch'], entry['verticalUnits']), (12, 1.5))
         self.assertEqual((entry['title'], entry['category'], entry['license']),
@@ -128,9 +131,7 @@ class PanelImportTests(unittest.TestCase):
         self.assertEqual(entry['submitted_by'], 'maker')
         self.assertEqual(entry['content_license'], PUBLICATION_FIELDS['Listing content license'])
         self.assertTrue(entry['publication_permission'])
-        snapshot = json.loads((self.archive(entry) / 'submission.json').read_text(encoding='utf-8'))
-        self.assertEqual(snapshot['issue'], submission)
-        self.assertEqual(snapshot['comments'], self.comments)
+        self.assertFalse((self.archive(entry) / 'submission.json').exists())
         manifest = json.loads((self.archive(entry) / 'attachments.json').read_text(encoding='utf-8'))
         self.assertEqual([item['url'] for item in manifest], [UPLOAD, COMMENT_IMAGE])
         for item in manifest:
@@ -142,7 +143,8 @@ class PanelImportTests(unittest.TestCase):
         self.assertIn('First paragraph.\n\nSecond paragraph.', page)
         self.assertIn('Extra future field', page)
         self.assertIn('Comment by reviewer', page)
-        self.assertIn(f'https://github.com/{importer.SOURCE_REPOSITORY}/tree/main/panels/contrib-1', page)
+        self.assertNotIn('submission.json', page)
+        self.assertIn(f'https://github.com/{importer.SOURCE_REPOSITORY}/tree/main/panels/panel-one)', page)
         payload = json.loads(self.gallery.read_text(encoding='utf-8'))
         self.assertEqual(payload['custom'], 'keep')
         self.assertIn(self.original['panels'][0], payload['panels'])
@@ -165,12 +167,11 @@ class PanelImportTests(unittest.TestCase):
         archive = next(item for item in manifest if item['url'] == ZIP)
         self.assertEqual((self.archive(entry) / archive['file']).read_bytes(), b'ZIP source bytes')
         self.assertEqual(archive['original_name'], 'design.zip')
-        snapshot = json.loads((self.archive(entry) / 'submission.json').read_text(encoding='utf-8'))
-        self.assertEqual(snapshot['issue']['body'], submission['body'])
         page = (self.root / 'docs/panels/contrib-1/index.md').read_text(encoding='utf-8')
         self.assertNotIn('<script>', page)
         self.assertIn('&lt;script&gt;', page)
         self.assertIn('Device \u03a9', page)
+        self.assertIn('/panels/device-%CF%89-wide)', page)
         self.assertEqual(entry['thumbnail'], '')
         self.assertEqual(entry['thumbnail_source'], 'openscad')
 
@@ -200,18 +201,20 @@ class PanelImportTests(unittest.TestCase):
             'category': fields['category']['options'][0],
             'horizontal_pitch': '12', 'vertical_units': '3', 'description': 'Fit checked.',
             'github_url': 'https://example.com/design', 'purchase_url': 'https://example.com/buy',
-            'license': 'MIT', 'creator': 'Form creator', 'content_license': fields['content_license']['value'],
+            'license': 'MIT', 'creator': 'Form creator',
             'publication_permission': '- [X] ' + fields['publication_permission']['options'][0]['label'],
         }
         submission = issue()
         submission['body'] = form(**{fields[key]['label']: value for key, value in values.items()})
-        importer.import_issues([submission], self.root, template)
+        importer.import_issues([submission], self.root, template, self.contrib / 'panels')
         entry = self.entry()
         self.assertEqual(entry['buy_url'], 'https://example.com/buy')
         self.assertEqual(entry['design_url'], 'https://example.com/design')
         self.assertEqual(entry['contributor'], 'Form creator')
         self.assertEqual(entry['category'], values['category'])
-        self.assertEqual((entry['license'], entry['content_license']), ('MIT', values['content_license']))
+        self.assertEqual(entry['license'], 'MIT')
+        self.assertEqual(entry['content_license'],
+                         'MakerPanel may publish and archive the listing description, photos, and previews.')
 
     def test_import_stops_if_template_lacks_required_permission_checkbox(self):
         self.template.write_text('body: []', encoding='utf-8')
@@ -273,7 +276,6 @@ class PanelImportTests(unittest.TestCase):
             ({'Publication permission': PUBLICATION_FIELDS['Publication permission'].replace('[X]', '[ ]')},
              'Publication permission'),
             ({'Publication permission': '- [X] MIT by default'}, 'Publication permission'),
-            ({'Listing content license': ''}, 'Listing content license'),
             ({'License': ''}, 'design license'),
         ):
             with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, error):
@@ -289,7 +291,7 @@ class PanelImportTests(unittest.TestCase):
         before = {path.relative_to(self.root): path.read_bytes()
                   for path in self.root.rglob('*') if path.is_file()}
         downloads = self.downloads.call_count
-        self.assertEqual(self.run_import(submission), 0)
+        self.run_import({**submission, 'node_id': 'unrelated metadata'})
         self.assertEqual(self.downloads.call_count, downloads)
         self.assertEqual(before, {path.relative_to(self.root): path.read_bytes()
                                   for path in self.root.rglob('*') if path.is_file()})
@@ -299,12 +301,14 @@ class PanelImportTests(unittest.TestCase):
                 entry['manufacturingNote'] = 'Laser cut only.'
         self.gallery.write_text(json.dumps(payload), encoding='utf-8')
         edited = issue(**{'Panel Name': 'Renamed', 'Extra future field': 'Updated'})
-        self.assertEqual(self.run_import(edited), 0)
+        with self.assertRaisesRegex(ValueError, 'changed after import'):
+            self.run_import(edited)
         self.assertEqual(self.entry()['title'], first_entry['title'])
         self.approval['id'] += 1
         self.run_import(edited)
         current = self.entry()
         self.assertEqual(current['slug'], first_entry['slug'])
+        self.assertEqual(current['contrib_folder'], first_entry['contrib_folder'])
         self.assertEqual(current['title'], 'Renamed')
         self.assertEqual(current['manufacturingNote'], 'Laser cut only.')
         self.assertNotEqual(current['source_revision'], first_entry['source_revision'])
@@ -313,10 +317,13 @@ class PanelImportTests(unittest.TestCase):
                 self.assertEqual((self.root / path).read_bytes(), data)
 
     def test_same_names_from_different_issues_do_not_overwrite_each_other(self):
-        self.run_import(issue(1), issue(2))
+        existing = self.contrib / 'panels' / 'PANEL-ONE-2'
+        existing.mkdir(parents=True)
+        self.run_import(issue(1), issue(2), issue(3, **{'Panel Name': 'CON'}))
         payload = json.loads(self.gallery.read_text(encoding='utf-8'))
-        self.assertEqual({entry['slug'] for entry in payload['panels']},
-                         {'existing', 'contrib-1', 'contrib-2'})
+        self.assertEqual({entry['slug']: entry.get('contrib_folder') for entry in payload['panels']}, {
+            'existing': None, 'contrib-1': 'panel-one', 'contrib-2': 'panel-one-3', 'contrib-3': 'con-panel',
+        })
 
     def test_label_gate_blocks_pending_incomplete_rejected_nsfw_unapproved_and_pull_requests(self):
         before = self.gallery.read_bytes()
@@ -430,13 +437,6 @@ class PanelImportTests(unittest.TestCase):
             built_asset = self.root / 'site' / asset.relative_to(self.root / 'docs')
             self.assertEqual(built_asset.read_bytes(), asset.read_bytes())
 
-    def prepare_backup(self):
-        self.run_import(issue())
-        contrib = self.root / 'contrib'
-        contrib.mkdir()
-        importer.backup_imports([self.entry()], self.root, contrib)
-        return contrib
-
     def test_explicit_cover_is_preserved_after_image_validation_without_selecting_openscad(self):
         self.run_import(issue())
         before = self.entry()['thumbnail']
@@ -456,7 +456,7 @@ class PanelImportTests(unittest.TestCase):
 
         with patch.dict(os.environ, {'CONTRIB_TOKEN': 'write-token'}), \
                 patch.object(importer.subprocess, 'run', side_effect=validate_image) as renderer:
-            importer.generate_covers([self.entry()], self.root)
+            self.generate_covers([self.entry()])
         renderer.assert_called_once()
         self.assertEqual(self.entry()['thumbnail'], before)
         self.assertEqual(self.entry()['thumbnail_source'], 'uploaded')
@@ -506,7 +506,7 @@ class PanelImportTests(unittest.TestCase):
                 with patch.object(importer.subprocess, 'run', side_effect=fail_renderer):
                     expected = importer.SubmissionError if attributed else subprocess.CalledProcessError
                     with self.assertRaises(expected) as error:
-                        importer.generate_covers([self.entry()], self.root)
+                        self.generate_covers([self.entry()])
                 if attributed:
                     self.assertIn('missing or unreadable dependencies', str(error.exception))
                     self.assertNotIn('private-engine-output', str(error.exception))
@@ -528,7 +528,7 @@ class PanelImportTests(unittest.TestCase):
 
         with patch.object(importer.subprocess, 'run', side_effect=fail_image):
             with self.assertRaisesRegex(importer.SubmissionError, 'could not be decoded'):
-                importer.generate_covers([self.entry()], self.root)
+                self.generate_covers([self.entry()])
         self.assertEqual(self.gallery.read_bytes(), before)
 
     def test_invalid_svg_cover_is_rejected_instead_of_being_used_as_the_main_image(self):
@@ -543,7 +543,7 @@ class PanelImportTests(unittest.TestCase):
         before = self.gallery.read_bytes()
         with patch.object(importer.subprocess, 'run') as renderer:
             with self.assertRaisesRegex(ValueError, 'No unambiguous OpenSCAD'):
-                importer.generate_covers([self.entry()], self.root)
+                self.generate_covers([self.entry()])
         renderer.assert_not_called()
         self.assertEqual(self.gallery.read_bytes(), before)
 
@@ -579,7 +579,7 @@ class PanelImportTests(unittest.TestCase):
         attachments.append({'file': 'assets/design.zip', 'original_name': 'design.zip',
                             'url': ZIP, 'sha256': hashlib.sha256(source.read_bytes()).hexdigest()})
         (archive / 'attachments.json').write_text(importer.json_text(attachments), encoding='utf-8')
-        original = (archive / 'submission.json').read_bytes()
+        original = (archive / 'attachments.json').read_bytes()
         selected = [entry]
 
         def fake_renderer(args, **kwargs):
@@ -597,20 +597,20 @@ class PanelImportTests(unittest.TestCase):
                 'panels': {'contrib-1': {'light': relative}}}), encoding='utf-8')
 
         with patch.object(importer.subprocess, 'run', side_effect=fake_renderer) as renderer:
-            importer.generate_covers(selected, self.root)
+            self.generate_covers(selected)
             self.assertEqual(renderer.call_count, 1)
-            importer.generate_covers(selected, self.root)
+            self.generate_covers(selected)
             self.assertEqual(renderer.call_count, 1, 'Retries must keep the already rendered cover.')
         entry = self.entry()
         self.assertEqual(entry['thumbnail'], f'panels/contrib-1/covers/{entry["source_revision"]}.png')
         self.assertTrue((self.root / 'docs' / entry['thumbnail']).is_file())
         self.assertIn('![Panel preview](covers/', (self.root / 'docs/panels/contrib-1/index.md')
                       .read_text(encoding='utf-8'))
-        self.assertEqual((archive / 'submission.json').read_bytes(), original)
+        self.assertEqual((archive / 'attachments.json').read_bytes(), original)
         self.assertNotIn('scadFile', entry, 'Cover rendering must not change the panel navigation to a customizer.')
         (self.root / 'docs' / entry['thumbnail']).write_bytes(b'damaged image')
         with self.assertRaisesRegex(ValueError, 'cover checksum mismatch'):
-            importer.generate_covers(selected, self.root)
+            self.generate_covers(selected)
 
     def test_renderer_failure_does_not_update_catalog_or_create_a_broken_cover(self):
         self.run_import(issue(**{'Thumbnail Image': ''}), issue(2, **{'Thumbnail Image': ''}))
@@ -640,7 +640,7 @@ class PanelImportTests(unittest.TestCase):
 
         with patch.object(importer.subprocess, 'run', side_effect=partial_render):
             with self.assertRaises(subprocess.CalledProcessError):
-                importer.generate_covers(entries, self.root)
+                self.generate_covers(entries)
         self.assertEqual(calls, 2)
         self.assertEqual(self.gallery.read_bytes(), before)
         self.assertFalse((self.root / 'docs/panels/contrib-1/covers').exists())
@@ -664,14 +664,16 @@ class PanelImportTests(unittest.TestCase):
         contrib = self.root / 'contrib'
         contrib.mkdir()
         importer.backup_imports([entry], self.root, contrib)
-        backup = contrib / 'panels/contrib-1/submissions' / entry['source_revision']
+        contrib_panel = contrib / 'panels/panel-one'
+        backup = contrib_panel / 'submissions' / entry['source_revision']
         self.assertEqual((backup / 'assets/design.zip').read_bytes(), buffer.getvalue())
+        self.assertEqual({path.name for path in backup.iterdir()}, {'assets', 'editable'})
         editable = backup / 'editable/design/design/model.scad'
         self.assertEqual(editable.read_text(), 'cube(1);')
         editable.write_text('cube(2);')
         importer.backup_imports([entry], self.root, contrib)
         self.assertEqual(editable.read_text(), 'cube(2);')
-        self.assertTrue((contrib / 'panels/contrib-1/README.md').is_file())
+        self.assertTrue((contrib_panel / 'README.md').is_file())
 
     def test_zip_extraction_rejects_traversal_symlinks_duplicates_and_size_limits(self):
         bad_members = ('../escape', '/absolute', 'C:/drive', 'a\\escape', '.git/config', 'CON.txt')
@@ -700,26 +702,26 @@ class PanelImportTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'oversized ZIP'):
                 importer.explode_zip(source, self.root / 'oversized')
 
-    def test_closure_requires_backup_and_unchanged_approved_issue(self):
-        contrib = self.prepare_backup()
+    def test_closure_requires_unchanged_approved_issue(self):
+        self.run_import(issue())
         entry = self.entry()
         with patch.object(importer, 'api_json', return_value=issue()) as api:
-            importer.close_imports([entry], self.root, contrib)
+            importer.close_imports([entry], self.root)
             self.assertEqual(api.call_args.kwargs, {
                 'method': 'PATCH', 'data': {'state': 'closed', 'state_reason': 'completed'}})
         for change in ({'body': 'Changed'}, {'labels': [{'name': 'rejected'}]}):
             with patch.object(importer, 'api_json', return_value={**issue(), **change}) as api:
                 with self.assertRaises(ValueError):
-                    importer.close_imports([entry], self.root, contrib)
+                    importer.close_imports([entry], self.root)
                 self.assertEqual(api.call_count, 1)
         with patch.object(importer, 'api_json', return_value=issue()) as api, \
                 patch.object(importer, 'api_list', return_value=[]):
-            with self.assertRaisesRegex(ValueError, 'comments changed'):
-                importer.close_imports([entry], self.root, contrib)
+            with self.assertRaisesRegex(ValueError, 'comments changed during import'):
+                importer.close_imports([entry], self.root)
             self.assertEqual(api.call_count, 1)
 
-    def test_missing_backup_or_api_failure_never_reports_success(self):
-        contrib = self.prepare_backup()
+    def test_closure_api_failure_never_reports_success(self):
+        self.run_import(issue())
         entry = self.entry()
         def fail_on_close(path, **kwargs):
             if kwargs.get('method') == 'PATCH':
@@ -727,13 +729,7 @@ class PanelImportTests(unittest.TestCase):
             return issue()
         with patch.object(importer, 'api_json', side_effect=fail_on_close):
             with self.assertRaisesRegex(OSError, 'refused issue closure'):
-                importer.close_imports([entry], self.root, contrib)
-        marker = contrib / 'panels/contrib-1/submissions' / entry['source_revision'] / 'backup.json'
-        marker.unlink()
-        with patch.object(importer, 'api_json') as api:
-            with self.assertRaises(FileNotFoundError):
-                importer.close_imports([entry], self.root, contrib)
-            api.assert_not_called()
+                importer.close_imports([entry], self.root)
 
     def test_backup_failure_leaves_contribution_repository_unchanged(self):
         self.run_import(issue())
@@ -741,15 +737,15 @@ class PanelImportTests(unittest.TestCase):
         contrib.mkdir()
         readme = contrib / 'README.md'
         readme.write_text('Existing contribution repository.')
-        with patch.object(importer.shutil, 'copytree', side_effect=OSError('backup copy failed')):
+        with patch.object(importer.shutil, 'copyfile', side_effect=OSError('backup copy failed')):
             with self.assertRaisesRegex(OSError, 'backup copy failed'):
                 importer.backup_imports([self.entry()], self.root, contrib)
         self.assertEqual(list(contrib.iterdir()), [readme])
 
     def test_closure_is_idempotent_for_already_closed_items(self):
-        contrib = self.prepare_backup()
+        self.run_import(issue())
         with patch.object(importer, 'api_json', return_value={**issue(), 'state': 'closed'}) as api:
-            importer.close_imports([self.entry()], self.root, contrib)
+            importer.close_imports([self.entry()], self.root)
             self.assertEqual(api.call_count, 1)
 
     def test_local_import_closes_after_writing_files_with_optional_scanning(self):
@@ -758,8 +754,8 @@ class PanelImportTests(unittest.TestCase):
 
         def issue_api(path, **kwargs):
             if kwargs.get('method') == 'PATCH':
-                self.assertTrue((self.archive(self.entry()) / 'submission.json').is_file())
-                self.assertTrue(list(contrib.glob('panels/contrib-1/submissions/*/backup.json')))
+                self.assertTrue((self.archive(self.entry()) / 'attachments.json').is_file())
+                self.assertTrue(list(contrib.glob('panels/panel-one/submissions/*/editable/*/*')))
                 events.append('close')
             return issue()
 
@@ -773,6 +769,20 @@ class PanelImportTests(unittest.TestCase):
         self.assertEqual(events, ['scan', 'cover', 'scan', 'close'])
         command.assert_not_called()
 
+    def test_attachment_free_submission_does_not_create_contribution_files(self):
+        self.comments = []
+        submission = issue(**{'Thumbnail Image': ''})
+        with patch.object(importer, 'ROOT', self.root), \
+                patch.object(importer, 'select_issues', return_value=[submission]), \
+                patch.object(importer, 'generate_covers'), \
+                patch.object(importer, 'api_json', return_value=submission) as api, \
+                patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess(
+                    [], 0, stdout=b'', stderr=b'')) as scanner:
+            importer.import_panels(self.contrib, 1, 'scanner')
+        self.assertFalse((self.contrib / 'panels').exists())
+        self.assertEqual(scanner.call_count, 4)
+        self.assertEqual(api.call_args.kwargs['method'], 'PATCH')
+
     def test_default_command_imports_without_a_scanner(self):
         with patch.dict(os.environ), \
                 patch('sys.argv', ['import-panels.py', '--contrib', str(self.contrib)]), \
@@ -785,7 +795,7 @@ class PanelImportTests(unittest.TestCase):
                 patch.object(subprocess, 'check_output') as command:
             os.environ.pop('GITLEAKS_BIN', None)
             importer.main()
-        self.assertTrue((self.archive(self.entry()) / 'submission.json').is_file())
+        self.assertTrue((self.archive(self.entry()) / 'attachments.json').is_file())
         close.assert_called_once()
         scan.assert_not_called()
         command.assert_not_called()
@@ -799,7 +809,7 @@ class PanelImportTests(unittest.TestCase):
                 patch.object(importer, 'close_imports') as close:
             with self.assertRaisesRegex(importer.SubmissionError, 'Cover failed'):
                 importer.import_panels(contrib, 1, 'scanner')
-        self.assertTrue((self.archive(self.entry()) / 'submission.json').is_file())
+        self.assertTrue((self.archive(self.entry()) / 'attachments.json').is_file())
         close.assert_not_called()
 
 
@@ -904,7 +914,7 @@ class SecretScanTests(unittest.TestCase):
         importer.scan_imports(self.website, self.contrib, executable)
         # Synthetic, never-issued credentials are generated only in the temporary fixture.
         credential = 'ghp_' + ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(36))
-        submission = self.website / 'docs/panels/submission.json'
+        submission = self.website / 'docs/panels/index.md'
         submission.write_text(json.dumps({'body': credential}), encoding='utf-8')
         with self.assertRaisesRegex(RuntimeError, 'blocked publication') as error:
             importer.scan_imports(self.website, self.contrib, executable)

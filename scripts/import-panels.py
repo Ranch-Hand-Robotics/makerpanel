@@ -14,8 +14,9 @@ import stat
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
-from urllib.parse import unquote, urlencode, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 import yaml
@@ -146,8 +147,6 @@ def panel_metadata(fields, permission):
     if not title or not license_name:
         raise SubmissionError('Provide a Panel Name and a design license before publication.')
     content_license = first_field(fields, 'Listing content license')
-    if not content_license:
-        raise SubmissionError('A Listing content license or explicit publication permission for listing materials is required.')
     heading, statement = permission
     if not re.fullmatch(r'- \[[xX]\] ' + re.escape(statement), fields.get(heading, '')):
         raise SubmissionError(f'The submitter must check the current {heading} confirmation before approval.')
@@ -188,7 +187,7 @@ def panel_metadata(fields, permission):
         'buy_url': buy_url,
         'design_url': design_url,
         'license': license_name,
-        'content_license': content_license,
+        'content_license': content_license or 'MakerPanel may publish and archive the listing description, photos, and previews.',
         'publication_permission': True,
     }
 
@@ -248,8 +247,22 @@ def cover_attachment(fields, attachments):
     return image
 
 
+def contribution_folder(title, taken):
+    normalized = unicodedata.normalize('NFC', title.lower())
+    name = re.sub(r'[\W_]+', '-', normalized).strip('-')[:50].rstrip('-') or 'panel'
+    if re.fullmatch(r'con|prn|aux|nul|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]', name):
+        name += '-panel'
+    candidate, suffix = name, 2
+    while candidate.casefold() in taken:
+        candidate = f'{name}-{suffix}'
+        suffix += 1
+    taken.add(candidate.casefold())
+    return candidate
+
+
 def render_page(entry, fields, comments, attachments, archive):
     # Form values are text, not executable website HTML or MkDocs directives.
+    contrib_url = f'https://github.com/{SOURCE_REPOSITORY}/tree/main/panels/{quote(entry["contrib_folder"], safe="")}'
     parts = ['---', f'title: {json.dumps(entry["title"], ensure_ascii=False)}', '---', '',
              f'<h1>{html.escape(entry["title"])}</h1>', '',
              f'[Original submission]({entry["source_url"]})',
@@ -257,8 +270,8 @@ def render_page(entry, fields, comments, attachments, archive):
              f'<p>Submitted by: {html.escape(entry["submitted_by"])}</p>',
              f'<p>Design license: {html.escape(entry["license"])}</p>',
              f'<p>Listing content license / permission: {html.escape(entry["content_license"])}</p>',
-             '', f'[Editable contribution files and PR updates](https://github.com/{SOURCE_REPOSITORY}/tree/main/panels/{entry["slug"]})',
-             '', f'[Original issue and comments (JSON)]({archive}/submission.json)', '']
+             '', f'[Editable contribution files and PR updates]({contrib_url})',
+             '']
     if entry['thumbnail']:
         relative = entry['thumbnail'].split(f'panels/{entry["slug"]}/', 1)[1]
         parts += [f'![Panel preview]({relative})', '']
@@ -287,19 +300,29 @@ def render_page(entry, fields, comments, attachments, archive):
 def verify_archive(panel_dir, revision):
     archive_dir = panel_dir / 'submissions' / revision
     manifest = json.loads((archive_dir / 'attachments.json').read_text(encoding='utf-8'))
-    required = [panel_dir / 'index.md', archive_dir / 'submission.json']
+    required = [panel_dir / 'index.md']
     required.extend(archive_dir / item['file'] for item in manifest)
     if not all(path.is_file() for path in required):
         raise ValueError(f'Incomplete previous import: {panel_dir.name}')
-    snapshot = (archive_dir / 'submission.json').read_text(encoding='utf-8')
-    if hashlib.sha256(snapshot.encode()).hexdigest() != revision:
-        raise ValueError(f'Corrupt archived submission: {panel_dir.name}')
     for item in manifest:
         if hashlib.sha256((archive_dir / item['file']).read_bytes()).hexdigest() != item['sha256']:
             raise ValueError(f'Corrupt archived attachment: {panel_dir.name}/{item["file"]}')
 
 
-def import_issues(issues, root, template):
+def submission_digest(issue, comments, approval_id):
+    source = {
+        'issue': [issue.get(key) for key in ('number', 'title', 'body', 'updated_at')],
+        'submitter': issue['user']['login'],
+        'comments': [
+            [comment['user']['login'], *(comment.get(key) for key in ('id', 'body', 'created_at', 'updated_at'))]
+            for comment in comments
+        ],
+        'approval': approval_id,
+    }
+    return hashlib.sha256(json_text(source).encode()).hexdigest()
+
+
+def import_issues(issues, root, template, contrib_panels):
     """Stage an entire batch before touching published files; preserve prior revisions."""
     root = Path(root).resolve()
     permission = publication_checkbox(template)
@@ -308,6 +331,10 @@ def import_issues(issues, root, template):
     if not isinstance(payload, dict) or not isinstance(payload.get('panels'), list):
         raise ValueError('docs/gallery.json must contain a panels list.')
     entries = payload['panels']
+    taken = {entry['contrib_folder'].casefold() for entry in entries if entry.get('contrib_folder')}
+    if contrib_panels.exists():
+        taken.update(path.name.casefold() for path in contrib_panels.iterdir())
+    submissions = {}
     changed = 0
     with tempfile.TemporaryDirectory(prefix='makerpanel-import-', dir=root) as temporary:
         staging = Path(temporary)
@@ -336,23 +363,23 @@ def import_issues(issues, root, template):
             if not approvals:
                 raise ValueError(f'Issue {number} has no recorded approval label event.')
             approval = max(approvals, key=lambda event: event['id'])
+            comments = api_list(f'issues/{number}/comments')
+            revision = submission_digest(issue, comments, approval['id'])
+            fields = parse_fields(issue.get('body') or '')
             if previous.get('approval_id') == approval['id']:
                 verify_archive(panel_dir, previous['source_revision'])
-                print(f'Already imported approval for issue {number}; later edits require reapproval.')
+                if revision != previous['source_revision']:
+                    raise ValueError(f'Issue {number} changed after import; review and reapply approved.')
+                submissions[slug] = (fields, comments)
+                print(f'Already imported approval for issue {number}.')
                 continue
             # Do not publish author edits or comments made after maintainer approval.
             if issue['updated_at'] > approval['created_at']:
                 raise ValueError(f'Issue {number} changed after approval; review and reapply approved.')
-            comments = api_list(f'issues/{number}/comments')
             if any(comment.get('updated_at', comment.get('created_at', '')) > approval['created_at']
                    for comment in comments):
                 raise ValueError(f'Issue {number} comments changed after approval; review and reapply approved.')
-            snapshot = {'repository': SOURCE_REPOSITORY, 'issue': issue,
-                        'comments': comments, 'approval': approval}
-            snapshot_text = json_text(snapshot)
-            revision = hashlib.sha256(snapshot_text.encode()).hexdigest()
             archive = f'submissions/{revision}'
-            fields = parse_fields(issue.get('body') or '')
             metadata = panel_metadata(fields, permission)
             staged_panel = staging / panel_relative
             archive_dir = staged_panel / archive
@@ -364,6 +391,7 @@ def import_issues(issues, root, template):
             source_url = f'https://github.com/{SOURCE_REPOSITORY}/issues/{number}'
             entry = {
                 **previous, **metadata, 'slug': slug,
+                'contrib_folder': previous.get('contrib_folder') or contribution_folder(metadata['title'], taken),
                 'contributor': first_field(fields, 'Creator / rights holder') or issue['user']['login'],
                 'submitted_by': issue['user']['login'],
                 'panel_url': f'panels/{slug}/index.html',
@@ -374,7 +402,7 @@ def import_issues(issues, root, template):
                 'approval_id': approval['id'],
                 'updated_at': issue['updated_at'],
             }
-            (archive_dir / 'submission.json').write_text(snapshot_text, encoding='utf-8')
+            submissions[slug] = (fields, comments)
             (archive_dir / 'attachments.json').write_text(json_text(attachments), encoding='utf-8')
             (staged_panel / 'index.md').write_text(
                 render_page(entry, fields, comments, attachments, archive), encoding='utf-8')
@@ -395,7 +423,7 @@ def import_issues(issues, root, template):
                     destination.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(path, destination)
             os.replace(staged_gallery, gallery_path)
-    return changed
+    return submissions
 
 
 def explode_zip(source, destination):
@@ -451,25 +479,28 @@ def backup_imports(entries, website, contrib):
             slug, revision = entry['slug'], entry['source_revision']
             panel = website / 'docs/panels' / slug
             verify_archive(panel, revision)
-            relative = Path('panels') / slug / 'submissions' / revision
+            contrib_panel = Path('panels') / entry['contrib_folder']
+            relative = contrib_panel / 'submissions' / revision
             target = contrib / relative
             archive = panel / 'submissions' / revision
+            manifest = json.loads((archive / 'attachments.json').read_text(encoding='utf-8'))
+            if not manifest:
+                continue
             if target.exists():
                 # Original archives are immutable; PR edits belong in editable/.
-                for source in archive.rglob('*'):
-                    if source.is_file() and (not (target / source.relative_to(archive)).is_file()
-                            or (target / source.relative_to(archive)).read_bytes() != source.read_bytes()):
+                for item in manifest:
+                    path = target / item['file']
+                    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
                         raise ValueError(f'Backup differs from original archive: {target}')
-                if not (target / 'backup.json').is_file():
-                    raise ValueError(f'Incomplete backup: {target}')
                 continue
             staged = staging / relative
-            shutil.copytree(archive, staged)
-            manifest = json.loads((archive / 'attachments.json').read_text(encoding='utf-8'))
             for item in manifest:
                 source = archive / item['file']
                 if source.stat().st_size > MAX_FILE_BYTES:
                     raise SubmissionError(f'Attachment exceeds the 50 MiB repository file limit: {source}')
+                original_copy = staged / item['file']
+                original_copy.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, original_copy)
                 editable = staged / 'editable' / source.stem
                 if source.suffix == '.zip':
                     explode_zip(source, editable)
@@ -483,23 +514,16 @@ def backup_imports(entries, website, contrib):
                     )
                     name = original if safe_name else source.name
                     shutil.copyfile(source, editable / name)
-            files = {
-                path.relative_to(staged).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
-                for path in staged.rglob('*') if path.is_file()
-            }
-            (staged / 'backup.json').write_text(json_text({
-                'source_url': entry['source_url'], 'source_revision': revision, 'files': files,
-            }), encoding='utf-8')
-            readme = staging / 'panels' / slug / 'README.md'
-            if not (contrib / 'panels' / slug / 'README.md').exists():
+            readme = staging / contrib_panel / 'README.md'
+            if not (contrib / contrib_panel / 'README.md').exists():
                 readme.write_text(
                     f'# Contribution {entry["issue_number"]}\n\n'
                     f'[Original submission]({entry["source_url"]})\n\n'
                     f'[Gallery page](https://makerpanel.tech/panels/{slug}/index.html)\n\n'
-                    'Original issue data, attachment manifests and uploads are preserved under '
+                    'Original uploads are preserved under '
                     '`submissions/<revision>/`. Edit files in each revision\'s `editable/` '
                     'directory with a pull request; ZIPs are expanded into separate attachment '
-                    'directories. Keep original archives, checksums, attribution and licenses intact.\n\n'
+                    'directories. Keep original uploads, attribution and licenses intact.\n\n'
                     'Merged PRs do not automatically update the website. Request maintainer '
                     'review and publication of the updated design.\n', encoding='utf-8')
         for source in staging.rglob('*'):
@@ -509,24 +533,11 @@ def backup_imports(entries, website, contrib):
                 shutil.copyfile(source, destination)
 
 
-def close_imports(entries, website, contrib):
+def close_imports(entries, website):
     pending = []
     for entry in entries:
         panel = Path(website) / 'docs/panels' / entry['slug']
         verify_archive(panel, entry['source_revision'])
-        archive = panel / 'submissions' / entry['source_revision']
-        marker = Path(contrib) / 'panels' / entry['slug'] / 'submissions' / entry['source_revision'] / 'backup.json'
-        backup = json.loads(marker.read_text(encoding='utf-8'))
-        if backup['source_revision'] != entry['source_revision']:
-            raise ValueError(f'Backup revision mismatch: {entry["slug"]}')
-        for relative, digest in backup['files'].items():
-            path = marker.parent / relative
-            # Editable files may have subsequent PR improvements; original uploads may not.
-            if relative.startswith('editable/'):
-                continue
-            if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
-                raise ValueError(f'Backup checksum mismatch: {path}')
-        snapshot = json.loads((archive / 'submission.json').read_text(encoding='utf-8'))
         number = entry['issue_number']
         current = api_json(f'issues/{number}')
         if current['state'] == 'closed':
@@ -534,10 +545,9 @@ def close_imports(entries, website, contrib):
         labels = {label['name'].lower() for label in current['labels']}
         if APPROVAL_LABEL not in labels or BLOCKING_LABELS & labels:
             raise ValueError(f'Issue {number} is no longer approved.')
-        if any(current.get(key) != snapshot['issue'].get(key) for key in ('body', 'title', 'updated_at')):
-            raise ValueError(f'Issue {number} changed during import; left open for review.')
-        if api_list(f'issues/{number}/comments') != snapshot['comments']:
-            raise ValueError(f'Issue {number} comments changed during import; left open for review.')
+        comments = api_list(f'issues/{number}/comments')
+        if submission_digest(current, comments, entry['approval_id']) != entry['source_revision']:
+            raise ValueError(f'Issue {number} or its comments changed during import; left open for review.')
         pending.append(number)
     for number in pending:
         api_json(f'issues/{number}', method='PATCH', data={'state': 'closed', 'state_reason': 'completed'})
@@ -620,7 +630,7 @@ def render_cover(panel, root, workspace, *, input_dir=None):
     return png
 
 
-def generate_covers(selected, root=Path('.')):
+def generate_covers(selected, root, submissions):
     root = Path(root).resolve()
     gallery_path = root / 'docs/gallery.json'
     gallery = json.loads(gallery_path.read_text(encoding='utf-8'))
@@ -635,9 +645,8 @@ def generate_covers(selected, root=Path('.')):
             panel = root / 'docs/panels' / entry['slug']
             verify_archive(panel, entry['source_revision'])
             archive = panel / 'submissions' / entry['source_revision']
-            snapshot = json.loads((archive / 'submission.json').read_text(encoding='utf-8'))
             attachments = json.loads((archive / 'attachments.json').read_text(encoding='utf-8'))
-            fields = parse_fields(snapshot['issue'].get('body') or '')
+            fields, comments = submissions[entry['slug']]
             image = cover_attachment(fields, attachments)
             if image:
                 entry['thumbnail'] = f'panels/{entry["slug"]}/submissions/{entry["source_revision"]}/{image["file"]}'
@@ -672,7 +681,7 @@ def generate_covers(selected, root=Path('.')):
                 entry['cover_sha256'] = digest
             archive_relative = f'submissions/{entry["source_revision"]}'
             pages.append((panel / 'index.md', render_page(
-                entry, fields, snapshot['comments'], attachments, archive_relative)))
+                entry, fields, comments, attachments, archive_relative)))
         # Do not publish partial cover/catalog updates when any model fails.
         for source, destination in generated:
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -683,7 +692,9 @@ def generate_covers(selected, root=Path('.')):
 
 
 def scan_imports(website, contrib, scanner='gitleaks'):
-    targets = [website / 'docs/gallery.json', website / 'docs/panels', contrib / 'panels']
+    targets = [website / 'docs/gallery.json', website / 'docs/panels']
+    if (contrib / 'panels').exists():
+        targets.append(contrib / 'panels')
     with tempfile.TemporaryDirectory(prefix='panel-secret-scan-') as temporary:
         config = Path(temporary) / 'gitleaks.toml'
         config.write_text('[extend]\nuseDefault = true\n', encoding='utf-8')
@@ -723,21 +734,20 @@ def import_panels(contrib, number, scanner):
         return
     if not (contrib / '.git').exists():
         raise ValueError(f'Contribution checkout not found at {contrib}; pass --contrib <path>.')
-    import_issues(issues, ROOT, contrib / SUBMISSION_TEMPLATE)
-    numbers = {issue['number'] for issue in issues}
+    submissions = import_issues(issues, ROOT, contrib / SUBMISSION_TEMPLATE, contrib / 'panels')
     gallery = json.loads((ROOT / 'docs/gallery.json').read_text(encoding='utf-8'))
     entries = [entry for entry in gallery['panels']
-               if entry.get('source_repository') == SOURCE_REPOSITORY and entry.get('issue_number') in numbers]
+               if entry['slug'] in submissions]
     backup_imports(entries, ROOT, contrib)
     if scanner:
         scan_imports(ROOT, contrib, scanner)
     else:
         print('No secret scan configured. Review imported files for credentials before pushing.', file=sys.stderr)
-    generate_covers(entries, ROOT)
+    generate_covers(entries, ROOT, submissions)
     if scanner:
         scan_imports(ROOT, contrib, scanner)
-    close_imports(entries, ROOT, contrib)
-    print('Review and push the local changes in both checkouts when ready.')
+    close_imports(entries, ROOT)
+    print('Review and push the local changes when ready.')
 
 
 def main():

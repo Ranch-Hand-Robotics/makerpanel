@@ -403,10 +403,6 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-function downloadPhotoSvg() {
-  downloadBlob(new Blob([bundle.svg], { type: 'image/svg+xml' }), 'traced-object.svg');
-}
-
 async function svgPreview() {
   const url = URL.createObjectURL(new Blob([bundle.svg], { type: 'image/svg+xml' }));
   try {
@@ -441,10 +437,10 @@ async function sharePhoto(values) {
     parameterSets: { 'Shared panel': Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)])) },
   }, null, 2));
   zip.file('ATTRIBUTION.txt', bundle.notices);
-  zip.file('README.txt', `${sources['README.txt']}\nsettings.json records the browser settings; customizer-preset.json also provides an optional Shared panel preset.\nEnter Panel Name and an optional purchase link in the Submit a Panel Design GitHub issue form. State the creator, design license, and listing content license or permission, and confirm publication permission.\nsvg-preview.png is a reference trace of the SVG, not the original photo or an automatic gallery cover.\nAttach this ZIP to the issue for maintainer review. You may attach svg-preview.png under Design attachments as a reference. Supply a finished-panel Cover image if desired; otherwise CI renders the OpenSCAD assembly from the ZIP. GitHub new-issue links cannot upload files automatically.\n`);
+  zip.file('README.txt', `${sources['README.txt']}\nsettings.json records the browser settings; customizer-preset.json also provides an optional Shared panel preset.\nEnter Panel Name and an optional purchase link in the Submit a Panel Design GitHub issue form. State the creator and design license, and confirm publication permission.\nsvg-preview.png is a reference trace of the SVG, not the original photo or an automatic gallery cover.\nAttach this ZIP to the issue for maintainer review. You may attach svg-preview.png under Design attachments as a reference. Supply a finished-panel Cover image if desired; otherwise CI renders the OpenSCAD assembly from the ZIP. GitHub new-issue links cannot upload files automatically.\n`);
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
   downloadBlob(blob, 'makerpanel-photo-design.zip');
-  report('SVG bundle downloaded. Attach the ZIP to the GitHub issue; CI renders a cover unless you upload one. The SVG preview is optional reference material.');
+  report('ZIP download started. In GitHub, attach makerpanel-photo-design.zip under Design attachments and wait for the upload before submitting.');
 }
 
 async function loadPhotoDesign(id) {
@@ -472,7 +468,6 @@ async function loadPhotoDesign(id) {
   }
   document.querySelector('#photo-downloads').hidden = false;
   document.querySelector('#photo-download-parts').addEventListener('click', () => void run(downloadZip));
-  document.querySelector('#photo-download-svg').addEventListener('click', () => void run(downloadPhotoSvg));
   document.querySelector('#photo-share').addEventListener('click', event => {
     if (busy) {
       event.preventDefault();

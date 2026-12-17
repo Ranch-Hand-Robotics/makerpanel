@@ -23,15 +23,18 @@ To opt in to secret scanning, pass `--scanner <path>` or set `GITLEAKS_BIN` to a
 
 Review the design, licenses and publication permission. Remove blocking labels
 (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last.
+Finalize the panel name first: it names the contribution folder. A duplicate
+gets a suffix such as `keyboard-panel-2`.
 
 ```bash
 npm run panels:import                 # Import all approved submissions
 npm run panels:import -- --issue 42    # Or import one
 ```
 
-The command writes gallery files and editable backups locally, then closes
-unchanged issues through `gh`. It does not stage, commit,
-push, or roll back files. Review and push both checkouts yourself. If you back
+The command writes gallery files and copies uploads and editable files into
+the contribution checkout when there are attachments. It then closes unchanged
+issues through `gh`. It does not stage, commit, push, or roll back files.
+Review and push the changes yourself. If you back
 out a successful import, reopen the issue manually if it should be reconsidered.
 
 ## Tests before check-in

@@ -26,14 +26,13 @@ mkdocs build  # Generates static site in ./site/
 
 **Important**: The `deploy.yml` workflow automatically triggers on push to `main`. Any documentation changes must be validated locally first to avoid broken deployments.
 
+- Keep CI tests abbreviated (`npm run test:ci`); keep the production site build and deployment. Run the full suites locally before check-in, including the slow Photo to panel browser test. See the [maintainer commands](README.md).
+- Keep the public README user-facing. Put internal workflows and commands in the maintainer guide or these instructions. Keep them brief and remove superseded scripts, wrappers, and workflows when replacing them.
+
 ### Adding Panel Designs to Gallery
 
-1. **Follow the panel submission form** in [makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml)—third-party submissions go there for gallery review, not specification changes
-2. **Three required file types**:
-   - Thumbnail image: `docs/images/panels/{name}-thumb.{png|jpg|svg}` (400×400px minimum)
-   - Detail page: `docs/panels/{name}.md` (Markdown with standardized sections)
-   - Entry in `docs/gallery.md` using the panel-card div format
-3. **Update gallery statistics** and category tabs when adding new panels
+- Third-party submissions go through the [contribution form](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml), not through the specification repo.
+- The gallery reads `docs/gallery.json`. The importer writes catalog entries, panel detail pages, and assets; do not hand-add cards to `docs/gallery.md`.
 
 ### Content Validation
 
@@ -54,7 +53,7 @@ The **Makerpanel Specification** defines universal mechanical/electrical standar
 
 ### Gallery Organization
 
-Panels are categorized by type: Analog Control, Visual Feedback, Connectivity, Digital I/O, Audio, Power. Each category has a tab in `gallery.md` using `pymdownx.tabbed` extension.
+Gallery cards and category filters are driven by the catalog in `docs/gallery.json`.
 
 ### Documentation Markdown Extensions
 
@@ -79,17 +78,16 @@ The project uses specific MkDocs extensions (see `mkdocs.yml`):
 mkdocs.yml  ← Central config; defines nav, theme, markdown_extensions, strict mode
 docs/index.md  ← Home page; links to spec, gallery, contributing
 docs/specification.md  ← Defines all compliance standards; referenced by contributing guide
-docs/gallery.md  ← Gallery index; must be updated when adding panels
-docs/panels/{name}.md  ← Individual panel pages; follows strict template format
-docs/images/panels/  ← Image assets; must match references in markdown
-docs/contributing.md  ← Submission guide; includes panel template
+docs/gallery.md  ← Gallery page that displays the catalog
+docs/gallery.json  ← Gallery catalog
+docs/panels/{slug}/index.md  ← Imported panel detail page
 .github/workflows/deploy.yml  ← Auto-deployment; triggers on main push
 ```
 
 ### Build Strictness & Validation
 
 - Any broken internal link or missing navigation entry fails the build in CI
-- New panels require entries in both `gallery.md` and navigation (if applicable) to deploy
+- Verify new panels appear in the catalog and that their detail pages and assets resolve.
 - Image references must resolve or build fails
 
 ## Key Files for AI Agents
@@ -108,10 +106,9 @@ docs/contributing.md  ← Submission guide; includes panel template
 ### Reviewing a Panel Submission
 
 1. **Verify specification compliance** using the checklist in [docs/specification.md](../docs/specification.md)
-2. **Check template adherence**: Ensure all fields from the [panel submission form](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml) are present
-3. **Validate image paths**: Images must exist in `docs/images/panels/` and reference correctly
-4. **Confirm gallery updates**: Panel must be added to `docs/gallery.md` with matching filename and category
-5. **Test build locally**: `mkdocs build` to catch broken links before merge
+2. Verify required form fields, licenses, and consent. Finalize editorial changes, including the panel name, before applying `approved`.
+3. Use an uploaded finished-panel cover or render a cover locally from the attached OpenSCAD design. The trace preview is not a gallery cover.
+4. Review the generated catalog entry, detail page, and asset links. Run `mkdocs build --strict` before pushing.
 
 ### Adding New Specification Sections
 
@@ -120,9 +117,20 @@ docs/contributing.md  ← Submission guide; includes panel template
 - Verify related docs (e.g., `contributing.md`) still make sense
 - Test build; reference changes often break existing panels
 
-### Community Interaction Pattern
+### Local Contribution Import and Moderation
 
-Third-party panel submissions use [makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib). Remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` after review. Run `npm run panels:import` to write gallery files and editable backups locally and close unchanged approved issues through `gh`. Review, commit and push the files yourself. `process-panel.yml` is only for legacy issues in the main repository.
+- Keep one importer: `npm run panels:import` (or `npm run panels:import -- --issue <number>`). Use the existing `gh` login for GitHub API calls and issue updates; give a clear login instruction if signed out. Do not put approved contribution ingestion back in Actions. `process-panel.yml` is only for legacy issues in this repository.
+- Remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last. The importer writes to local checkouts and closes only unchanged approved issues. It does not stage, commit, push, wait for deployment, or roll back. The maintainer reviews and pushes manually. Gitleaks is opt-in, not required. Run `npm run test:submissions` to test without touching live issues.
+- Keep actual uploads and editable files in the contribution checkout, and write nothing there for submissions without attachments. Do not write `backup.json` or `attachments.json` there, or save raw GitHub response snapshots such as `submission.json`. The gallery-side attachment manifest is for the importer.
+- Use the sanitized approved panel name as the contribution folder. Add `-2`, `-3`, etc. only to resolve collisions; do not add `contrib` or the issue number. Keep the assigned folder stable and the gallery link in sync.
+- Keep one required publication checkbox for listing publication, archiving, and editorial consent; keep the design license separate. Read the checkbox wording from the contribution form, not a second copy in code. Do not assume consent from earlier wording.
+- Editorial changes are allowed before import and after acceptance, within the agreement's limits on misrepresentation, attribution, licenses, and design files. The agreement limits remedies only for authorized edits and preserves non-waivable rights.
+- Link the [takedown form](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=takedown-request.yml) from the submission note and contribution README. Accept removal requests at any time and promise review, not a timeline or automatic removal. Reject suspected illegal material and report it to GitHub and, where appropriate or legally required, to relevant authorities.
+
+### Photo to Panel Downloads
+
+- Keep the traced SVG inside the ZIPs; do not add a separate SVG download button to the customizer. Do not include the original photo.
+- Sharing downloads the design ZIP and opens the prefilled GitHub form. Keep the manual step visible: attach the ZIP under **Design attachments** and wait for the upload before submitting. GitHub issue links cannot upload files.
 
 ## Architecture Rationale
 

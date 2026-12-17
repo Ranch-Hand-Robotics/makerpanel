@@ -8,7 +8,7 @@
 
 ## Overview
 
-Makerpanel is an open specification for modular control panels designed for makers, DIY enthusiasts, and electronics projects. Based on the Eurotrack synthesizer standard but adapted with **T-slot compatible rails** for universal mounting, Makerpanel provides a flexible framework for building custom control interfaces.
+Makerpanel is an open specification for modular control panels designed for makers, DIY enthusiasts, and electronics projects. Inspired by the Eurotrack synthesizer standards but adapted with **T-slot compatible rails** for universal mounting, Makerpanel provides a flexible framework for building custom control interfaces and portable computing systems.
 
 ## Features
 

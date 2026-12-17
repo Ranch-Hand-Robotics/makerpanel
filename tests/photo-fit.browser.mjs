@@ -768,7 +768,8 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
       assert.equal(await customizer.locator('[name="part"]').inputValue(), part,
         'Exporting all parts must not change the preview selection');
       assert.match(await zip.file('ATTRIBUTION.txt').async('string'), /Ranch Hand Robotics/);
-      cached = { key, files: await Promise.all(['makerpanel', 'bottom'].map(async name => {
+      const svg = await zip.file('traced-object.svg').async('string');
+      cached = { key, svg, files: await Promise.all(['makerpanel', 'bottom'].map(async name => {
         const tiles = await Promise.all(settings.parts.filter(part => part.token === name || part.token.startsWith(`${name}_`))
           .map(async part => {
             const bytes = await zip.file(`${part.token}.stl`).async('nodebuffer');
@@ -793,7 +794,17 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
     });
     await frame.locator('#renderCanvas').screenshot({ path: resolve(artifacts, filename) });
   };
-  const flatSvg = (await save('Download traced SVG')).toString();
+  const previewTop = () => frame.locator('#preview-viewport').evaluate(node => node.getBoundingClientRect().top + window.scrollY);
+  const beforeRenderTop = await previewTop();
+  await frame.locator('[name="object_thickness"]').fill('12');
+  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
+  assert.equal(await frame.locator('#customizer-status').isHidden(), true,
+    'Preview rendering feedback must not create a header above the display');
+  assert.equal(await previewTop(), beforeRenderTop, 'Starting a preview must not shift the display');
+  await ready();
+  assert.equal(await previewTop(), beforeRenderTop, 'Finishing a preview must not shift the display');
+  const solid = stlSize(await saveSTL());
+  const flatSvg = archives.get(frame).svg;
   assert.match(flatSvg, /<svg\b/);
   const flatDimensions = await frame.evaluate(text => {
     const svg = document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement, true);
@@ -810,16 +821,6 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   }, flatSvg);
   assert.ok(Math.abs(flatDimensions[0] - 220) < 1 && Math.abs(flatDimensions[1] - 260) < 1,
     `SVG geometry must remain 220 × 260 mm: ${flatDimensions}`);
-  const previewTop = () => frame.locator('#preview-viewport').evaluate(node => node.getBoundingClientRect().top + window.scrollY);
-  const beforeRenderTop = await previewTop();
-  await frame.locator('[name="object_thickness"]').fill('12');
-  await frame.locator('#preview-progress').waitFor({ state: 'visible' });
-  assert.equal(await frame.locator('#customizer-status').isHidden(), true,
-    'Preview rendering feedback must not create a header above the display');
-  assert.equal(await previewTop(), beforeRenderTop, 'Starting a preview must not shift the display');
-  await ready();
-  assert.equal(await previewTop(), beforeRenderTop, 'Finishing a preview must not shift the display');
-  const solid = stlSize(await saveSTL());
   assert.ok(Math.abs(solid[0]-48*5.08) < 0.01 && Math.abs(solid[1]-7*44.45) < 0.01);
   assert.ok(Math.abs(solid[2]-17.2) < 0.01);
   if (artifacts) {
@@ -1280,6 +1281,7 @@ test('standalone photo feature downloads and shares editable projects without ga
         'The exported geometry must be SVG-specific, not a renamed monitor template');
     }
   };
+  assert.equal(await page.getByRole('button', { name: 'Download traced SVG', exact: true }).count(), 0);
   const partsDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download Parts', exact: true }).click();
   const parts = await JSZip.loadAsync(await readFile(await (await partsDownload).path()));
