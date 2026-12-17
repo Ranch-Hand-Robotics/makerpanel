@@ -11,6 +11,29 @@ Specification and website changes, bugs, and feature requests stay in this
 repository. The main repository's issue chooser redirects gallery submissions
 to the contribution repository.
 
+## CI and local validation
+
+The Pages workflow runs `npm run test:ci`: fast customizer, photo-fit logic,
+specification, theme, thumbnail-selection, gallery, metadata and importer tests.
+CAD-rendering tests and browser integration suites run locally before check-in,
+not in CI. The importer also skips its cover-renderer integration test.
+Production thumbnail/cover generation, strict site builds and publication
+validation remain enabled.
+
+Run the full checks locally before check-in (with npm/Python dependencies,
+submodules, Playwright Chromium and the pinned thumbnail runtime installed):
+
+```bash
+npm test
+npm run test:customizer:browser
+npm run test:customizer:scroll
+npm run test:photo-fit:browser
+npm run test:panel-covers
+```
+
+The customizer browser command builds the runtime assets and strict MkDocs site
+used by the other browser suites.
+
 ## Workflow: Import Approved Gallery Panels
 
 **Files**: [workflow](workflows/import-approved-panels.yml),
@@ -168,7 +191,7 @@ must check the issue and repair any partial label/comment updates.
   submission and its attachments. Ignored build output and Git credential
   configuration are not scan targets.
 - CI runs importer tests, gallery-hook tests, and a strict documentation build
-  before committing. It explicitly dispatches the full existing Pages validation
+  before committing. It explicitly dispatches the abbreviated Pages validation
   and deployment workflow because `GITHUB_TOKEN` pushes do not trigger it.
   The manual job waits up to 90 minutes for its uniquely identified deployment,
   verifies that it ran the committed website SHA, and only then closes the

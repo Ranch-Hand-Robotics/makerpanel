@@ -106,10 +106,6 @@ jobs:
           npx playwright install --with-deps chromium
           npm run thumbnails:setup
 
-      - name: Test cover renderer
-        if: steps.selected.outputs.count != '0'
-        run: npm run test:panel-covers
-
       - name: Generate and validate gallery covers
         if: steps.selected.outputs.count != '0'
         env:

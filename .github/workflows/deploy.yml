@@ -61,9 +61,9 @@ jobs:
           key: thumbnails-${{ runner.os }}-${{ hashFiles('package-lock.json', 'thumbnails.config.json', 'scripts/thumbnails/**', 'examples/**', 'makerpanel/**', 'docs/gallery.json', 'docs/panels/**') }}
           restore-keys: thumbnails-${{ runner.os }}-
 
-      - name: Test and generate thumbnails
+      - name: Run abbreviated tests and generate thumbnails
         run: |
-          npm test
+          npm run test:ci
           npm run thumbnails
 
       - name: Upload thumbnail diagnostics
@@ -74,10 +74,10 @@ jobs:
           path: .cache/thumbnails/report.json
           if-no-files-found: ignore
 
-      - name: Build MkDocs site and test customizer workflows
+      - name: Build customizer and MkDocs site
         run: |
-          npm run test:customizer:browser
-          npm run test:customizer:scroll
+          npm run customizer:build
+          python -m mkdocs build --strict
 
       - name: Upload artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

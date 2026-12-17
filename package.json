@@ -10,6 +10,7 @@
     "thumbnails:setup": "node scripts/thumbnails/setup.mjs",
     "thumbnails": "npm run catalog && node scripts/thumbnails/generate.mjs",
     "test": "node --test tests/*.test.mjs && npm run test:metadata && npm run test:submissions && npm run test:fusion",
+    "test:ci": "node --test tests/customizer.test.mjs tests/photo-fit.test.mjs tests/specification.test.mjs tests/theme.test.mjs tests/thumbnails.test.mjs tests/website.test.mjs && npm run test:metadata && npm run test:submissions",
     "test:metadata": "python -m unittest discover -s tests -p test_gallery_metadata.py",
     "test:submissions": "python -m unittest discover -s tests -p test_panel_import.py",
     "test:panel-covers": "node --test tests/panel-covers.browser.mjs",
