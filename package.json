@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "python -m mkdocs serve --watch theme",
     "catalog": "python -c \"import runpy; runpy.run_path('.github/hooks.py')['sync_examples_into_gallery_json']()\"",
+    "panels:import": "python scripts/import-panels.py",
     "customizer:build": "npm run catalog && node scripts/build-customizer.mjs",
     "thumbnails:setup": "node scripts/thumbnails/setup.mjs",
     "thumbnails": "npm run catalog && node scripts/thumbnails/generate.mjs",

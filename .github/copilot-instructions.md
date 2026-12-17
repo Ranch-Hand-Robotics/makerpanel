@@ -122,7 +122,7 @@ docs/contributing.md  ← Submission guide; includes panel template
 
 ### Community Interaction Pattern
 
-Third-party panel submissions use [makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib), which only feeds the main website gallery. New submissions start as `pending` (awaiting review); `incomplete` means more information is needed from the submitter. Maintainers remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`) and apply `approved` after review. The manually activated [gallery importer](workflows/import-approved-panels.yml) selects open approved issues, preserves original submissions and attachments, backs up exploded editable designs to the contribution repository, and closes issues only after successful website deployment. `CONTRIB_TOKEN` needs Contents and Issues write access to the contribution repository. Changes after approval require review and reapplication of `approved`. Specification and website changes remain in the main repository; `process-panel.yml` is only for legacy issues.
+Third-party panel submissions use [makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib). Remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` after review. Run `npm run panels:import` to write gallery files and editable backups locally and close unchanged approved issues through `gh`. Review, commit and push the files yourself. `process-panel.yml` is only for legacy issues in the main repository.
 
 ## Architecture Rationale
 
