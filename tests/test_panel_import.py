@@ -752,7 +752,7 @@ class PanelImportTests(unittest.TestCase):
             importer.close_imports([self.entry()], self.root, contrib)
             self.assertEqual(api.call_count, 1)
 
-    def test_local_import_closes_after_writing_files_without_running_git(self):
+    def test_local_import_closes_after_writing_files_with_optional_scanning(self):
         contrib = self.contrib
         events = []
 
@@ -771,6 +771,23 @@ class PanelImportTests(unittest.TestCase):
                 patch.object(subprocess, 'run') as command:
             importer.import_panels(contrib, 1, 'scanner')
         self.assertEqual(events, ['scan', 'cover', 'scan', 'close'])
+        command.assert_not_called()
+
+    def test_default_command_imports_without_a_scanner(self):
+        with patch.dict(os.environ), \
+                patch('sys.argv', ['import-panels.py', '--contrib', str(self.contrib)]), \
+                patch.object(importer, 'ROOT', self.root), \
+                patch.object(importer, 'check_gh_auth'), \
+                patch.object(importer, 'select_issues', return_value=[issue()]), \
+                patch.object(importer, 'generate_covers'), \
+                patch.object(importer, 'close_imports') as close, \
+                patch.object(importer, 'scan_imports') as scan, \
+                patch.object(subprocess, 'check_output') as command:
+            os.environ.pop('GITLEAKS_BIN', None)
+            importer.main()
+        self.assertTrue((self.archive(self.entry()) / 'submission.json').is_file())
+        close.assert_called_once()
+        scan.assert_not_called()
         command.assert_not_called()
 
     def test_failed_cover_import_leaves_files_for_review_and_does_not_close(self):

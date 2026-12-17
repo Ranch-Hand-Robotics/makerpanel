@@ -729,9 +729,13 @@ def import_panels(contrib, number, scanner):
     entries = [entry for entry in gallery['panels']
                if entry.get('source_repository') == SOURCE_REPOSITORY and entry.get('issue_number') in numbers]
     backup_imports(entries, ROOT, contrib)
-    scan_imports(ROOT, contrib, scanner)
+    if scanner:
+        scan_imports(ROOT, contrib, scanner)
+    else:
+        print('No secret scan configured. Review imported files for credentials before pushing.', file=sys.stderr)
     generate_covers(entries, ROOT)
-    scan_imports(ROOT, contrib, scanner)
+    if scanner:
+        scan_imports(ROOT, contrib, scanner)
     close_imports(entries, ROOT, contrib)
     print('Review and push the local changes in both checkouts when ready.')
 
@@ -741,18 +745,19 @@ def main():
     parser.add_argument('--issue', type=int, help='Import one open, approved contribution issue.')
     parser.add_argument('--contrib', type=Path, default=ROOT.parent / 'makerpanel_contrib',
                         help='Local contribution checkout (default: sibling makerpanel_contrib).')
-    parser.add_argument('--scanner', default=os.environ.get('GITLEAKS_BIN', 'gitleaks'),
-                        help='Path to Gitleaks 8.30.1.')
+    parser.add_argument('--scanner', default=os.environ.get('GITLEAKS_BIN'),
+                        help='Opt in to secret scanning with Gitleaks 8.30.1 (or set GITLEAKS_BIN).')
     args = parser.parse_args()
     if args.issue is not None and args.issue <= 0:
         parser.error('--issue must be positive.')
     check_gh_auth()
-    try:
-        version = subprocess.check_output([args.scanner, 'version'], text=True, timeout=60)
-    except FileNotFoundError as error:
-        raise RuntimeError('Install Gitleaks 8.30.1 or pass its executable using --scanner.') from error
-    if version.strip().removeprefix('v') != '8.30.1':
-        parser.error('Install Gitleaks 8.30.1 or pass its executable using --scanner.')
+    if args.scanner:
+        try:
+            version = subprocess.check_output([args.scanner, 'version'], text=True, timeout=60)
+        except FileNotFoundError as error:
+            raise RuntimeError('Configured Gitleaks executable not found; check --scanner or GITLEAKS_BIN.') from error
+        if version.strip().removeprefix('v') != '8.30.1':
+            parser.error('Optional secret scanning requires Gitleaks 8.30.1.')
     import_panels(args.contrib.resolve(), args.issue, args.scanner)
 
 

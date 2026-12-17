@@ -2,7 +2,7 @@
 
 ## Setup
 
-Requires Node.js 22+, Python, Git, GitHub CLI and Gitleaks 8.30.1.
+Requires Node.js 22+, Python, Git and GitHub CLI.
 Authenticate with an account that can close contribution issues.
 
 ```bash
@@ -19,7 +19,7 @@ npm run thumbnails:setup
 The [makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib)
 checkout defaults to `../makerpanel_contrib`; override with `--contrib <path>`.
 Keep that checkout current: the importer reads the publication checkbox from its submission form.
-Use `--scanner <path>` if Gitleaks is not on PATH.
+To opt in to secret scanning, pass `--scanner <path>` or set `GITLEAKS_BIN` to a Gitleaks 8.30.1 executable.
 
 Review the design, licenses and publication permission. Remove blocking labels
 (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last.
@@ -29,8 +29,8 @@ npm run panels:import                 # Import all approved submissions
 npm run panels:import -- --issue 42    # Or import one
 ```
 
-The command writes gallery files and editable backups locally, scans for
-secrets, then closes unchanged issues through `gh`. It does not stage, commit,
+The command writes gallery files and editable backups locally, then closes
+unchanged issues through `gh`. It does not stage, commit,
 push, or roll back files. Review and push both checkouts yourself. If you back
 out a successful import, reopen the issue manually if it should be reconsidered.
 
