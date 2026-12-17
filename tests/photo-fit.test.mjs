@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bounds, calibrate, centeredOutline, detectBoard, makeBoard, papers, project, TargetNotFoundError, trace, validOutline } from '../docs/js/photo-fit-geometry.mjs';
+import { bounds, calibrate, centeredOutline, detectBoard, makeBoard, nearestOutlineEdge, papers, project, simplifyOutline, TargetNotFoundError, trace, validOutline } from '../docs/js/photo-fit-geometry.mjs';
 import { photoExportParts, planFit, planPrint } from '../docs/js/photo-fit-scad.mjs';
 import { createPhotoProject, outlineSvg, photoProjectBundle, photoSourceFiles, sharePanelUrl } from '../docs/js/photo-fit-project.mjs';
 
@@ -149,6 +149,60 @@ test('trace preserves the outside of a concave silhouette and supports picking a
   assert.deepEqual(bounds(trace(image, 128, false, 58*width+77)), { minX: 33.5, maxX: 47.5, minY: 23.5, maxY: 35.5 });
   assert.throws(() => trace(image, 128, true), /No complete object/);
   assert.deepEqual(trace({ ...image, gray: gray.map(v => 255-v) }, 128, true), outer);
+});
+
+test('outline simplification reduces noisy points within the requested millimeter tolerance', () => {
+  const noisy = Array.from({ length: 101 }, (_, x) => [x, x === 0 || x === 100 ? 0 : x % 2 ? 0.3 : -0.3]);
+  noisy.push([100, 40], [0, 40]);
+  const reduced = simplifyOutline(noisy);
+  assert.deepEqual(reduced, [[0, 0], [100, 0], [100, 40], [0, 40]]);
+  assert.ok(simplifyOutline(noisy, 0.1).length > 80);
+  assert.ok(validOutline(reduced));
+  assert.equal(noisy.length, 103, 'Simplification must not mutate the undo snapshot');
+  for (const tolerance of [0, -1, NaN, Infinity]) {
+    assert.throws(() => simplifyOutline(noisy, tolerance), /positive outline tolerance/);
+  }
+  assert.throws(() => simplifyOutline(noisy, 1000), /removes too much detail/);
+  assert.equal(nearestOutlineEdge(reduced, [-2, 20]), 3, 'Insertion must include the closing edge');
+  assert.equal(nearestOutlineEdge(reduced, [40, -2]), 0);
+});
+
+test('shadow suppression excludes an attached midtone shadow without changing object size or polarity', () => {
+  const width = 120, height = 90, scale = 2;
+  const gray = Uint8Array.from({ length: width*height }, (_, i) => 230 + i % 5);
+  for (let y = 20; y < 60; y++) {
+    for (let x = 20; x < 104; x++) gray[y*width+x] = x < 80 ? 20 + x % 5 : 80 + x % 15;
+  }
+  const expected = { minX: 10, maxX: 40, minY: 10, maxY: 30 };
+  for (const light of [false, true]) {
+    const image = { gray: light ? gray.map(value => 255-value) : gray, width, height, scale };
+    const threshold = light ? 120 : 135;
+    assert.equal(bounds(trace(image, threshold, light)).maxX, 52, 'The regression fixture must include the shadow without suppression');
+    for (const seed of [undefined, 30*width+30]) {
+      const outline = trace(image, threshold, light, seed, { suppressShadows: true });
+      assert.deepEqual(bounds(outline), expected);
+      assert.ok(validOutline(outline));
+    }
+    assert.throws(() => trace(image, threshold, light, 30*width+90, { suppressShadows: true }), /No complete object/);
+  }
+  const binary = { gray: gray.map(value => value < 60 ? 20 : 240), width, height, scale };
+  assert.deepEqual(trace(binary, 135, false, undefined, { suppressShadows: true }), trace(binary, 135, false));
+});
+
+test('automatic tracing reduces pixel noise without shifting dimensions beyond the chosen tolerance', () => {
+  const width = 200, height = 120, scale = 4;
+  const gray = new Uint8Array(width*height).fill(240);
+  for (let x = 20; x < 180; x++) {
+    for (let y = 30 + (x % 2 ? -1 : 1); y < 100; y++) gray[y*width+x] = 20;
+  }
+  const image = { gray, width, height, scale };
+  const detailed = trace(image, 135, false, undefined, { tolerance: 0.1 });
+  const automatic = trace(image, 135, false);
+  assert.ok(detailed.length > 100, 'The fixture must reproduce excessive points along a noisy edge');
+  assert.ok(automatic.length <= 8 && automatic.length < detailed.length/10);
+  const before = bounds(detailed), after = bounds(automatic);
+  for (const key of Object.keys(before)) assert.ok(Math.abs(before[key]-after[key]) <= 0.8, `${key} must remain within tolerance`);
+  assert.ok(validOutline(automatic));
 });
 
 test('photo projects retain SVG millimeter scale and asymmetry without embedding the photograph', async () => {

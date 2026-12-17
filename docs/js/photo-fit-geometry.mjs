@@ -253,7 +253,58 @@ function simplify(points, tolerance) {
   return points.filter((_, i) => keep.has(i));
 }
 
-export function trace({ gray, width, height, scale }, threshold, light, seed) {
+export function simplifyOutline(points, tolerance = 0.8) {
+  if (!Number.isFinite(tolerance) || tolerance <= 0) throw new Error('Enter a positive outline tolerance in millimeters.');
+  const result = simplify([...points, points[0]], tolerance).slice(0, -1);
+  if (!validOutline(result)) throw new Error('This tolerance removes too much detail or crosses the outline. Use a smaller tolerance.');
+  return result;
+}
+
+export function nearestOutlineEdge(points, point) {
+  let index = 0, distance = Infinity;
+  for (let i = 0; i < points.length; i++) {
+    const next = distanceToSegment(point, points[i], points[(i+1) % points.length]);
+    if (next < distance) [index, distance] = [i, next];
+  }
+  return index;
+}
+
+function shadowCutoff(gray, threshold, light) {
+  const histogram = new Uint32Array(256);
+  for (const value of gray) histogram[light ? 255-value : value]++;
+  const counts = new Float64Array(257), sums = new Float64Array(257);
+  for (let i = 0; i < 256; i++) {
+    counts[i+1] = counts[i] + histogram[i];
+    sums[i+1] = sums[i] + i*histogram[i];
+  }
+  let best = -Infinity, cutoff = light ? 255-threshold : threshold;
+  const minimum = Math.max(2, gray.length * 0.001);
+  // Three-class Otsu separates foreground, intermediate shadow and background tones.
+  for (let first = 0; first < 254; first++) {
+    const a = counts[first+1], sumA = sums[first+1];
+    if (a < minimum) continue;
+    for (let second = first+1; second < 255; second++) {
+      const b = counts[second+1]-a, c = gray.length-counts[second+1];
+      if (b < minimum || c < minimum) continue;
+      const sumB = sums[second+1]-sumA, sumC = sums[256]-sums[second+1];
+      const score = sumA**2/a + sumB**2/b + sumC**2/c;
+      if (score > best) {
+        best = score;
+        cutoff = first;
+      }
+    }
+  }
+  if (Number.isFinite(best)) {
+    let next = cutoff+1;
+    while (!histogram[next] && next < 255) next++;
+    cutoff = Math.min(light ? 255-threshold : threshold, Math.floor((cutoff+next)/2));
+  }
+  return light ? 255-cutoff : cutoff;
+}
+
+export function trace({ gray, width, height, scale }, threshold, light, seed,
+  { tolerance, suppressShadows = false } = {}) {
+  if (suppressShadows) threshold = shadowCutoff(gray, threshold, light);
   const seen = new Uint8Array(gray.length);
   const queue = new Int32Array(gray.length);
   let best;
@@ -301,7 +352,7 @@ export function trace({ gray, width, height, scale }, threshold, light, seed) {
     dir = [(dir+3)%4, dir, (dir+1)%4].find(d => seen[right[d]] && !seen[left[d]]);
     if (dir == null || outline.length > largest * 4 + 1) throw new Error('The outline is ambiguous. Adjust the threshold or retake with better contrast.');
   } while (x !== sx || y !== sy || dir !== 0);
-  return simplify(outline, scale * 0.35).slice(0, -1).map(p => p.map(v => v / scale));
+  return simplifyOutline(outline.slice(0, -1).map(p => p.map(v => v / scale)), tolerance);
 }
 
 export function bounds(points) {

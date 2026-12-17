@@ -72,9 +72,19 @@ description: Print a calibration target, trace a photo to SVG, and customize you
       <label>Foreground <select id="photo-polarity"><option value="dark">Dark on light</option><option value="light">Light on dark</option></select></label>
       <label>Threshold <input id="photo-threshold" type="range" min="25" max="230" value="135"></label>
     </div>
+    <label class="photo-fit-check"><input id="photo-shadows" type="checkbox" aria-describedby="photo-shadows-help"><span>Reduce shadows</span></label>
+    <p id="photo-shadows-help">Try this if a shadow becomes part of the blue outline. Turn it off if parts of the object disappear.</p>
     <p id="photo-capture-status" role="status">Choose a photo of a printed target to begin.</p>
     <div id="photo-trace-tools" hidden>
-      <p>Adjust <strong>Threshold</strong>, click inside the object to select it, or drag the blue outline's handles. Check its dimensions before continuing.</p>
+      <p>Adjust <strong>Threshold</strong>, click inside the object to select it, or drag the blue outline's handles. Select a handle and use <strong>Delete point</strong> to remove it. Choose <strong>Add point</strong>, then click where a new outline point belongs. Check its dimensions before continuing.</p>
+      <p><strong>Simplify outline</strong> removes unnecessary points without retracing the photo. Check small details afterward, and use <strong>Undo outline change</strong> if needed.</p>
+      <div class="photo-fit-actions">
+        <button id="photo-add-point" type="button" aria-pressed="false" disabled>Add point</button>
+        <button id="photo-delete-point" type="button" disabled>Delete point</button>
+        <button id="photo-simplify" type="button" disabled>Simplify outline</button>
+        <button id="photo-undo" type="button" disabled>Undo outline change</button>
+      </div>
+      <p id="photo-edit-status" role="status">Select a handle to move or delete it.</p>
       <div class="photo-fit-preview">
         <canvas id="photo-rectified" aria-label="Rectified target photograph"></canvas>
         <svg id="photo-overlay" aria-label="Editable traced outline"></svg>

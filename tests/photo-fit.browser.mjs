@@ -132,6 +132,146 @@ test('photo-fit stage actions match in size and styling while retaining disabled
   }
 });
 
+test('photo-fit edits points, simplifies outlines and excludes attached shadows', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  const photo = await page.evaluate(async () => {
+    const { makeBoard } = await import('./js/photo-fit-geometry.mjs');
+    const board = makeBoard('letter', 150, 60), scale = 3, padding = 45;
+    const detections = board.markers.map(({ id, x, y }) => ({
+      id, corners: [[-12,-12], [12,-12], [12,12], [-12,12]].map(([dx, dy]) =>
+        ({ x: padding+(x+dx)*scale-0.5, y: padding+(y+dy)*scale-0.5 })),
+    }));
+    // Keep this editor test independent of marker decoding and expensive CAD rendering.
+    window.AR.Detector = class { detect() { return detections; } };
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(board.tileWidth*scale+2*padding);
+    canvas.height = Math.ceil(board.tileHeight*scale+2*padding);
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#eee';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    const x = padding+(board.scan.x+12)*scale, y = padding+(board.scan.y+12)*scale;
+    context.fillStyle = '#777';
+    context.fillRect(x, y, 96*scale, 40*scale);
+    context.fillStyle = '#222';
+    context.fillRect(x, y, 80*scale, 40*scale);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('#photo-next-1').click();
+  assert.equal(await page.locator('#photo-threshold').isVisible(), true);
+  assert.equal(await page.locator('#photo-tolerance').count(), 0);
+  assert.deepEqual(await page.locator('#photo-trace-tools .photo-fit-actions button').allTextContents(),
+    ['Add point', 'Delete point', 'Simplify outline', 'Undo outline change']);
+  const shadows = page.getByRole('checkbox', { name: 'Reduce shadows', exact: true });
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 720 });
+    const layout = await shadows.evaluate(input => {
+      const box = input.getBoundingClientRect();
+      const text = input.closest('label').querySelector('span').getBoundingClientRect();
+      const threshold = document.querySelector('#photo-threshold').closest('label').getBoundingClientRect();
+      return {
+        width: box.width, height: box.height,
+        besideText: box.right < text.left && Math.abs(box.top-text.top) < 8,
+        belowThreshold: box.top > threshold.bottom,
+      };
+    });
+    assert.ok(layout.width > 0 && layout.width <= 24 && layout.height > 0 && layout.height <= 24,
+      'Shadow correction must use a normal-size checkbox, not the full-width field styling');
+    assert.equal(layout.besideText, true, 'Keep the checkbox beside its label on desktop and mobile');
+    assert.equal(layout.belowThreshold, true, 'Keep shadow correction in its own row below Threshold');
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.locator('#photo-image').setInputFiles({ name: 'shadow.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+  await page.waitForFunction(() => !document.querySelector('#photo-capture-status').textContent.startsWith('Reading'));
+  const dimensions = async () => {
+    const text = await page.locator('#photo-outline-status').textContent();
+    const match = text.match(/width (\d+\.\d+) mm × height (\d+\.\d+) mm/);
+    assert.ok(match, text);
+    return match.slice(1).map(Number);
+  };
+  assert.ok(Math.abs((await dimensions())[0]-96) < 0.5, 'The fixture must initially trace the attached shadow');
+  await shadows.check();
+  const [width, height] = await dimensions();
+  assert.ok(Math.abs(width-80) < 0.5 && Math.abs(height-40) < 0.5);
+  const handles = page.locator('#photo-overlay circle');
+  const outline = () => handles.evaluateAll(nodes => nodes.map(node =>
+    [Number(node.getAttribute('cx')), Number(node.getAttribute('cy'))]));
+  assert.equal(await handles.count(), 4);
+  await page.locator('#photo-confirm').check();
+  await handles.first().focus();
+  await handles.first().press('ArrowDown');
+  await handles.first().press('ArrowDown');
+  assert.equal(await page.locator('#photo-confirm').isChecked(), false);
+  assert.equal(await page.locator('#photo-next-2').isDisabled(), true);
+  const beforeDrag = await outline();
+  await handles.first().scrollIntoViewIfNeeded();
+  const handleBox = await handles.first().boundingBox();
+  await page.mouse.move(handleBox.x+handleBox.width/2, handleBox.y+handleBox.height/2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x+handleBox.width/2+8, handleBox.y+handleBox.height/2+8, { steps: 4 });
+  await page.mouse.up();
+  assert.notDeepEqual(await outline(), beforeDrag);
+  await page.locator('#photo-undo').click();
+  assert.deepEqual(await outline(), beforeDrag, 'A complete drag must undo in one operation');
+
+  await page.locator('#photo-confirm').check();
+  await page.locator('#photo-add-point').click();
+  const midpoint = await page.locator('#photo-overlay').evaluate(node => {
+    const [first, last] = [node.querySelector('circle'), [...node.querySelectorAll('circle')].at(-1)];
+    const x = (Number(first.getAttribute('cx'))+Number(last.getAttribute('cx')))/2;
+    const y = (Number(first.getAttribute('cy'))+Number(last.getAttribute('cy')))/2;
+    const point = new DOMPoint(x, y).matrixTransform(node.getScreenCTM());
+    return { x: point.x, y: point.y };
+  });
+  await page.mouse.click(midpoint.x, midpoint.y);
+  assert.equal(await handles.count(), 5, 'Adding on the closing edge must insert, not retrace');
+  assert.equal(await page.locator('#photo-add-point').getAttribute('aria-pressed'), 'false');
+  assert.equal(await page.locator('#photo-confirm').isChecked(), false);
+  const artifacts = process.env.MAKERPANEL_TEST_ARTIFACTS;
+  if (artifacts) {
+    await mkdir(artifacts, { recursive: true });
+    await page.locator('#photo-phase-2').screenshot({ path: resolve(artifacts, 'photo-fit-outline-editor.png') });
+  }
+  await page.locator('#photo-add-point').click();
+  await page.locator('#photo-add-point').press('Escape');
+  assert.equal(await page.locator('#photo-add-point').getAttribute('aria-pressed'), 'false');
+  await page.locator('#photo-delete-point').click();
+  assert.equal(await handles.count(), 4);
+  await page.locator('#photo-undo').click();
+  assert.equal(await handles.count(), 5);
+  await page.locator('#photo-simplify').click();
+  assert.equal(await handles.count(), 4, 'Simplification must remove the collinear inserted point');
+  await page.locator('#photo-undo').click();
+  assert.equal(await handles.count(), 5);
+  await handles.last().press('Delete');
+  assert.equal(await handles.count(), 4);
+  await page.locator('#photo-confirm').check();
+  await handles.first().press('Backspace');
+  assert.equal(await handles.count(), 3);
+  assert.equal(await page.locator('#photo-confirm').isChecked(), false);
+  assert.equal(await page.locator('#photo-delete-point').isDisabled(), true);
+  await page.locator('#photo-overlay circle[aria-pressed="true"]').press('Delete');
+  assert.equal(await handles.count(), 3);
+  assert.match(await page.locator('#photo-edit-status').textContent(), /at least three points/);
+  await page.locator('#photo-overlay circle[aria-pressed="true"]').press('Insert');
+  assert.equal(await handles.count(), 4);
+  assert.equal(await page.locator('#photo-delete-point').isDisabled(), false);
+
+  const beforeFailure = await outline();
+  await page.locator('#photo-threshold').evaluate(input => {
+    input.value = '25';
+    input.dispatchEvent(new Event('input'));
+  });
+  assert.match(await page.locator('#photo-outline-status').textContent(), /No complete object/);
+  assert.equal(await handles.count(), 0);
+  await page.locator('#photo-undo').click();
+  assert.deepEqual(await outline(), beforeFailure, 'A failed retrace must not permanently lose manual edits');
+});
+
 test('photo-fit detects existing targets without matching print settings and preserves a trace when settings change', { timeout: 60000 }, async t => {
   const origin = await serveSite(t);
   const browser = await chromium.launch();

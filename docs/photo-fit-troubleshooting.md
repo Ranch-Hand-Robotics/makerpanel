@@ -95,16 +95,33 @@ after a warning.
 
 1. Choose **Dark on light** or **Light on dark** to match the photo.
 2. Adjust **Threshold** until the silhouette separates from its background.
-3. Click inside the intended object in the tracing preview.
-4. Drag the blue handles to correct individual edges. **Reset to automatic trace**
-   discards manual outline edits and traces again.
+3. If a lighter shadow joins a dark object, try **Reduce shadows**. It separates
+   three brightness groups: object, intermediate shadow, and background. It also
+   works with inverted tones for **Light on dark**. Leave it off if it removes
+   lighter parts of the object; brightness alone cannot distinguish every shadow.
+4. Click inside the intended object in the tracing preview.
+5. Choose **Simplify outline** to remove unnecessary points without retracing the
+   photo. Check useful notches and corners afterward; choose **Undo outline change**
+   if it removes a detail you need.
+6. Drag the blue handles to correct individual edges. Select a handle and choose
+   **Delete point**, or choose **Add point** and click the desired position. New
+   points are inserted into the nearest edge, including the closing edge.
+   **Undo outline change** restores up to 50 previous outline states, including
+   manual edits, simplification and retracing.
 
 For keyboard editing, focus the preview and use **Tab** to reach a handle.
 Arrow keys move it by 0.25 mm; hold **Shift** for 2 mm steps.
-Changing the threshold retraces the object, so make manual corrections afterward.
+**Delete** or **Backspace** removes the focused point; **Insert** adds a point at
+the midpoint of the following edge. An outline must keep at least three points.
+Select **Add point** again to cancel adding, or press **Escape** in the editor.
+Changing Threshold, Foreground, or Reduce shadows retraces the object, so make
+manual corrections afterward. **Reset to automatic trace** clears the object
+selection and retraces with the current controls. Undo restores the outline,
+not the tracing controls.
 
-If shadows join the object to the background, or the outline crosses itself,
-improve lighting and contrast before trying again.
+If a shadow is as dark as the object, manually correct the outline or improve
+lighting and contrast. Shadow suppression cannot recover an indistinguishable
+edge. A crossed outline cannot be confirmed until corrected.
 
 ### The outline looks right but its dimensions are wrong
 

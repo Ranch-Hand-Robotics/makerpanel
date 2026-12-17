@@ -1,4 +1,4 @@
-import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, rectify, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
+import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, nearestOutlineEdge, rectify, simplifyOutline, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
 import { createPhotoProject, photoProjectKey } from './photo-fit-project.mjs';
 
 const $ = id => document.getElementById(`photo-${id}`);
@@ -13,6 +13,8 @@ const overlay = $('overlay');
 let board, scan, points, dragging, seed, projectId, imageUrl;
 let photoVersion = 0;
 let phase = 1;
+let selected, addingPoint = false;
+const history = [];
 
 function selectPhase(next) {
   if (next === 3 && $('stage-3').disabled) return;
@@ -124,6 +126,9 @@ function printTarget() {
 
 function clearCapture() {
   scan = points = seed = undefined;
+  dragging = selected = undefined;
+  history.length = 0;
+  addingPoint = false;
   $('matching-target').textContent = 'Target layout is detected automatically from the markers.';
   if (imageUrl) URL.revokeObjectURL(imageUrl);
   imageUrl = undefined;
@@ -133,6 +138,7 @@ function clearCapture() {
   $('trace-tools').hidden = true;
   $('confirm').disabled = true;
   $('confirm').checked = false;
+  updateEditor();
   updateDesign();
 }
 
@@ -233,30 +239,106 @@ async function loadPhoto(event) {
 
 function retrace() {
   if (!scan) return;
+  rememberOutline();
   try {
-    points = trace(scan, number('threshold'), $('polarity').value === 'light', seed);
+    points = trace(scan, number('threshold'), $('polarity').value === 'light', seed,
+      { suppressShadows: $('shadows').checked });
     if (!validOutline(points)) throw new Error('The trace crosses itself or is too noisy. Adjust the threshold or improve lighting.');
-    overlay.replaceChildren();
-    svg('polygon', {}, overlay);
-    points.forEach((point, index) => {
-      const handle = svg('circle', { r: 1.65, tabindex: 0, 'aria-label': `Outline point ${index+1}`, 'data-index': index }, overlay);
-      handle.addEventListener('keydown', event => {
-        const shifts = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-        const shift = shifts[event.key];
-        if (!shift) return;
-        event.preventDefault();
-        movePoint(index, point.map((value, i) => value + shift[i] * (event.shiftKey ? 2 : 0.25)));
-      });
-    });
+    selected = undefined;
+    addingPoint = false;
+    renderOutline();
     drawOutline();
   } catch (error) {
     points = undefined;
+    selected = undefined;
+    addingPoint = false;
     overlay.replaceChildren();
     $('outline-status').textContent = error.message;
     $('confirm').disabled = true;
     $('confirm').checked = false;
+    updateEditor();
     updateDesign();
   }
+}
+
+function rememberOutline() {
+  if (!points) return;
+  history.push(points.map(point => [...point]));
+  if (history.length > 50) history.shift();
+}
+
+function updateEditor() {
+  $('undo').disabled = !history.length;
+  $('add-point').disabled = $('simplify').disabled = !points;
+  $('delete-point').disabled = selected == null || !points || points.length <= 3;
+  $('add-point').setAttribute('aria-pressed', String(addingPoint));
+  overlay.classList.toggle('photo-fit-adding', addingPoint);
+  overlay.querySelectorAll('circle').forEach((circle, index) => {
+    circle.setAttribute('aria-pressed', String(index === selected));
+  });
+  $('edit-status').textContent = addingPoint ? 'Click where the new point belongs. It will be inserted into the nearest edge.'
+    : selected == null ? 'Select a handle to move or delete it.'
+      : `Point ${selected+1} selected. Arrow keys move it; Delete or Backspace removes it.`;
+}
+
+function renderOutline(focus = false) {
+  dragging = undefined;
+  overlay.replaceChildren();
+  svg('polygon', {}, overlay);
+  points.forEach((_, index) => {
+    const handle = svg('circle', {
+      r: 2.1, tabindex: 0, role: 'button', 'aria-label': `Outline point ${index+1}`, 'data-index': index,
+    }, overlay);
+    handle.addEventListener('focus', () => { selected = index; updateEditor(); });
+    handle.addEventListener('keydown', event => {
+      if (['Delete', 'Backspace'].includes(event.key)) {
+        event.preventDefault();
+        deletePoint(index, true);
+        return;
+      }
+      if (event.key === 'Insert') {
+        event.preventDefault();
+        const next = points[(index+1) % points.length];
+        insertPoint(index, points[index].map((value, axis) => (value+next[axis])/2));
+        return;
+      }
+      const shift = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+      if (!shift) return;
+      event.preventDefault();
+      rememberOutline();
+      movePoint(index, points[index].map((value, axis) => value + shift[axis] * (event.shiftKey ? 2 : 0.25)));
+    });
+  });
+  if (focus && selected != null) overlay.querySelector(`[data-index="${selected}"]`).focus();
+}
+
+function insertPoint(index, position) {
+  if (points.length >= 1200) {
+    $('edit-status').textContent = 'The outline has reached 1200 points. Simplify it before adding more.';
+    return;
+  }
+  if (points.some(point => Math.hypot(point[0]-position[0], point[1]-position[1]) < 0.01)) {
+    $('edit-status').textContent = 'Choose a position away from the existing points.';
+    return;
+  }
+  rememberOutline();
+  points.splice(index+1, 0, position);
+  selected = index+1;
+  addingPoint = false;
+  renderOutline(true);
+  drawOutline();
+}
+
+function deletePoint(index, focus = false) {
+  if (points.length <= 3) {
+    $('edit-status').textContent = 'An outline needs at least three points.';
+    return;
+  }
+  rememberOutline();
+  points.splice(index, 1);
+  selected = Math.min(index, points.length-1);
+  renderOutline(focus);
+  drawOutline();
 }
 
 function drawOutline() {
@@ -268,10 +350,11 @@ function drawOutline() {
   const { minX, maxX, minY, maxY } = bounds(points);
   const valid = validOutline(points);
   $('outline-status').textContent = valid
-    ? `Traced width ${(maxX-minX).toFixed(1)} mm × height ${(maxY-minY).toFixed(1)} mm.`
+    ? `${points.length} points. Traced width ${(maxX-minX).toFixed(1)} mm × height ${(maxY-minY).toFixed(1)} mm.`
     : 'The edited outline crosses itself or is too small. Move the point back or reset the trace.';
   $('confirm').disabled = !valid;
   $('confirm').checked = false;
+  updateEditor();
   updateDesign();
 }
 
@@ -301,8 +384,31 @@ $('camera').hidden = !(navigator.userAgentData?.mobile ||
   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 $('threshold').addEventListener('input', retrace);
+$('shadows').addEventListener('change', retrace);
 $('polarity').addEventListener('change', () => { seed = undefined; retrace(); });
 $('retrace').addEventListener('click', () => { seed = undefined; retrace(); });
+$('simplify').addEventListener('click', () => {
+  try {
+    const simplified = simplifyOutline(points);
+    rememberOutline();
+    points = simplified;
+    selected = undefined;
+    addingPoint = false;
+    renderOutline();
+    drawOutline();
+  } catch (error) {
+    $('outline-status').textContent = error.message;
+  }
+});
+$('add-point').addEventListener('click', () => { addingPoint = !addingPoint; updateEditor(); });
+$('delete-point').addEventListener('click', () => deletePoint(selected));
+$('undo').addEventListener('click', () => {
+  points = history.pop();
+  selected = undefined;
+  addingPoint = false;
+  renderOutline();
+  drawOutline();
+});
 $('confirm').addEventListener('change', updateDesign);
 for (const step of [1, 2, 3]) {
   $(`stage-${step}`).addEventListener('click', () => {
@@ -336,22 +442,37 @@ window.addEventListener('pagehide', () => {
   if (imageUrl) URL.revokeObjectURL(imageUrl);
 });
 overlay.addEventListener('click', event => {
-  if (event.target !== overlay) return;
+  if (!scan || event.target !== overlay) return;
   const { x, y } = overlayPoint(event);
   const px = Math.floor(x * scan.scale), py = Math.floor(y * scan.scale);
   if (px < 0 || py < 0 || px >= scan.width || py >= scan.height) return;
+  if (addingPoint) {
+    insertPoint(nearestOutlineEdge(points, [x, y]), [x, y]);
+    return;
+  }
   seed = py * scan.width + px;
   retrace();
 });
+$('trace-tools').addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  addingPoint = false;
+  updateEditor();
+});
 overlay.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.button !== 0 || event.target.dataset.index == null) return;
-  dragging = Number(event.target.dataset.index);
+  selected = Number(event.target.dataset.index);
+  event.target.focus();
+  dragging = { index: selected, saved: false };
   event.target.setPointerCapture(event.pointerId);
 });
 overlay.addEventListener('pointermove', event => {
   if (!event.isPrimary || dragging == null) return;
   const { x, y } = overlayPoint(event);
-  movePoint(dragging, [x, y]);
+  if (!dragging.saved) {
+    rememberOutline();
+    dragging.saved = true;
+  }
+  movePoint(dragging.index, [x, y]);
 });
 overlay.addEventListener('lostpointercapture', () => { dragging = undefined; });
 

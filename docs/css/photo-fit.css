@@ -40,6 +40,17 @@
   margin-top: 1rem;
 }
 
+.photo-fit-check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.photo-fit-check input {
+  flex-shrink: 0;
+  margin: 0;
+}
+
 .photo-fit-actions {
   display: flex;
   flex-wrap: wrap;
@@ -142,7 +153,8 @@
   touch-action: none;
 }
 
-#photo-overlay circle:focus { fill: #ffdc60; }
+#photo-overlay circle:focus, #photo-overlay circle[aria-pressed="true"] { fill: #ffdc60; }
+#photo-overlay.photo-fit-adding { cursor: crosshair; }
 .photo-fit [hidden], .photo-fit-print { display: none; }
 
 @media print {

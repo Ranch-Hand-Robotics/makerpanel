@@ -204,7 +204,7 @@ class PanelImportTests(unittest.TestCase):
             'category': fields['category']['options'][0],
             'horizontal_pitch': '12', 'vertical_units': '3', 'description': 'Fit checked.',
             'github_url': 'https://example.com/design', 'purchase_url': 'https://example.com/buy',
-            'license': 'MIT', 'creator': 'Form creator', 'content_license': 'CC-BY-4.0',
+            'license': 'MIT', 'creator': 'Form creator', 'content_license': fields['content_license']['value'],
             'publication_permission': '- [X] ' + fields['publication_permission']['options'][0]['label'],
         }
         submission = issue()
@@ -215,7 +215,7 @@ class PanelImportTests(unittest.TestCase):
         self.assertEqual(entry['design_url'], 'https://example.com/design')
         self.assertEqual(entry['contributor'], 'Form creator')
         self.assertEqual(entry['category'], values['category'])
-        self.assertEqual((entry['license'], entry['content_license']), ('MIT', 'CC-BY-4.0'))
+        self.assertEqual((entry['license'], entry['content_license']), ('MIT', values['content_license']))
 
     def test_unified_customizer_submission_uses_settings_and_preserves_distinct_licenses(self):
         creator = 'Designer <img src=x onerror=alert(1)>'
