@@ -250,51 +250,56 @@ def _read_example_metadata(slug):
         result[key] = value
     items = metadata.get('otherItemsNeeded')
     if items is not None:
-        if not isinstance(items, list):
-            raise ValueError(f'{filepath}: otherItemsNeeded must be a list')
-        result['otherItemsNeeded'] = []
-        for index, item in enumerate(items):
-            location = f'{filepath}: otherItemsNeeded[{index}]'
-            if not isinstance(item, dict):
-                raise ValueError(f'{location} must be a mapping')
-            normalized = {}
-            for key in ('name', 'url'):
-                value = item.get(key)
-                if not isinstance(value, str) or not value.strip():
-                    raise ValueError(f'{location}: {key} must be non-empty text')
-                normalized[key] = value.strip()
-            try:
-                url = urlsplit(normalized['url'])
-                url.port
-            except ValueError as error:
-                raise ValueError(f'{location}: invalid purchase URL') from error
-            if (url.scheme not in ('http', 'https') or not url.hostname
-                    or url.username is not None or url.password is not None
-                    or re.search(r'\s', normalized['url'])):
-                raise ValueError(f'{location}: url must be an absolute HTTP(S) purchase link')
-            quantity = item.get('quantity')
-            if quantity is not None:
-                if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
-                    raise ValueError(f'{location}: quantity must be a positive integer')
-                normalized['quantity'] = quantity
-            notes = item.get('notes')
-            if notes is not None:
-                if not isinstance(notes, str):
-                    raise ValueError(f'{location}: notes must be text')
-                if notes.strip():
-                    normalized['notes'] = notes.strip()
-            condition = item.get('when')
-            if condition is not None:
-                if not isinstance(condition, dict) or not condition:
-                    raise ValueError(f'{location}: when must be a non-empty parameter mapping')
-                for name, value in condition.items():
-                    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_$][\w$]*', name):
-                        raise ValueError(f'{location}: when must use valid parameter names')
-                    if (not isinstance(value, (str, bool, int, float))
-                            or isinstance(value, (int, float)) and not math.isfinite(value)):
-                        raise ValueError(f'{location}: when values must be text, booleans, or finite numbers')
-                normalized['when'] = condition
-            result['otherItemsNeeded'].append(normalized)
+        result['otherItemsNeeded'] = normalize_purchase_items(items, filepath)
+    return result
+
+
+def normalize_purchase_items(items, source):
+    if not isinstance(items, list):
+        raise ValueError(f'{source}: otherItemsNeeded must be a list')
+    result = []
+    for index, item in enumerate(items):
+        location = f'{source}: otherItemsNeeded[{index}]'
+        if not isinstance(item, dict):
+            raise ValueError(f'{location} must be a mapping')
+        normalized = {}
+        for key in ('name', 'url'):
+            value = item.get(key)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f'{location}: {key} must be non-empty text')
+            normalized[key] = value.strip()
+        try:
+            url = urlsplit(normalized['url'])
+            url.port
+        except ValueError as error:
+            raise ValueError(f'{location}: invalid purchase URL') from error
+        if (url.scheme not in ('http', 'https') or not url.hostname
+                or url.username is not None or url.password is not None
+                or re.search(r'\s', normalized['url'])):
+            raise ValueError(f'{location}: url must be an absolute HTTP(S) purchase link')
+        quantity = item.get('quantity')
+        if quantity is not None:
+            if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+                raise ValueError(f'{location}: quantity must be a positive integer')
+            normalized['quantity'] = quantity
+        notes = item.get('notes')
+        if notes is not None:
+            if not isinstance(notes, str):
+                raise ValueError(f'{location}: notes must be text')
+            if notes.strip():
+                normalized['notes'] = notes.strip()
+        condition = item.get('when')
+        if condition is not None:
+            if not isinstance(condition, dict) or not condition:
+                raise ValueError(f'{location}: when must be a non-empty parameter mapping')
+            for name, value in condition.items():
+                if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_$][\w$]*', name):
+                    raise ValueError(f'{location}: when must use valid parameter names')
+                if (not isinstance(value, (str, bool, int, float))
+                        or isinstance(value, (int, float)) and not math.isfinite(value)):
+                    raise ValueError(f'{location}: when values must be text, booleans, or finite numbers')
+            normalized['when'] = condition
+        result.append(normalized)
     return result
 
 

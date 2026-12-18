@@ -302,7 +302,7 @@ try {
       assert.equal(await link.getAttribute('target'), '_blank');
       assert.match(await link.getAttribute('rel'), /sponsored.*noopener.*noreferrer/);
       assert.match(await items.locator('.affiliate-disclosure').innerText(),
-        /Ranch Hand Robotics may earn a commission.*MakerPanel\.tech.*no additional cost/);
+        /The author of this panel or Ranch Hand Robotics, LLC may receive compensation through affiliate links.*no additional cost/);
       assert.equal(await items.getByRole('link', { name: 'SparkFun Pro Micro RP2350', exact: true })
         .getAttribute('href'), 'https://www.sparkfun.com/sparkfun-pro-micro-rp2350.html');
       assert.equal(await items.getByRole('link', { name: 'SparkFun Qwiic ADC ADS1219', exact: true })

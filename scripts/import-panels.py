@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 import shutil
 import stat
 import subprocess
@@ -20,7 +21,10 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
+normalize_purchase_items = runpy.run_path(str(ROOT / '.github/hooks.py'))['normalize_purchase_items']
 SOURCE_REPOSITORY = 'ranch-hand-robotics/makerpanel_contrib'
 APPROVAL_LABEL = 'approved'
 BLOCKING_LABELS = {'pending', 'incomplete', 'rejected', 'nsfw'}
@@ -180,6 +184,15 @@ def panel_metadata(fields):
     vertical_units = dimension(fields.get('Vertical Units (U)') or settings.get('verticalUnits'), 'U')
     if horizontal_pitch is None or vertical_units is None:
         raise SubmissionError('Provide both HP and U dimensions, directly or in Customizer settings.')
+    items_text = fields.get('Other items needed', '').strip()
+    items = []
+    if items_text:
+        fenced = re.fullmatch(r'```(?:ya?ml)?\s*\n(.*?)\n```', items_text, re.DOTALL)
+        try:
+            items = normalize_purchase_items(
+                yaml.safe_load(fenced[1] if fenced else items_text), 'Other items needed')
+        except (yaml.YAMLError, ValueError) as error:
+            raise SubmissionError(f'Invalid Other items needed: {error}') from error
     return {
         'title': title,
         'description': first_field(fields, 'One-line description', 'Tell us about your panel',
@@ -188,6 +201,7 @@ def panel_metadata(fields):
         'horizontalPitch': horizontal_pitch,
         'verticalUnits': vertical_units,
         'buy_url': buy_url,
+        'otherItemsNeeded': items,
         'design_url': design_url,
         'license': license_name,
         'content_license': content_license or 'MakerPanel may publish and archive the listing description, photos, and previews.',

@@ -228,6 +228,7 @@ class PanelImportTests(unittest.TestCase):
             'category': fields['category']['options'][0],
             'horizontal_pitch': '12', 'vertical_units': '3', 'description': 'Fit checked.',
             'github_url': 'https://example.com/design', 'purchase_url': 'https://example.com/buy',
+            'other_items_needed': '```yaml\n- name: Component\n  url: https://example.com/part?tag=author\n```',
             'license': 'MIT', 'creator': 'Form creator',
             'publication_permission': '- [X] ' + fields['publication_permission']['options'][0]['label'],
             'thumbnail': f'![Cover]({UPLOAD})',
@@ -238,11 +239,41 @@ class PanelImportTests(unittest.TestCase):
         entry = self.entry()
         self.assertEqual(entry['buy_url'], 'https://example.com/buy')
         self.assertEqual(entry['design_url'], 'https://example.com/design')
+        self.assertEqual(entry['otherItemsNeeded'], [
+            {'name': 'Component', 'url': 'https://example.com/part?tag=author'},
+        ])
         self.assertEqual(entry['contributor'], 'Form creator')
         self.assertEqual(entry['category'], values['category'])
         self.assertEqual(entry['license'], 'MIT')
         self.assertEqual(entry['content_license'],
                          'MakerPanel may publish and archive the listing description, photos, and previews.')
+
+    def test_other_items_import_normalizes_fields_and_reapproval_clears_the_list(self):
+        text = ('- name: " Component "\n  url: https://example.com/part?tag=author&ref=panel\n'
+                '  quantity: 2\n  notes: " Check fit. "\n  when: {enabled: true}\n')
+        expected = [{'name': 'Component', 'url': 'https://example.com/part?tag=author&ref=panel',
+                     'quantity': 2, 'notes': 'Check fit.', 'when': {'enabled': True}}]
+        for value in (text, f'```yaml\n{text}```'):
+            with self.subTest(value=value):
+                self.approval['id'] += 1
+                self.run_import(issue(**{'Other items needed': value}))
+                self.assertEqual(self.entry()['otherItemsNeeded'], expected)
+        self.approval['id'] += 1
+        self.run_import(issue(**{'Other items needed': '_No response_'}))
+        self.assertEqual(self.entry()['otherItemsNeeded'], [])
+
+    def test_invalid_other_items_fail_before_publishing(self):
+        for value in ('- [', 'null', 'name: Component', '- name: Component',
+                      '- {name: Component, url: "javascript:alert(1)"}',
+                      '- {name: Component, url: "https://user:pass@example.com"}',
+                      '- {name: Component, url: "https://example.com", quantity: 0}',
+                      '- {name: Component, url: "https://example.com", notes: []}',
+                      '- {name: Component, url: "https://example.com", when: []}'):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(importer.SubmissionError, 'Other items needed'):
+                    self.run_import(issue(**{'Other items needed': value}))
+                self.assertEqual(json.loads(self.gallery.read_text(encoding='utf-8')), self.original)
+        self.downloads.assert_not_called()
 
     def test_reviewed_permission_does_not_need_current_template_wording(self):
         self.run_import(issue(**{'Publication permission': '- [x] MakerPanel may publish my listing.'}))

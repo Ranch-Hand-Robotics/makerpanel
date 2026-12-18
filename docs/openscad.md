@@ -31,6 +31,9 @@ and resets zoom.
 
 Some designs list **Other items needed** below the preview, with purchase links
 for components and hardware. An affiliate disclosure appears with those links.
+Contributed panels can supply the same list in the submission form's optional
+**Other items needed** field. Affiliate links are accepted; the panel author or
+Ranch Hand Robotics, LLC may receive compensation through affiliate links.
 Configuration-dependent items change with your selected parameters, such as
 the 6-, 15-, or 32-key Stream Deck module.
 Check the notes and quantities against your chosen configuration before buying.

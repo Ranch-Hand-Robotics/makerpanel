@@ -39,7 +39,7 @@ description: Customize open MakerPanel designs and download print-ready STL and 
   </form>
   <section id="other-items-needed" class="customizer-other-items" aria-labelledby="other-items-title" tabindex="0" hidden>
     <h2 id="other-items-title">Other items needed</h2>
-    <p class="affiliate-disclosure">Some links are affiliate links. Ranch Hand Robotics may earn a commission from purchases made through MakerPanel.tech, at no additional cost to you.</p>
+    <p class="affiliate-disclosure">Some links are affiliate links. The author of this panel or Ranch Hand Robotics, LLC may receive compensation through affiliate links, at no additional cost to you.</p>
     <ul id="other-items-list"></ul>
   </section>
   <section class="customizer-downloads" aria-label="Downloads and Cart">

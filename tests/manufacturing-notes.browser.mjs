@@ -116,6 +116,46 @@ test('customizer waits for a typing pause and manual updates cancel the pending 
   }
 });
 
+test('contributed panel purchase items show quantities, safe text and the shared affiliate disclosure', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../site/gallery.json', import.meta.url), 'utf8'));
+  const models = JSON.parse(await readFile(new URL('../site/generated/customizer/models.json', import.meta.url), 'utf8'));
+  const itemName = 'Component <img src=x onerror=alert(1)>';
+  const notes = 'Check fit <script>alert(1)</script>';
+  catalog.panels.push({
+    slug: 'contributed-items', title: 'Contributed panel', scadFile: 'docs/contrib/contributed-items/panel.scad',
+    source_repository: 'ranch-hand-robotics/makerpanel_contrib', issue_number: 1,
+    otherItemsNeeded: [{ name: itemName, url: 'https://example.com/part?tag=author&ref=panel',
+      quantity: 2, notes }],
+  });
+  models['contributed-items'] = models.mount_panel;
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage();
+    await page.route('http://makerpanel.test/**', async route => {
+      const pathname = new URL(route.request().url()).pathname;
+      if (pathname === '/gallery.json' || pathname === '/generated/customizer/models.json') {
+        await route.fulfill({ json: pathname === '/gallery.json' ? catalog : models });
+        return;
+      }
+      await serveSite(route);
+    });
+    await page.goto('http://makerpanel.test/customizer.html?panel=contributed-items');
+    await page.locator('#customizer-workspace:not([hidden])').waitFor({ timeout: 30000 });
+    const items = page.locator('#other-items-needed');
+    assert.equal(await items.isVisible(), true);
+    const link = items.getByRole('link', { name: itemName, exact: true });
+    assert.equal(await link.getAttribute('href'), 'https://example.com/part?tag=author&ref=panel');
+    assert.equal(await link.getAttribute('rel'), 'sponsored noopener noreferrer');
+    assert.match(await items.locator('li').textContent(), /Quantity: 2/);
+    assert.equal(await items.locator('small').textContent(), notes);
+    assert.equal(await items.locator('img, script').count(), 0);
+    assert.equal(await items.locator('.affiliate-disclosure').innerText(),
+      'Some links are affiliate links. The author of this panel or Ranch Hand Robotics, LLC may receive compensation through affiliate links, at no additional cost to you.');
+  } finally {
+    await browser.close();
+  }
+});
+
 test('fabrication warnings and explicit purchase lists appear without implicit hardware or format restrictions', async () => {
   const catalog = JSON.parse(await readFile(new URL('../site/gallery.json', import.meta.url), 'utf8'));
   const rail = catalog.panels.find(panel => panel.slug === 'rail_panel');
