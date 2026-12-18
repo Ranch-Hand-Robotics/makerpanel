@@ -21,13 +21,14 @@ faceplate, individual straight rail, or custom HP/U bridge.
 ## Customization
 
 - Set `rackWidthInches` to `10` or `19` for standard EIA rack mounting.
-  These faceplates use whole-U heights.
+  Align the bottom edge to a rack-unit boundary. At half-U heights, the
+  partial unit at the top has only the first EIA hole pair.
 - Select **Custom (HP)** (`rackWidthInches = 0`) and set `horizontalPitch`
   for a bridge width in whole HP (1 HP = 5.08 mm, minimum 12 HP).
   Custom bridges use MakerPanel M3 side holes inset 5.5 mm, rather than EIA
   rack holes. Below 1U there is one centered hole per side; at 1U and above
   there are four corner holes.
-- Set `verticalUnits` for a faceplate; custom bridges accept half-U steps
+- Set `verticalUnits` for a faceplate or custom bridge in half-U steps
   (0.5U = 22.225 mm). The specified U height is the overall outside height.
 - Set `verticalUnits = 0` for one straight, 11 mm-high rail with no side
   tabs. Its end holes are centered vertically. Position a second rail at the

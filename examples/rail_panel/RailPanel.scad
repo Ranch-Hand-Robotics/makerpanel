@@ -13,7 +13,7 @@ filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine
 rackWidthInches = 10; // [10:10 inch, 19:19 inch, 0:Custom (HP)]
 // Width for Custom (HP) bridges; ignored for standard racks
 horizontalPitch = 50; // [12:1:100]
-// 0 = single side rail; half-U steps are supported for custom bridges
+// 0 = single straight rail; otherwise use half-U steps
 verticalUnits = 1; // [0:0.5:8]
 
 
@@ -38,10 +38,8 @@ module rail_panel_2d() {
     assert(!is_custom_rack() ||
         (horizontalPitch >= 12 && horizontalPitch == floor(horizontalPitch)),
         "Custom bridge width must be a whole number of HP, at least 12 HP.");
-    assert(verticalUnits >= 0 &&
-        (is_custom_rack() ? verticalUnits * 2 == floor(verticalUnits * 2)
-            : verticalUnits == floor(verticalUnits)),
-        "Height must be nonnegative: whole U for standard racks, half U for custom bridges.");
+    assert(verticalUnits >= 0 && verticalUnits * 2 == floor(verticalUnits * 2),
+        "Height must be nonnegative in half-U steps.");
     assert(panelThickness > 0, "Panel thickness must be positive.");
     assert(
         part == "makerpanel" || part == "rail_panel_2d",

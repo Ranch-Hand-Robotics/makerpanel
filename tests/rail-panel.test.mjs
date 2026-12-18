@@ -110,14 +110,14 @@ test('custom bridges use exact HP/half-U dimensions and MakerPanel side holes', 
     }
 });
 
-test('standard faceplates keep EIA holes and reject non-whole-U heights', async () => {
+test('standard faceplates keep EIA holes and reject heights outside half-U steps', async () => {
     const m = mesh(await render({ rackWidthInches: 10, verticalUnits: 1 }));
     bounds(m, 254, 44.45);
     for (const x of [-118.2624, 118.2624])
         for (const y of [-15.875, 0, 15.875])
             assert.equal(m.inside(x, y), false);
     for (const settings of [
-        { rackWidthInches: 10, verticalUnits: 0.5 },
+        { rackWidthInches: 10, verticalUnits: 0.25 },
         { rackWidthInches: 0, horizontalPitch: 11 },
         { rackWidthInches: 0, horizontalPitch: 12.5 },
         { rackWidthInches: 0, verticalUnits: 0.25 },
@@ -126,5 +126,21 @@ test('standard faceplates keep EIA holes and reject non-whole-U heights', async 
         const result = await render(settings);
         assert.notEqual(result.status, 0);
         assert.match(result.logs.join('\n'), /ERROR: Assertion/);
+    }
+});
+
+test('half-U standard faceplates retain complete EIA slots without notching the top edge', async () => {
+    for (const [rackWidthInches, verticalUnits, holeC2C] of [[10, 0.5, 236.5248], [19, 2.5, 465.1248]]) {
+        const height = verticalUnits * 44.45;
+        const m = mesh(await render({ rackWidthInches, verticalUnits }));
+        bounds(m, rackWidthInches * 25.4, height);
+        for (const x of [-holeC2C/2, holeC2C/2]) {
+            for (let u = 0; u < Math.floor(verticalUnits); u++) {
+                for (const offset of [6.35, 22.225, 38.1])
+                    assert.equal(m.inside(x, -height/2 + u * 44.45 + offset), false);
+            }
+            assert.equal(m.inside(x, height/2 - 15.875), false, 'first slot of the final half-U');
+            assert.equal(m.inside(x, height/2 - 1), true, 'top edge above the last slot is solid');
+        }
     }
 });

@@ -101,10 +101,12 @@ module rack_mount_holes_2d(rack_u, hole_c2c, slot_len=8, hole_d=6.5) {
     // Per-U EIA vertical hole positions (from each U start)
     hole_offsets = [RACK_HOLE_EDGE_OFFSET, U/2, U - RACK_HOLE_EDGE_OFFSET];
 
-    for (u_idx = [0 : rack_u - 1]) {
+    for (u_idx = [0 : 1 : ceil(rack_u) - 1]) {
         for (offset = hole_offsets) {
             y = y_min + u_idx * U + offset;
-            rack_mount_hole_pair_2d(y, hole_c2c, slot_len, hole_d);
+            // A partial final U keeps only complete rack mounting slots.
+            if (y + hole_d/2 <= height/2)
+                rack_mount_hole_pair_2d(y, hole_c2c, slot_len, hole_d);
         }
     }
 }
