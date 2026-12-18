@@ -669,7 +669,7 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
     'The iframe must shrink again when the side-by-side layout returns');
   assert.equal(await frame.locator('#renderCanvas').isVisible(), true);
   assert.equal(await frame.locator('#svg-preview').isVisible(), false);
-  assert.equal(await frame.getByRole('button', { name: 'Download Parts', exact: true }).isEnabled(), true);
+  assert.equal(await frame.getByRole('button', { name: 'Download your design', exact: true }).isEnabled(), true);
   assert.equal(await frame.getByRole('button', { name: 'Download STL', exact: true }).count(), 0);
   assert.equal(await frame.locator('[name="part"] option:checked').textContent(), 'assembly');
   assert.equal(await frame.getByRole('spinbutton', { name: 'Object thickness (mm)', exact: true }).inputValue(), '8');
@@ -732,12 +732,32 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   if (artifacts) {
     await frame.locator('#customizer-workspace').screenshot({ path: resolve(artifacts, 'photo-fit-clamshell.png') });
   }
-  const save = async (name, customizer = frame) => {
+  const renderParts = async (customizer, tokens) => {
     const result = customizer.page().waitForEvent('download', { timeout: 110000 });
-    await customizer.getByRole('button', { name, exact: true }).click();
+    await customizer.getByRole('button', { name: 'Download your design', exact: true }).click();
     const download = await result;
     await ready(customizer);
-    return readFile(await download.path());
+    const zip = await JSZip.loadAsync(await readFile(await download.path()));
+    const { configuration } = JSON.parse(await zip.file('settings.json').async('string'));
+    const libraryFiles = Object.fromEntries(await Promise.all(Object.keys(zip.files)
+      .filter(name => /\.(scad|svg)$/.test(name)).map(async name => [`/workspace/${name}`, await zip.file(name).async('base64')])));
+    const files = new Map();
+    for (const token of tokens) {
+      const bytes = Buffer.from(await customizer.evaluate(async ({ configuration, libraryFiles, token }) => {
+        const result = await window.babylon_ros.convertOpenSCAD({
+          scadContent: '', filename: 'photo-fit.scad', input: '/workspace/photo-fit.scad', libraryFiles,
+          exportFormat: 'stl', timeout: 110000, parameterOverrides: { ...configuration, part: token },
+          openscadScriptUrl: window.__BABYLON_ROS_OPENSCAD_URL,
+        });
+        if (!result.success || !result.outputData) throw new Error(result.error || `Could not render ${token}`);
+        return Array.from(new Uint8Array(result.outputData));
+      }, { configuration, libraryFiles, token }));
+      const size = stlSize(bytes);
+      assert.ok(size[0] <= configuration.print_bed_width + 0.0001 &&
+        size[1] <= configuration.print_bed_depth + 0.0001, `${token} must fit the configured print bed`);
+      files.set(token, bytes);
+    }
+    return { files, svg: await zip.file('traced-object.svg').async('string') };
   };
   const archives = new Map();
   const saveSTL = async (customizer = frame) => {
@@ -747,39 +767,14 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
     const key = JSON.stringify(shape);
     let cached = archives.get(customizer);
     if (cached?.key !== key) {
-      const zip = await JSZip.loadAsync(await save('Download Parts', customizer));
       const expected = Number(configuration.verticalUnits) === 7
         ? ['makerpanel_0x0', 'makerpanel_0x1', 'bottom'] : ['makerpanel', 'bottom'];
-      assert.deepEqual(Object.keys(zip.files).filter(name => !zip.files[name].dir).sort(), [
-        'ATTRIBUTION.txt', 'parameters.json', 'README.txt', 'photo-fit.scad', 'traced-object.svg',
-        'photo-fit-clamshell.scad', 'photo-fit-tiles.scad', 'makerpanel/common.scad',
-        'makerpanel/panel.scad', 'makerpanel/rails.scad', 'makerpanel/joints.scad',
-        ...expected.map(name => `${name}.stl`),
-      ].sort(), 'Download Parts must include every printable part and the complete editable source, without assembly/debug STLs or the photograph');
-      const settings = JSON.parse(await zip.file('parameters.json').async('string'));
-      const savedDefaults = await customizer.evaluate(source => Object.fromEntries(
-        window.babylon_ros.parseOpenSCADCustomizer(source).variables.map(variable => [variable.name, variable.defaultValue])),
-      await zip.file('photo-fit.scad').async('string'));
-      assert.deepEqual(savedDefaults, settings.configuration,
-        'The SCAD customizer must open with exactly the settings used for the printed parts');
-      assert.deepEqual(settings.parts.map(part => part.token), expected);
-      assert.equal(settings.configuration.object_thickness, Number(configuration.object_thickness));
-      assert.equal(settings.configuration.top_mount_only, configuration.top_mount_only);
+      const { svg, files } = await renderParts(customizer, expected);
       assert.equal(await customizer.locator('[name="part"]').inputValue(), part,
-        'Exporting all parts must not change the preview selection');
-      assert.match(await zip.file('ATTRIBUTION.txt').async('string'), /Ranch Hand Robotics/);
-      const svg = await zip.file('traced-object.svg').async('string');
-      cached = { key, svg, files: await Promise.all(['makerpanel', 'bottom'].map(async name => {
-        const tiles = await Promise.all(settings.parts.filter(part => part.token === name || part.token.startsWith(`${name}_`))
-          .map(async part => {
-            const bytes = await zip.file(`${part.token}.stl`).async('nodebuffer');
-            const size = stlSize(bytes);
-            assert.ok(size[0] <= Number(configuration.print_bed_width) + 0.0001 &&
-              size[1] <= Number(configuration.print_bed_depth) + 0.0001, 'Every exported STL must fit the configured print bed');
-            return bytes;
-          }));
-        return [name, combinedStl(tiles)];
-      })) };
+        'Downloading the design must not change the preview selection');
+      cached = { key, svg, files: ['makerpanel', 'bottom'].map(name => [
+        name, combinedStl([...files].filter(([token]) => token === name || token.startsWith(`${name}_`)).map(([, bytes]) => bytes)),
+      ]) };
       archives.set(customizer, cached);
     }
     const selected = await customizer.locator('[name="part"] option:checked').textContent();
@@ -897,13 +892,11 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   }
   assert.equal(await frame.getByRole('textbox', { name: 'Device Name', exact: true }).count(), 0);
   assert.equal(await frame.getByRole('textbox', { name: 'Purchase Url', exact: true }).count(), 0);
-  assert.match(await frame.getByRole('link', { name: 'Share on MakerPanel.tech', exact: true }).getAttribute('title'),
-    /Panel Name and an optional purchase link.*Attach the ZIP.*manually/);
+  assert.match(await frame.locator('#photo-share-help').textContent(), /Design attachments.*wait for the upload/);
   await page.context().route('https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?*',
     route => route.fulfill({ contentType: 'text/html', body: '<title>Share panel issue</title>' }));
   const pendingIssue = page.waitForEvent('popup');
-  const pendingBundle = page.waitForEvent('download');
-  await frame.getByRole('link', { name: 'Share on MakerPanel.tech', exact: true }).click();
+  await frame.getByRole('link', { name: 'Share your design', exact: true }).click();
   const issuePage = await pendingIssue;
   await issuePage.waitForLoadState();
   const issue = new URL(issuePage.url());
@@ -918,6 +911,8 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   assert.equal(settings.part, 'assembly');
   assert.equal(settings.top_mount_only, true);
   assert.equal(settings.show_object, true);
+  const pendingBundle = page.waitForEvent('download');
+  await frame.getByRole('button', { name: 'Download your design', exact: true }).click();
   const zip = await JSZip.loadAsync(await readFile(await (await pendingBundle).path()));
   await ready();
   assert.ok(zip.file('traced-object.svg'));
@@ -1107,19 +1102,11 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   await captureCompact('photo-fit-dovetail-assembly.png');
   await selectPart('makerpanel', compactFrame);
   await captureCompact('photo-fit-dovetail-panel.png');
-  const tiledZip = await JSZip.loadAsync(await save('Download Parts', compactFrame));
-  const tiledNames = Object.keys(tiledZip.files).filter(name => name.endsWith('.stl')).sort();
-  assert.deepEqual(tiledNames, ['bottom_0x0.stl', 'bottom_1x0.stl', 'makerpanel_0x0.stl',
-    'makerpanel_0x1.stl', 'makerpanel_1x0.stl', 'makerpanel_1x1.stl']);
-  for (const name of tiledNames) {
-    const bytes = await tiledZip.file(name).async('nodebuffer');
-    const size = stlSize(bytes);
-    assert.ok(size[0] <= 100.0001 && size[1] <= 100.0001, `${name} must fit a 100 × 100 mm bed`);
+  const tiled = await renderParts(compactFrame, ['bottom_0x0', 'bottom_1x0', 'makerpanel_0x0',
+    'makerpanel_0x1', 'makerpanel_1x0', 'makerpanel_1x1']);
+  for (const bytes of tiled.files.values()) {
     assert.ok(stlBounds(bytes).min[2] >= -0.0001, 'Tiling must preserve above-only geometry');
   }
-  const tiledSettings = JSON.parse(await tiledZip.file('parameters.json').async('string'));
-  assert.deepEqual([tiledSettings.configuration.print_bed_width, tiledSettings.configuration.print_bed_depth], [100, 100]);
-  assert.equal(tiledSettings.parts.length, 6);
   if (artifacts) {
     await compactPage.locator('[name="tilt_angle"]').fill('0');
     await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
@@ -1282,17 +1269,22 @@ test('standalone photo feature downloads and shares editable projects without ga
     }
   };
   assert.equal(await page.getByRole('button', { name: 'Download traced SVG', exact: true }).count(), 0);
-  const partsDownload = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download Parts', exact: true }).click();
-  const parts = await JSZip.loadAsync(await readFile(await (await partsDownload).path()));
-  await ready();
-  await validateArchive(parts, ['makerpanel.stl', 'bottom.stl', 'parameters.json'], 'parameters.json');
-  const sharedDownload = page.waitForEvent('download'), popup = page.waitForEvent('popup');
-  await page.locator('#photo-share').click();
-  const shared = await JSZip.loadAsync(await readFile(await (await sharedDownload).path()));
+  assert.equal(await page.getByRole('button', { name: 'Download Parts', exact: true }).count(), 0);
+  assert.equal(await page.locator('#photo-share-help').evaluate(help =>
+    Boolean(help.compareDocumentPosition(document.querySelector('#photo-share')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+  const downloads = [];
+  page.on('download', download => downloads.push(download.suggestedFilename()));
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'Share your design', exact: true }).click();
   await (await popup).close();
+  assert.deepEqual(downloads, [], 'Sharing must not start a download.');
+  const designDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download your design', exact: true }).click();
+  const shared = await JSZip.loadAsync(await readFile(await (await designDownload).path()));
   await ready();
   await validateArchive(shared, ['settings.json', 'customizer-preset.json', 'svg-preview.png'], 'settings.json');
+  assert.deepEqual(downloads, ['makerpanel-photo-design.zip']);
+  assert.deepEqual(page.context().pages(), [page], 'Downloading must not open another tab.');
   assert.ok(assets.some(name => name.endsWith('/photo-fit-clamshell.scad')));
   assert.ok(assets.some(name => name.endsWith('/photo-fit-tiles.scad')));
   assert.ok(assets.every(name => !/fixed.monitor|examples/i.test(name)));

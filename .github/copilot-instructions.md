@@ -131,7 +131,7 @@ docs/contrib/{panel-name}/  ← Imported cover, entry SCAD and SVG
 ### Photo to Panel Downloads
 
 - Keep the traced SVG inside the ZIPs; do not add a separate SVG download button to the customizer. Do not include the original photo.
-- Sharing downloads the design ZIP and opens the prefilled GitHub form. Keep the manual step visible: attach the ZIP under **Design attachments** and wait for the upload before submitting. GitHub issue links cannot upload files.
+- **Download your design** saves the design ZIP; **Share your design** only opens the prefilled GitHub form. Keep the manual step visible: attach the ZIP under **Design attachments** and wait for the upload before submitting. GitHub issue links cannot upload files.
 
 ## Architecture Rationale
 

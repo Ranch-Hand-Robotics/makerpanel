@@ -54,12 +54,15 @@ description: Customize open MakerPanel designs and download print-ready STL and 
       <button class="button button-dark" id="download-zip" type="button">Render &amp; download ZIP</button>
       <p id="standard-download-help">No account, payment, or server rendering. Each selected part is rendered with OpenSCAD WASM and zipped on your device. Complex parts may take several minutes.</p>
       <section id="photo-downloads" hidden>
-        <p>The standalone photo-fit clamshell uses your traced SVG as its cavity. Measure <strong>Object thickness</strong> and set <strong>Upper lip overlap</strong> to a clear bezel area. HP and U start at the next whole sizes that fit the shell, retainer and rail strips. Enable <strong>Above MakerPanel only</strong> to keep the assembled back flush at Z=0, with screws from underneath into blind pilots and closed mounting-boss tops. Choose screws that cannot bottom out in the 6 mm pilots. <strong>Show traced object</strong> adds a translucent debug reference, never printable geometry. <strong>Print bed size</strong> defaults to 300 × 300 mm; oversized parts split automatically with integral sliding dovetails. <strong>Download Parts</strong> includes every nonempty tile as a separate STL, editable OpenSCAD with your current settings already set, the traced SVG, required libraries, and attribution. Assembly and debug views are excluded from the STLs. See <a href="photo-fit-troubleshooting.html#printing-and-joining-oversized-parts" target="_blank" rel="noopener noreferrer">printing and joining guidance</a> before fabrication.</p>
+        <p>The photo-fit clamshell uses your traced SVG as its cavity. Measure <strong>Object thickness</strong> and set <strong>Upper lip overlap</strong> so it clears the controls. <strong>Above MakerPanel only</strong> keeps the assembled back flush, with screws from underneath. Choose screws that cannot bottom out in the 6 mm pilots. <strong>Show traced object</strong> is a preview only. See the <a href="photo-fit-troubleshooting.html#printing-and-joining-oversized-parts" target="_blank" rel="noopener noreferrer">printing and joining guidance</a> for exporting parts and tiles in desktop OpenSCAD.</p>
+        <p>The design ZIP includes editable OpenSCAD with your current settings, the traced SVG, a preview, libraries, and attribution. It does not include STLs or your original photo.</p>
         <div class="customizer-actions">
-          <button id="photo-download-parts" class="button button-dark" type="button">Download Parts</button>
+          <button id="photo-download-design" class="button button-dark" type="button">Download your design</button>
         </div>
-        <a id="photo-share" class="button button-dark" href="https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml" target="_blank" rel="noopener noreferrer" aria-describedby="photo-share-help">Download design ZIP &amp; open GitHub submission</a>
-        <p id="photo-share-help">The ZIP is not uploaded automatically. In the GitHub form, drag <code>makerpanel-photo-design.zip</code> from your Downloads into <strong>Design attachments</strong> and wait for the upload to finish before submitting. The ZIP does not include your original photo.</p>
+        <p id="photo-share-help">To share, download your design first. Then open the prefilled GitHub form, attach <code>makerpanel-photo-design.zip</code> under <strong>Design attachments</strong>, and wait for the upload to finish before submitting.</p>
+        <div class="customizer-actions">
+          <a id="photo-share" class="button button-dark" href="https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml" target="_blank" rel="noopener noreferrer" aria-describedby="photo-share-help">Share your design</a>
+        </div>
       </section>
     </fieldset>
   </section>

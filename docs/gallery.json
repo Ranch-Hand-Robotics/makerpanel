@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T06:04:54Z",
+  "updated_at": "2026-12-18T06:53:14Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
       "title": "Articulated Monitor Panel",
-      "category": "Visual Feedback",
+      "category": "Monitor",
       "horizontalPitch": 35.0,
       "verticalUnits": 2.0,
       "contributor": "Ranch Hand Robotics",
@@ -43,12 +43,12 @@
       "scadAssets": [
         "monitor.brace_2d.svg"
       ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-18T06:53:14Z"
     },
     {
       "slug": "fixed_monitor_panel",
       "title": "Fixed Monitor Panel",
-      "category": "Visual Feedback",
+      "category": "Monitor",
       "horizontalPitch": 55,
       "verticalUnits": 4,
       "contributor": "Ranch Hand Robotics",
@@ -85,12 +85,12 @@
         "makerpanel",
         "bottom"
       ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-18T06:53:14Z"
     },
     {
       "slug": "generic_keyboard_panel",
       "title": "Generic Keyboard Panel",
-      "category": "Input",
+      "category": "Keyboard",
       "horizontalPitch": 66,
       "verticalUnits": 3.5,
       "contributor": "Ranch Hand Robotics",
@@ -117,7 +117,7 @@
         "makerpanel",
         "bottom"
       ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-18T06:53:14Z"
     },
     {
       "slug": "grid_plate",
@@ -141,7 +141,7 @@
     {
       "slug": "iris_keyboard",
       "title": "Iris Keyboard Panel",
-      "category": "Input",
+      "category": "Keyboard",
       "horizontalPitch": 35,
       "verticalUnits": 4,
       "contributor": "Ranch Hand Robotics",
@@ -177,7 +177,7 @@
       "scadAssets": [
         "IrisCutout.svg"
       ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-18T06:53:14Z"
     },
     {
       "slug": "joystick",
@@ -504,7 +504,7 @@
     {
       "slug": "prime79_panel",
       "title": "Prime79 Keyboard Panel",
-      "category": "Input",
+      "category": "Keyboard",
       "horizontalPitch": 70.0,
       "verticalUnits": 4.0,
       "contributor": "Ranch Hand Robotics",
@@ -537,7 +537,7 @@
         "makerpanel",
         "prime79_keyboard_laser"
       ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-18T06:53:14Z"
     },
     {
       "slug": "Antenna",

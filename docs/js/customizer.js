@@ -1,7 +1,7 @@
 import { controlBoxExportParts, customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
 import { safeUrl, manufacturingNote } from './gallery-data.mjs';
 import { photoProjectBundle, photoProjectKey, photoSourceFiles, sharePanelUrl } from './photo-fit-project.mjs';
-import { photoExportParts, planPrint } from './photo-fit-scad.mjs';
+import { planPrint } from './photo-fit-scad.mjs';
 
 const status = document.querySelector('#customizer-status');
 const form = document.querySelector('#customizer-form');
@@ -143,10 +143,7 @@ function populateParts() {
   const text = manufacturingNote(panel);
   note.querySelector('span').textContent = text;
   note.hidden = !text;
-  const tokens = photoProject
-    ? defaults.find(variable => variable.name === 'part')?.options?.map(option => String(option.value))
-    : panel.scadParts?.length ? panel.scadParts : [''];
-  if (!tokens?.length) throw new Error('The design has no printable part options.');
+  const tokens = panel.scadParts?.length ? panel.scadParts : [''];
   for (const token of tokens) {
     const row = element('div');
     row.className = 'customizer-part';
@@ -357,7 +354,7 @@ async function run(action) {
     }
     if (downloadProgress.open) {
       downloadProgress.close();
-      document.querySelector(photoProject ? '#photo-download-parts' : '#download-zip').focus();
+      document.querySelector('#download-zip').focus();
     }
   }
 }
@@ -367,14 +364,10 @@ async function downloadZip() {
   let parts = partRows.filter(row => row.checkbox.checked)
     .map(row => ({ token: row.token, format: row.format.value }));
   if (panel.slug === 'makerstack_control_box') parts = controlBoxExportParts(parts, values);
-  if (photoProject) parts = photoExportParts(parts, photoProject.outline, values);
   if (!parts.length) throw new Error('Select at least one part to download.');
   downloadProgressMessage.textContent = 'Starting OpenSCAD...';
   downloadProgress.showModal();
   const zip = new window.JSZip();
-  if (photoProject) {
-    for (const [name, content] of Object.entries(photoSourceFiles(bundle, values))) zip.file(name, content);
-  }
   const blob = await exportParts({
     parts, configuration: values, notices: bundle.notices, convert, zip,
     onProgress: message => {
@@ -390,8 +383,7 @@ async function downloadZip() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  report(photoProject ? 'ZIP ready: printable parts, editable OpenSCAD and traced SVG saved with your settings.'
-    : `ZIP ready: ${parts.length} part${parts.length === 1 ? '' : 's'} rendered on your device.`);
+  report(`ZIP ready: ${parts.length} part${parts.length === 1 ? '' : 's'} rendered on your device.`);
 }
 
 function downloadBlob(blob, filename) {
@@ -425,7 +417,8 @@ async function svgPreview() {
   }
 }
 
-async function sharePhoto(values) {
+async function downloadPhotoDesign() {
+  const values = configuration();
   report('Preparing the SVG and PNG preview bundle...');
   const zip = new window.JSZip();
   const sources = photoSourceFiles(bundle, values);
@@ -437,10 +430,10 @@ async function sharePhoto(values) {
     parameterSets: { 'Shared panel': Object.fromEntries(Object.entries(values).map(([name, value]) => [name, String(value)])) },
   }, null, 2));
   zip.file('ATTRIBUTION.txt', bundle.notices);
-  zip.file('README.txt', `${sources['README.txt']}\nsettings.json records the browser settings; customizer-preset.json also provides an optional Shared panel preset.\nEnter Panel Name and an optional purchase link in the Submit a Panel Design GitHub issue form. State the creator and design license, and confirm publication permission.\nsvg-preview.png is a reference trace of the SVG, not the original photo or an automatic gallery cover.\nAttach this ZIP to the issue for maintainer review. You may attach svg-preview.png under Design attachments as a reference. Supply a finished-panel Cover image if desired; otherwise CI renders the OpenSCAD assembly from the ZIP. GitHub new-issue links cannot upload files automatically.\n`);
+  zip.file('README.txt', `${sources['README.txt']}\nsettings.json records the browser settings; customizer-preset.json also provides an optional Shared panel preset.\nEnter Panel Name and an optional purchase link in the Submit a Panel Design GitHub issue form. State the creator and design license, and confirm publication permission.\nsvg-preview.png is a reference trace of the SVG, not the original photo or an automatic gallery cover.\nAttach this ZIP to the issue for maintainer review. You may attach svg-preview.png under Design attachments as a reference. Supply a finished-panel Cover image if desired; otherwise the importer renders the OpenSCAD assembly from the ZIP. GitHub new-issue links cannot upload files automatically.\n`);
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
   downloadBlob(blob, 'makerpanel-photo-design.zip');
-  report('ZIP download started. In GitHub, attach makerpanel-photo-design.zip under Design attachments and wait for the upload before submitting.');
+  report('Design ZIP download started.');
 }
 
 async function loadPhotoDesign(id) {
@@ -467,16 +460,14 @@ async function loadPhotoDesign(id) {
     document.getElementById(id).hidden = true;
   }
   document.querySelector('#photo-downloads').hidden = false;
-  document.querySelector('#photo-download-parts').addEventListener('click', () => void run(downloadZip));
+  document.querySelector('#photo-download-design').addEventListener('click', () => void run(downloadPhotoDesign));
   document.querySelector('#photo-share').addEventListener('click', event => {
     if (busy) {
       event.preventDefault();
       return;
     }
     try {
-      const values = configuration();
-      event.currentTarget.href = sharePanelUrl(values);
-      void run(() => sharePhoto(values));
+      event.currentTarget.href = sharePanelUrl(configuration());
     } catch (error) {
       event.preventDefault();
       console.error('MakerPanel sharing:', error);
@@ -514,7 +505,10 @@ async function initialize() {
     defaults = customizerVariables(parsed.variables, text);
     populateParameters(defaults);
     populateOtherItems(configuration());
-    populateParts();
+    if (!photoProject) {
+      populateParts();
+      document.querySelector('#download-zip').addEventListener('click', () => void run(downloadZip));
+    }
     document.querySelector('#customizer-workspace').hidden = false;
     createPreview();
     controls.addEventListener('input', () => {
@@ -526,7 +520,6 @@ async function initialize() {
       event.preventDefault();
       void run(updatePreview);
     });
-    document.querySelector('#download-zip').addEventListener('click', () => void run(downloadZip));
     document.querySelector('#reset-parameters').addEventListener('click', () => {
       populateParameters(defaults);
       void run(updatePreview);
