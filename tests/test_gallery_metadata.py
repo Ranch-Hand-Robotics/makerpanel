@@ -321,7 +321,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             self.assertNotIn('monitor_panel', entries)
             fixed = entries['fixed_monitor_panel']
             self.assertEqual(fixed['title'], 'Fixed Monitor Panel')
-            self.assertEqual(fixed['category'], 'Visual Feedback')
+            self.assertEqual(fixed['category'], 'Monitor')
             self.assertEqual(fixed['horizontalPitch'], 55)
             self.assertEqual(fixed['verticalUnits'], 4)
             self.assertEqual(fixed['scadFile'],
@@ -329,7 +329,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             self.assertEqual(fixed['scadParts'], ['assembly', 'makerpanel', 'bottom'])
             keyboard = entries['generic_keyboard_panel']
             self.assertEqual(keyboard['title'], 'Generic Keyboard Panel')
-            self.assertEqual(keyboard['category'], 'Input')
+            self.assertEqual(keyboard['category'], 'Keyboard')
             self.assertEqual(keyboard['horizontalPitch'], 66)
             self.assertEqual(keyboard['verticalUnits'], 3.5)
             self.assertEqual(keyboard['scadFile'],
