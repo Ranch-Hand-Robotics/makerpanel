@@ -154,20 +154,20 @@ so the bosses and rear retainer remain clear of the rails. Print the updated
 shell and retainer together, and choose screw lengths that cannot break through
 the blind roofs.
 
-**Download Parts** exports one STL per nonempty tile, such as
-`makerpanel_0x0.stl`, plus the settings and attribution. Indices are zero-based
-X/Y positions in the assembled part. Empty cells inside the object opening are
-omitted. Each STL retains its assembly coordinates; center and place it on the
-bed in your slicer.
-
-The ZIP also contains `photo-fit.scad` with your current customizer settings
+**Download your design** saves a ZIP containing `photo-fit.scad` with your current customizer settings
 already set, `traced-object.svg`, and the SCAD dependencies. Extract the whole
 ZIP before opening `photo-fit.scad` in desktop OpenSCAD; keep the accompanying
-files and `makerpanel` folder together. You can edit the traced SVG in a vector
+files and `makerpanel` folder together. To export an STL, set `part` to `makerpanel`
+or `bottom`, render, then export. For oversized parts, set `part` in the SCAD
+source to each nonempty tile, such as `makerpanel_0x0` or `bottom_0x1`, and export
+each separately. Tile indices are zero-based X/Y positions. Each STL retains
+its assembly coordinates; center and place it on the bed in your slicer.
+
+You can edit the traced SVG in a vector
 editor, preserving its millimeter canvas size. If changing the overall outline
 dimensions, also update `outline_width`/`outline_height`
 dimensions in the SCAD source and recheck fit. The original photograph is never
-included. The sharing ZIP includes the same configured source files.
+included. Attach this same ZIP when sharing your design.
 The geometry belongs to the Photo to panel feature: `photo-fit-clamshell.scad`
 and `photo-fit-tiles.scad` use the shared MakerPanel libraries, not a gallery
 example or monitor preset.
