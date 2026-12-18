@@ -63,7 +63,7 @@ const models = {};
 const filamentColors = filamentPalette(inputs.get('makerpanel/common.scad').toString('utf8'));
 for (const panel of catalog.panels) {
   if (!panel.scadFile || /^https?:/i.test(panel.scadFile)) continue;
-  if (!/^[a-z0-9_-]+$/i.test(panel.slug)) throw new Error(`Invalid model slug: ${panel.slug}`);
+  if (!/^[\p{L}\p{N}_-]+$/u.test(panel.slug)) throw new Error(`Invalid model slug: ${panel.slug}`);
   const bundle = modelFiles(panel.scadFile, inputs);
   bundle.filamentColors = filamentColors;
   bundle.notices = modelNotices(panel, bundle, documents);

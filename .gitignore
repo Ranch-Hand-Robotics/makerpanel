@@ -31,6 +31,9 @@ Thumbs.db
 **/*.svg
 **/*.glb
 
+# Imported outlines are source assets for the customizer.
+!docs/contrib/**/*.svg
+
 # Hand-authored website artwork, not generated CAD exports.
 !docs/images/mark.svg
 !theme/assembly.svg

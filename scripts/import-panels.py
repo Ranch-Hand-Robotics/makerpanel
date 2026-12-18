@@ -16,7 +16,7 @@ import sys
 import tempfile
 import unicodedata
 import zipfile
-from urllib.parse import unquote, urlencode, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -254,7 +254,7 @@ def cover_attachment(fields, attachments):
     return image
 
 
-def contribution_folder(title, taken):
+def contribution_slug(title, taken):
     normalized = unicodedata.normalize('NFC', title.lower())
     name = re.sub(r'[\W_]+', '-', normalized).strip('-')[:50].rstrip('-') or 'panel'
     if re.fullmatch(r'con|prn|aux|nul|(?:com|lpt)[1-9\u00b9\u00b2\u00b3]', name):
@@ -269,6 +269,8 @@ def contribution_folder(title, taken):
 
 def verify_import(entry, root):
     files = [root / 'docs' / entry['thumbnail']]
+    if entry.get('thumbnailDark'):
+        files.append(root / 'docs' / entry['thumbnailDark'])
     if entry.get('scadFile'):
         files.append(root / entry['scadFile'])
         files.extend(root / path for path in entry.get('scadAssets', []))
@@ -299,10 +301,11 @@ def import_issues(issues, root, scanner=None):
     if not isinstance(payload, dict) or not isinstance(payload.get('panels'), list):
         raise ValueError('docs/gallery.json must contain a panels list.')
     entries = payload['panels']
-    taken = {entry['contrib_folder'].casefold() for entry in entries if entry.get('contrib_folder')}
+    taken = {entry['slug'].casefold() for entry in entries if entry.get('slug')}
     contrib = root / 'docs/contrib'
-    if contrib.exists():
-        taken.update(path.name.casefold() for path in contrib.iterdir())
+    for directory in (contrib, root / 'examples'):
+        if directory.exists():
+            taken.update(path.name.casefold() for path in directory.iterdir())
     selected, obsolete = [], []
     reused = False
     cache = root / '.cache' / 'thumbnails'
@@ -316,13 +319,9 @@ def import_issues(issues, root, scanner=None):
                     or APPROVAL_LABEL not in labels or BLOCKING_LABELS & labels):
                 raise ValueError(f'Issue {issue["number"]} is not an approved panel issue.')
             number = issue['number']
-            slug = f'contrib-{number}'
-            if (root / 'examples' / slug).exists():
-                raise ValueError(f'Example slug collision: {slug}')
-            previous = next((entry for entry in entries if entry.get('slug') == slug), {})
-            if previous and (previous.get('source_repository') != SOURCE_REPOSITORY
-                             or previous.get('issue_number') != number):
-                raise ValueError(f'Gallery slug collision: {slug}')
+            previous = next((entry for entry in entries
+                             if entry.get('source_repository') == SOURCE_REPOSITORY
+                             and entry.get('issue_number') == number), {})
             events = api_list(f'issues/{number}/events')
             approvals = [
                 event for event in events
@@ -356,8 +355,8 @@ def import_issues(issues, root, scanner=None):
             source_updated_at = previous['updated_at'] if previous.get('approval_id') == approval['id'] else issue['updated_at']
             revision = submission_digest(issue, comments, approval['id'], source_updated_at)
             metadata = panel_metadata(fields)
-            folder = previous.get('contrib_folder') or contribution_folder(metadata['title'], taken)
-            panel_relative = Path('docs/contrib') / folder
+            slug = previous['slug'] if previous else contribution_slug(metadata['title'], taken)
+            panel_relative = Path('docs/contrib') / slug
             staged_panel = published / panel_relative
             staged_panel.mkdir(parents=True)
             workspace = staging / slug
@@ -368,7 +367,6 @@ def import_issues(issues, root, scanner=None):
             source_url = f'https://github.com/{SOURCE_REPOSITORY}/issues/{number}'
             entry = {
                 **previous, **metadata, 'slug': slug,
-                'contrib_folder': folder,
                 'contributor': first_field(fields, 'Creator / rights holder') or issue['user']['login'],
                 'submitted_by': issue['user']['login'],
                 'panel_url': source_url,
@@ -379,7 +377,8 @@ def import_issues(issues, root, scanner=None):
                 'approval_id': approval['id'],
                 'updated_at': source_updated_at,
             }
-            for key in ('cover_revision', 'cover_sha256', 'scadFile', 'scadAssets'):
+            for key in ('cover_revision', 'cover_sha256', 'scadFile', 'scadAssets',
+                        'thumbnailParameters', 'thumbnailDark'):
                 entry.pop(key, None)
             model, parameters = prepare_source(fields, attachments, workspace, workspace / 'extract',
                                                required=image is None)
@@ -390,16 +389,23 @@ def import_issues(issues, root, scanner=None):
                     entry['scadAssets'] = [(panel_relative / 'outline.svg').as_posix()]
             if image:
                 thumbnail = Path(os.path.relpath(workspace / image['file'], root / 'docs')).as_posix()
-                png = render_cover({'slug': slug, 'thumbnail': thumbnail}, root, workspace / 'image')
+                covers = render_cover({'slug': slug, 'thumbnail': thumbnail}, root, workspace / 'image')
             else:
                 print(f'Rendering OpenSCAD cover for issue {number}.', flush=True)
-                png = render_cover({
+                if parameters:
+                    entry['thumbnailParameters'] = parameters
+                covers = render_cover({
                     'slug': slug, 'thumbnail': '',
                     'scadFile': (staged_panel / 'panel.scad').relative_to(root).as_posix(),
                     'thumbnailParameters': parameters,
                 }, root, workspace / 'render', input_dir=staged_panel)
-            shutil.copyfile(png, staged_panel / 'cover.png')
+                entry['thumbnailDark'] = (panel_relative.relative_to('docs') / 'cover-dark.png').as_posix()
+                shutil.copyfile(covers['dark'], staged_panel / 'cover-dark.png')
+            shutil.copyfile(covers['light'], staged_panel / 'cover.png')
             if previous.get('thumbnail', '').startswith('contrib/'):
+                dark_cover = root / panel_relative / 'cover-dark.png'
+                if previous.get('thumbnailDark') and not entry.get('thumbnailDark') and dark_cover.is_file():
+                    obsolete.append(dark_cover)
                 old_model_files = {previous.get('scadFile'), *previous.get('scadAssets', [])}
                 for name in ('panel.scad', 'outline.svg'):
                     if ((panel_relative / name).as_posix() in old_model_files
@@ -410,7 +416,7 @@ def import_issues(issues, root, scanner=None):
             else:
                 entries.append(entry)
             selected.append(entry)
-            print(f'Prepared: {SOURCE_REPOSITORY}#{number} -> {slug}')
+            print(f'Prepared: {SOURCE_REPOSITORY}#{number} -> {quote(slug)}')
         if scanner and reused:
             scan_imports(gallery_path, contrib, scanner)
         if published.exists():
@@ -627,10 +633,13 @@ def render_cover(panel, root, workspace, *, input_dir=None):
                     raise SubmissionError(reason) from None
         raise
     rendered = json.loads((output / 'manifest.json').read_text(encoding='utf-8'))['panels'][panel['slug']]
-    png = (root / 'docs' / rendered['light']).resolve()
-    if not png.is_relative_to(output) or png.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
-        raise ValueError(f'Renderer did not produce a PNG cover for {panel["slug"]}')
-    return png
+    covers = {}
+    for theme in ('light', 'dark') if input_dir is not None else ('light',):
+        png = (root / 'docs' / rendered[theme]).resolve()
+        if not png.is_relative_to(output) or png.read_bytes()[:8] != b'\x89PNG\r\n\x1a\n':
+            raise ValueError(f'Renderer did not produce a {theme} PNG cover for {panel["slug"]}')
+        covers[theme] = png
+    return covers
 
 
 def scan_imports(gallery, assets, scanner='gitleaks'):

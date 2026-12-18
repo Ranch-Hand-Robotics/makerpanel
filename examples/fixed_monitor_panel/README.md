@@ -1,6 +1,6 @@
 ---
 title: Fixed Monitor Panel
-category: Visual Feedback
+category: Monitor
 horizontalPitch: 55
 verticalUnits: 4
 description: >-

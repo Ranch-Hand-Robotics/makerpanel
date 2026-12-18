@@ -1,6 +1,6 @@
 ---
 title: Articulated Monitor Panel
-category: Visual Feedback
+category: Monitor
 description: >-
   Articulated monitor support with pivoting braces, paired hook racks,
   a folding VESA plate, and IsoGrid panel skins.

@@ -24,8 +24,9 @@ Review the design, licenses and the terms the submitter checked. The importer
 checks the box, not the exact wording. Remove blocking labels
 (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last.
 After a title, body, or comment edit, review the issue and remove and re-add `approved`.
-Finalize the panel name first: it names the contribution folder. A duplicate
-gets a suffix such as `keyboard-panel-2`.
+Finalize the panel name first: its sanitized form is the stable gallery ID,
+contribution folder, and customizer URL parameter. A duplicate gets a suffix
+such as `keyboard-panel-2`.
 
 ```bash
 npm run panels:import                 # Import all approved submissions
@@ -34,7 +35,9 @@ npm run panels:import -- --issue 42    # Or import one
 
 The command writes the gallery entry and `docs/contrib/<panel-name>/cover.png`,
 plus the processed top-level SCAD and its SVG when supplied. Original uploads
-stay on the issue. The web customizer uses the shared MakerPanel libraries
+stay on the issue. For covers rendered from SCAD, the importer also saves
+`cover-dark.png` so the gallery can switch themes without rebuilding thumbnails.
+The web customizer uses the shared MakerPanel libraries
 from the site build, not copies bundled in the ZIP. Cover-only listings link to
 the issue. The command then closes unchanged issues through `gh`. It does not
 stage, commit, push, or roll back files.

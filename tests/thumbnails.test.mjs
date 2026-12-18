@@ -5,10 +5,15 @@ import { containedPath, sourceFor, overrideArgs } from '../scripts/thumbnails/li
 import { thumbnailVariants } from '../docs/js/gallery-thumbnails.mjs';
 
 test('explicit and uploaded images take priority over CAD', () => {
-  const panel = { thumbnail: 'panels/test/images/thumb.png', scadFile: 'model.scad' };
+  const panel = { thumbnail: 'panels/test/images/thumb.png', thumbnail_source: 'uploaded', scadFile: 'model.scad' };
   assert.deepEqual(sourceFor(panel), { type: 'image', path: 'docs/panels/test/images/thumb.png' });
   assert.deepEqual(sourceFor(panel, { image: 'photo.jpg' }), { type: 'image', path: 'photo.jpg' });
   assert.equal(sourceFor({ thumbnail: 'https://example.com/photo.png' }).type, 'remote');
+});
+test('SCAD-generated covers use geometry for theme variants instead of recoloring the saved image', () => {
+  const panel = { thumbnail: 'contrib/test/cover.png', thumbnail_source: 'openscad', scadFile: 'model.scad' };
+  assert.deepEqual(sourceFor(panel), { type: 'scad', path: 'model.scad' });
+  assert.deepEqual(sourceFor(panel, { image: 'photo.jpg' }), { type: 'image', path: 'photo.jpg' });
 });
 test('brand placeholders and old generated thumbnails fall back to CAD', () => {
   for (const thumbnail of ['', 'images/makerpanel.png', 'images/panels/generated/test.png']) {
@@ -46,4 +51,10 @@ test('gallery prefers paired variants but tolerates absent generated output', ()
   assert.equal(thumbnailVariants({ thumbnail: 'images/makerpanel.png' }, {}), null);
   assert.deepEqual(thumbnailVariants(panel, { panels: { test: { light: 'l.png' } } }),
     { light: 'photo.png', dark: 'photo.png' });
+});
+test('imported theme covers work without a manifest and override a stale manifest', () => {
+  const panel = { slug: 'test', thumbnail: 'contrib/test/cover.png', thumbnailDark: 'contrib/test/cover-dark.png' };
+  const expected = { light: panel.thumbnail, dark: panel.thumbnailDark };
+  assert.deepEqual(thumbnailVariants(panel, {}), expected);
+  assert.deepEqual(thumbnailVariants(panel, { panels: { test: { light: 'old-light.png', dark: 'old-dark.png' } } }), expected);
 });

@@ -1,6 +1,6 @@
 ---
 title: Generic Keyboard Panel
-category: Input
+category: Keyboard
 horizontalPitch: 66
 verticalUnits: 3.5
 description: >-

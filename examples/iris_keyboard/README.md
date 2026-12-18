@@ -1,6 +1,6 @@
 ---
 title: Iris Keyboard Panel
-category: Input
+category: Keyboard
 description: >-
   Panel for an Iris split keyboard.
 otherItemsNeeded:

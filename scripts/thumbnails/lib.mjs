@@ -17,14 +17,18 @@ export function isPlaceholder(value = '') {
 
 export function sourceFor(panel, override = {}) {
   if (override.image) return { type: 'image', path: override.image };
+  const scadFile = override.scadFile || panel.scadFile;
+  if (panel.thumbnail_source === 'openscad' && scadFile) {
+    return { type: 'scad', path: scadFile };
+  }
   if (!isPlaceholder(panel.thumbnail) && !panel.thumbnail.includes('/generated/')) {
     if (/^https?:\/\//i.test(panel.thumbnail)) return { type: 'remote', path: panel.thumbnail };
     return { type: 'image', path: `docs/${panel.thumbnail}` };
   }
-  if (panel.source_repository && !panel.thumbnail && !panel.scadFile && !override.scadFile) {
+  if (panel.source_repository && !panel.thumbnail && !scadFile) {
     return { type: 'placeholder' };
   }
-  return { type: 'scad', path: override.scadFile || panel.scadFile };
+  return { type: 'scad', path: scadFile };
 }
 
 export function overrideArgs(parameters = {}) {

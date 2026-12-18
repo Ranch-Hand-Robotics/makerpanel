@@ -235,8 +235,8 @@ test('a contribution opens in the customizer with its SVG and canonical librarie
     'makerpanel/panel.scad': '// Canonical source',
   }).map(([name, text]) => [name, Buffer.from(text)]));
   const bundle = modelFiles(scadFile, inputs);
-  assert.equal(customizerUrl({ slug: 'contrib-1', scadFile }, 'https://example.org/gallery.html'),
-    'https://example.org/customizer.html?panel=contrib-1');
+  assert.equal(customizerUrl({ slug: 'keyboard', scadFile }, 'https://example.org/gallery.html'),
+    'https://example.org/customizer.html?panel=keyboard');
   assert.deepEqual(Object.keys(bundle.files).sort(), [
     '/workspace/docs/contrib/keyboard/outline.svg',
     '/workspace/docs/contrib/keyboard/panel.scad',

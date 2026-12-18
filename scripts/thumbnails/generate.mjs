@@ -133,7 +133,18 @@ try {
   for (const panel of panels) {
     let page;
     try {
-      if (!/^[a-z0-9_-]+$/i.test(panel.slug)) throw new Error('Invalid panel slug');
+      if (!/^[\p{L}\p{N}_-]+$/u.test(panel.slug)) throw new Error('Invalid panel slug');
+      if (panel.thumbnailDark) {
+        for (const thumbnail of [panel.thumbnail, panel.thumbnailDark]) {
+          if (typeof thumbnail !== 'string' || !thumbnail) throw new Error('Expected both theme covers');
+          const file = containedPath(root, path.join('docs', thumbnail));
+          containedPath(root, path.relative(root, await realpath(file)));
+          if (!await exists(file)) throw new Error(`Missing theme cover: ${thumbnail}`);
+        }
+        delete manifest.panels[panel.slug];
+        report.push({ slug: panel.slug, status: 'imported-theme-covers' });
+        continue;
+      }
       const override = { ...(config.panels[panel.slug] || {}) };
       if (panel.thumbnailParameters) override.parameters = { ...override.parameters, ...panel.thumbnailParameters };
       if (override.module && !/^[A-Za-z_][\w]*$/.test(override.module)) {
