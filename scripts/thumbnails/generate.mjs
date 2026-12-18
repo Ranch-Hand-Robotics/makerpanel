@@ -62,7 +62,9 @@ async function collect(dir) {
     }
   }
 }
-for (const folder of ['makerpanel', 'examples', 'docs/panels']) await collect(path.join(root, folder));
+for (const folder of ['makerpanel', 'examples', 'features/photo-fit', 'docs/panels', 'docs/contrib']) {
+  await collect(path.join(root, folder));
+}
 if (options['input-dir']) {
   await collect(containedPath(root, path.relative(root, path.resolve(root, options['input-dir']))));
 }

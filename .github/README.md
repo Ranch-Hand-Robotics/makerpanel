@@ -17,12 +17,13 @@ npm run thumbnails:setup
 ## Import contributions
 
 The [makerpanel_contrib](https://github.com/ranch-hand-robotics/makerpanel_contrib)
-checkout defaults to `../makerpanel_contrib`; override with `--contrib <path>`.
-Keep that checkout current: the importer reads the publication checkbox from its submission form.
-To opt in to secret scanning, pass `--scanner <path>` or set `GITLEAKS_BIN` to a Gitleaks 8.30.1 executable.
+checkout is not needed. To opt in to secret scanning, pass `--scanner <path>`
+or set `GITLEAKS_BIN` to a Gitleaks 8.30.1 executable.
 
-Review the design, licenses and publication permission. Remove blocking labels
+Review the design, licenses and the terms the submitter checked. The importer
+checks the box, not the exact wording. Remove blocking labels
 (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last.
+After a title, body, or comment edit, review the issue and remove and re-add `approved`.
 Finalize the panel name first: it names the contribution folder. A duplicate
 gets a suffix such as `keyboard-panel-2`.
 
@@ -31,9 +32,12 @@ npm run panels:import                 # Import all approved submissions
 npm run panels:import -- --issue 42    # Or import one
 ```
 
-The command writes gallery files and copies uploads and editable files into
-the contribution checkout when there are attachments. It then closes unchanged
-issues through `gh`. It does not stage, commit, push, or roll back files.
+The command writes the gallery entry and `docs/contrib/<panel-name>/cover.png`,
+plus the processed top-level SCAD and its SVG when supplied. Original uploads
+stay on the issue. The web customizer uses the shared MakerPanel libraries
+from the site build, not copies bundled in the ZIP. Cover-only listings link to
+the issue. The command then closes unchanged issues through `gh`. It does not
+stage, commit, push, or roll back files.
 Review and push the changes yourself. If you back
 out a successful import, reopen the issue manually if it should be reconsidered.
 

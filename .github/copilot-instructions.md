@@ -32,7 +32,7 @@ mkdocs build  # Generates static site in ./site/
 ### Adding Panel Designs to Gallery
 
 - Third-party submissions go through the [contribution form](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=submit-panel.yml), not through the specification repo.
-- The gallery reads `docs/gallery.json`. The importer writes catalog entries, panel detail pages, and assets; do not hand-add cards to `docs/gallery.md`.
+- The gallery reads `docs/gallery.json`. The importer writes catalog entries and selected assets; do not hand-add cards to `docs/gallery.md`.
 
 ### Content Validation
 
@@ -80,14 +80,14 @@ docs/index.md  ← Home page; links to spec, gallery, contributing
 docs/specification.md  ← Defines all compliance standards; referenced by contributing guide
 docs/gallery.md  ← Gallery page that displays the catalog
 docs/gallery.json  ← Gallery catalog
-docs/panels/{slug}/index.md  ← Imported panel detail page
+docs/contrib/{panel-name}/  ← Imported cover, entry SCAD and SVG
 .github/workflows/deploy.yml  ← Auto-deployment; triggers on main push
 ```
 
 ### Build Strictness & Validation
 
 - Any broken internal link or missing navigation entry fails the build in CI
-- Verify new panels appear in the catalog and that their detail pages and assets resolve.
+- Verify new panels appear in the catalog and that their links and assets resolve.
 - Image references must resolve or build fails
 
 ## Key Files for AI Agents
@@ -108,7 +108,7 @@ docs/panels/{slug}/index.md  ← Imported panel detail page
 1. **Verify specification compliance** using the checklist in [docs/specification.md](../docs/specification.md)
 2. Verify required form fields, licenses, and consent. Finalize editorial changes, including the panel name, before applying `approved`.
 3. Use an uploaded finished-panel cover or render a cover locally from the attached OpenSCAD design. The trace preview is not a gallery cover.
-4. Review the generated catalog entry, detail page, and asset links. Run `mkdocs build --strict` before pushing.
+4. Review the catalog entry and asset links. Run `npm run customizer:build` and `mkdocs build --strict` before pushing.
 
 ### Adding New Specification Sections
 
@@ -120,10 +120,11 @@ docs/panels/{slug}/index.md  ← Imported panel detail page
 ### Local Contribution Import and Moderation
 
 - Keep one importer: `npm run panels:import` (or `npm run panels:import -- --issue <number>`). Use the existing `gh` login for GitHub API calls and issue updates; give a clear login instruction if signed out. Do not put approved contribution ingestion back in Actions. `process-panel.yml` is only for legacy issues in this repository.
-- Remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last. The importer writes to local checkouts and closes only unchanged approved issues. It does not stage, commit, push, wait for deployment, or roll back. The maintainer reviews and pushes manually. Gitleaks is opt-in, not required. Run `npm run test:submissions` to test without touching live issues.
-- Keep actual uploads and editable files in the contribution checkout, and write nothing there for submissions without attachments. Do not write `backup.json` or `attachments.json` there, or save raw GitHub response snapshots such as `submission.json`. The gallery-side attachment manifest is for the importer.
-- Use the sanitized approved panel name as the contribution folder. Add `-2`, `-3`, etc. only to resolve collisions; do not add `contrib` or the issue number. Keep the assigned folder stable and the gallery link in sync.
-- Keep one required publication checkbox for listing publication, archiving, and editorial consent; keep the design license separate. Read the checkbox wording from the contribution form, not a second copy in code. Do not assume consent from earlier wording.
+- Remove blocking labels (`pending`, `incomplete`, `rejected`, `nsfw`), then apply `approved` last. The importer writes to the local MakerPanel checkout and closes only unchanged approved issues. It does not stage, commit, push, wait for deployment, or roll back. The maintainer reviews and pushes manually. Gitleaks is opt-in, not required. Run `npm run test:submissions` to test without touching live issues.
+- Keep original uploads on the issue. Extract ZIPs only into ignored scratch space; do not write to the contribution checkout. Publish only the cover and, for customizable submissions, the processed top-level SCAD and its passive SVG. Do not generate detail pages, manifests, or GitHub snapshots for new imports.
+- Resolve includes to canonical MakerPanel and Photo to panel libraries from this repository. The website build packages them at the customizer's same-origin web endpoint. Do not use library copies from a submission.
+- Use `docs/contrib/<sanitized-approved-panel-name>`. Add `-2`, `-3`, etc. only to resolve collisions; do not include the issue number. Keep the folder stable. Gallery cards open the web customizer for SCAD contributions and the original issue for cover-only listings.
+- Keep one required publication checkbox for listing publication, archiving, and editorial consent; keep the design license separate. The importer checks that the box is marked, not that the wording matches the latest form. Review the actual terms before approving; request clarification if they do not cover the planned use.
 - Editorial changes are allowed before import and after acceptance, within the agreement's limits on misrepresentation, attribution, licenses, and design files. The agreement limits remedies only for authorized edits and preserves non-waivable rights.
 - Link the [takedown form](https://github.com/ranch-hand-robotics/makerpanel_contrib/issues/new?template=takedown-request.yml) from the submission note and contribution README. Accept removal requests at any time and promise review, not a timeline or automatic removal. Reject suspected illegal material and report it to GitHub and, where appropriate or legally required, to relevant authorities.
 

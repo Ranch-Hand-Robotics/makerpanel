@@ -52,7 +52,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: docs/images/panels/generated
-          key: thumbnails-${{ runner.os }}-${{ hashFiles('package-lock.json', 'thumbnails.config.json', 'scripts/thumbnails/**', 'examples/**', 'makerpanel/**', 'docs/gallery.json', 'docs/panels/**') }}
+          key: thumbnails-${{ runner.os }}-${{ hashFiles('package-lock.json', 'thumbnails.config.json', 'scripts/thumbnails/**', 'examples/**', 'makerpanel/**', 'features/photo-fit/**', 'docs/gallery.json', 'docs/panels/**', 'docs/contrib/**') }}
           restore-keys: thumbnails-${{ runner.os }}-
 
       - name: Run abbreviated tests and generate thumbnails

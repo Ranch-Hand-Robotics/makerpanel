@@ -226,6 +226,25 @@ test('model packaging resolves nested and library includes while preserving cust
   assert.throws(() => modelFiles('examples/a/broken.scad', inputs), /cannot resolve/);
 });
 
+test('a contribution opens in the customizer with its SVG and canonical libraries', () => {
+  const scadFile = 'docs/contrib/keyboard/panel.scad';
+  const inputs = new Map(Object.entries({
+    [scadFile]: 'include <features/photo-fit/clamshell.scad>\noutline_file = "outline.svg";',
+    'docs/contrib/keyboard/outline.svg': '<svg/>',
+    'features/photo-fit/clamshell.scad': 'include <makerpanel/panel.scad>',
+    'makerpanel/panel.scad': '// Canonical source',
+  }).map(([name, text]) => [name, Buffer.from(text)]));
+  const bundle = modelFiles(scadFile, inputs);
+  assert.equal(customizerUrl({ slug: 'contrib-1', scadFile }, 'https://example.org/gallery.html'),
+    'https://example.org/customizer.html?panel=contrib-1');
+  assert.deepEqual(Object.keys(bundle.files).sort(), [
+    '/workspace/docs/contrib/keyboard/outline.svg',
+    '/workspace/docs/contrib/keyboard/panel.scad',
+    '/workspace/features/photo-fit/clamshell.scad',
+    '/workspace/makerpanel/panel.scad',
+  ]);
+});
+
 test('ZIP exports selected parts sequentially with the same parameters and correct STL/SVG filenames', async () => {
   const calls = [];
   const configuration = { width: 12, part: 'assembly' };

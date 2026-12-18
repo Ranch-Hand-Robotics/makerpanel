@@ -50,11 +50,13 @@ async function collect(directory) {
     }
   }
 }
-for (const directory of ['makerpanel', 'examples']) await collect(directory);
-try {
-  await collect('docs/panels');
-} catch (error) {
-  if (error.code !== 'ENOENT' || error.path !== path.join(root, 'docs/panels')) throw error;
+for (const directory of ['makerpanel', 'examples', 'features/photo-fit']) await collect(directory);
+for (const directory of ['docs/panels', 'docs/contrib']) {
+  try {
+    await collect(directory);
+  } catch (error) {
+    if (error.code !== 'ENOENT' || error.path !== path.join(root, directory)) throw error;
+  }
 }
 const catalog = JSON.parse(await readFile(path.join(root, 'docs/gallery.json'), 'utf8'));
 const models = {};
