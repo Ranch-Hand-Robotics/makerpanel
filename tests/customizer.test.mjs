@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 import { readFile } from 'node:fs/promises';
-import { controlBoxExportParts, customizerUrl, customizerVariables, defaultFormat, matchingPurchaseItems, parameterLabel, purchaseUrl, overrideArgs, validateOutput, exportParts } from '../docs/js/customizer-data.mjs';
+import { controlBoxExportParts, customizerUrl, customizerVariables, defaultFormat, matchingPurchaseItems, parameterLabel, parameterLengthFormatter, purchaseUrl, overrideArgs, validateOutput, exportParts } from '../docs/js/customizer-data.mjs';
 import { filamentPalette, modelFiles, modelNotices } from '../scripts/customizer-assets.mjs';
 import { previewColor } from '../docs/js/customizer-data.mjs';
 import { manufacturingNote } from '../docs/js/gallery-data.mjs';
@@ -13,6 +13,15 @@ function stl() {
   return bytes;
 }
 const svg = new TextEncoder().encode('<svg><path d="M0 0 L10 0 L10 10 Z"/></svg>');
+
+test('parameter length hints convert fractional U and HP without rounding away useful precision', () => {
+  const units = parameterLengthFormatter('verticalUnits');
+  assert.equal(units(2.5), '111.125 mm / 4.375 in');
+  assert.equal(units(0), '0 mm / 0 in');
+  assert.equal(units(NaN), '');
+  assert.equal(parameterLengthFormatter('horizontal_pitch')(35), '177.8 mm / 7 in');
+  assert.equal(parameterLengthFormatter('layers'), null);
+});
 
 test('tile ZIP exports omit only explicitly empty probes and reject oversized or failed tiles', async () => {
   const configuration = { print_bed_width: 300, print_bed_depth: 300 };

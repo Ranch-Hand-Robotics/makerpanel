@@ -89,8 +89,11 @@ test('customizer waits for a typing pause and manual updates cancel the pending 
     await page.clock.install({ time: now });
     await page.clock.pauseAt(new Date(now.getTime() + 1000));
     const width = page.locator('[name="horizontalPitch"]');
+    const equivalent = page.locator('#parameter-horizontalPitch-length');
+    assert.equal(await equivalent.innerText(), '254 mm / 10 in');
     const requests = () => page.evaluate(() => window.previewRequests);
     await width.fill('');
+    assert.equal(await equivalent.isHidden(), true, 'Clearing the field must not show a stale length');
     for (const digit of '100') {
       await width.pressSequentially(digit);
       await page.clock.runFor(600);
@@ -98,6 +101,7 @@ test('customizer waits for a typing pause and manual updates cancel the pending 
       assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true');
       assert.deepEqual(await requests(), [], 'Do not render partial values while the user is still typing');
     }
+    assert.equal(await equivalent.innerText(), '508 mm / 20 in', 'Show the new length before rendering');
     await page.clock.runFor(599);
     assert.deepEqual(await requests(), [], 'Wait the full 1.2 seconds after the final keystroke');
     await page.clock.runFor(1);
@@ -111,6 +115,9 @@ test('customizer waits for a typing pause and manual updates cancel the pending 
     await idle();
     await page.clock.runFor(1200);
     assert.deepEqual(await requests(), [100, 90], 'Manual updates must cancel the pending automatic render');
+    await page.getByRole('button', { name: 'Reset parameters', exact: true }).click();
+    await idle();
+    assert.equal(await equivalent.innerText(), '254 mm / 10 in');
   } finally {
     await browser.close();
   }
@@ -237,6 +244,11 @@ test('control-box Customizer hides automatic manufacturing parameters', async ()
     assert.equal(await page.getByLabel('Width in HP (rail-center span)', { exact: true }).inputValue(), '36');
     assert.equal(await page.getByLabel('Length in U (panel span)', { exact: true }).inputValue(), '3');
     assert.equal(await page.getByLabel('Depth in layer units (including base)', { exact: true }).inputValue(), '3');
+    assert.equal(await page.getByRole('spinbutton', { name: 'Width in HP (rail-center span)', exact: true })
+      .getAttribute('aria-describedby'), 'parameter-horizontalPitch-length');
+    assert.equal(await page.locator('#parameter-horizontalPitch-length').innerText(), '182.88 mm / 7.2 in');
+    assert.equal(await page.locator('#parameter-verticalUnits-length').innerText(), '133.35 mm / 5.25 in');
+    assert.equal(await page.locator('#parameter-layers-length').count(), 0);
     const style = page.getByRole('combobox', { name: 'Greeble style', exact: true });
     assert.equal(await style.locator('option:checked').innerText(), 'Cyberpunk');
     assert.deepEqual(await style.locator('option').allTextContents(),

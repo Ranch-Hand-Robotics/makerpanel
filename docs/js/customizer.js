@@ -1,4 +1,4 @@
-import { controlBoxExportParts, customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
+import { controlBoxExportParts, customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, parameterLengthFormatter, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
 import { safeUrl, manufacturingNote } from './gallery-data.mjs';
 import { photoProjectBundle, photoProjectKey, photoSourceFiles, sharePanelUrl } from './photo-fit-project.mjs';
 import { planPrint } from './photo-fit-scad.mjs';
@@ -59,9 +59,12 @@ async function requestJson(url) {
 }
 
 function addControl(variable, container) {
+  const field = element('div');
+  field.className = 'customizer-field';
   const label = element('label', parameterLabel(variable));
-  label.className = 'customizer-field';
   const input = element(variable.options?.length ? 'select' : 'input');
+  input.id = `parameter-${variable.name}`;
+  label.htmlFor = input.id;
   input.name = variable.name;
   input.title = variable.name;
   if (variable.options?.length) {
@@ -86,9 +89,9 @@ function addControl(variable, container) {
       input.addEventListener('input', () => input.setCustomValidity(''));
     }
   }
-  label.append(input);
-  container.append(label);
-  readers.set(variable.name, () => {
+  field.append(label, input);
+  container.append(field);
+  const read = () => {
     if (variable.options?.length) return variable.options[Number(input.value)].value;
     if (variable.valueType === 'boolean') return input.checked;
     if (variable.valueType === 'number') return input.valueAsNumber;
@@ -107,7 +110,21 @@ function addControl(variable, container) {
       }
     }
     return input.value;
-  });
+  };
+  readers.set(variable.name, read);
+  const formatLength = variable.valueType === 'number' && parameterLengthFormatter(variable.name);
+  if (formatLength) {
+    const hint = element('small');
+    hint.id = `${input.id}-length`;
+    input.setAttribute('aria-describedby', hint.id);
+    field.append(hint);
+    const updateLength = () => {
+      hint.textContent = formatLength(read());
+      hint.hidden = !hint.textContent;
+    };
+    input.addEventListener('input', updateLength);
+    updateLength();
+  }
 }
 
 function configuration() {

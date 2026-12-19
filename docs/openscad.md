@@ -15,6 +15,8 @@ For browser-based customization, open any OpenSCAD design in the
 then select the parts to render and download as a ZIP. 3D parts export as STL
 and 2D profiles as SVG; the format can be changed for each part. Rendering
 and ZIP creation run entirely on your device, with no account or payment.
+MakerPanel HP and U size fields show their equivalents in millimeters and inches
+as you edit. These convert the named dimension, not the model's outside size.
 The ZIP also includes the parameter values used for the export.
 It includes `ATTRIBUTION.txt` with the source link and applicable design and
 dependency notices. Preserve this file when sharing parts; check the design's

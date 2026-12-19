@@ -55,6 +55,26 @@ export function parameterLabel(variable) {
   return words[0].toUpperCase() + words.slice(1);
 }
 
+const millimetersPerHp = 5.08;
+const millimetersPerU = 44.45;
+const sizeParameterScales = new Map([
+  ['horizontalPitch', millimetersPerHp], ['horizontal_pitch', millimetersPerHp],
+  ['panel_hp', millimetersPerHp],
+  ['verticalUnits', millimetersPerU], ['vertical_units', millimetersPerU],
+  ['panel_u', millimetersPerU],
+]);
+const dimensionFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 4, useGrouping: false });
+
+export function parameterLengthFormatter(name) {
+  const scale = sizeParameterScales.get(name);
+  if (!scale) return null;
+  return value => {
+    const mm = Number.isFinite(value) && value >= 0 ? value * scale : NaN;
+    if (!Number.isFinite(mm)) return '';
+    return `${dimensionFormat.format(mm)} mm / ${dimensionFormat.format(mm / 25.4)} in`;
+  };
+}
+
 export function previewColor(configuration, palette) {
   if (!Object.hasOwn(configuration, 'filament_color')) return null;
   const name = configuration.filament_color;
@@ -124,12 +144,12 @@ export function controlBoxExportParts(parts, configuration) {
     throw new Error('Invalid control-box MakerPanel units: width >= 24HP, length >= 2U, depth >= 2 layers including the base.');
   }
   // Millimeter overrides are hidden source/CLI settings, not Customizer inputs.
-  const frame = horizontalPitch * 5.08;
-  const spacing = verticalUnits * 44.45 - 11;
+  const frame = horizontalPitch * millimetersPerHp;
+  const spacing = verticalUnits * millimetersPerU - 11;
   const baseHeight = powerPanel ? 3 + 2 * 3.2 + 30 + 2 * 0.2 : 18;
   const width = configuration.width ?? frame + 15 + 2 * (3.2 + 0.6);
   const length = configuration.length ?? spacing + 15 + 2 * (3.2 + 0.6);
-  const height = configuration.height ?? baseHeight + (layers - 1) * 44.45;
+  const height = configuration.height ?? baseHeight + (layers - 1) * millimetersPerU;
   if (![width, length, height, bed].every(value => Number.isFinite(value) && value > 0) ||
       ![columns, rows].every(value => Number.isInteger(value) && value >= 0 && value <= 40) ||
       typeof powerPanel !== 'boolean') {
@@ -142,7 +162,7 @@ export function controlBoxExportParts(parts, configuration) {
   const ny = rows || Math.ceil(length / span);
   const tiers = layers - 1;
   if (bed < 100 || span <= 60 || width / nx > span || length / ny > span ||
-      frame < 24 * 5.08 || spacing < 2 * 44.45 - 11 || tiers < 1) {
+      frame < 24 * millimetersPerHp || spacing < 2 * millimetersPerU - 11 || tiers < 1) {
     throw new Error('Control-box dimensions or M × N split do not fit the usable bed and rail footprint.');
   }
   if (powerPanel && frame - 14 <= 160 + 2 * (3.2 + 0.2)) {

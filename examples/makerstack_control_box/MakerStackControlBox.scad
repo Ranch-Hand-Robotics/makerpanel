@@ -7,12 +7,15 @@ use <makerpanel/sbc_mounts.scad>
 use <makerpanel/rails.scad>
 use <makerpanel/joints.scad>
 
-/* [Box dimensions - MakerPanel units] */
+/* [Part Selection] */
+part = "assembly"; // [assembly,exploded,makerpanel,tier,base_MxN,tier_MxN,joint]
+
+/* [Size] */
 horizontalPitch = 36; // [24:1:192] Width in HP (rail-center span)
 verticalUnits = 3; // [2:1:6] Length in U (panel span)
 layers = 3; // [2:1:5] Depth in layer units (including base)
 
-/* [Appearance and mounting] */
+/* [Appearance] */
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 greebles = true;
 // Greeble style
@@ -20,7 +23,7 @@ greeble_style = "cyberpunk"; // [cyberpunk:Cyberpunk, spaceship:Spaceship, aircr
 // Mounts belong to the bottom/base only; screw axes are vertical (Z).
 mounting = "none"; // [none,tabs,keyslots]
 
-/* [Bottom SBC mounting] */
+/* [SBC] */
 // Through holes for screws and separate spacers, independent of external mounts.
 sbc = "none"; // [none:None, nano:Jetson Nano, pi:Raspberry Pi, latte:LattePanda Alpha/Beta, all:All patterns]
 
@@ -28,9 +31,6 @@ sbc = "none"; // [none:None, nano:Jetson Nano, pi:Raspberry Pi, latte:LattePanda
 // Cyberdeck rear opening; requires at least 36HP. No inserts.
 power_panel = false;
 
-/* [Part Selection] */
-// MxN templates also accept concrete tokens such as tier_2x1 (zero-based).
-part = "assembly"; // [assembly,exploded,makerpanel,tier,base_MxN,tier_MxN,joint]
 
 /* [Hidden] */
 $fn = 48;
