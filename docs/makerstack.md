@@ -30,6 +30,11 @@ Keep corner joints, nut-loading areas and driver paths accessible. The reference
 joint assembles and disassembles from the top down; a loaded middle tier is not
 independently removable.
 
+The reference nut channel has a 2.5 mm straight entry below the rail and
+45-degree flanks that meet at a peak when printed rail-side down. This avoids
+a flat bridge across the channel in that orientation without changing the
+MakerRail slot. Check nut rotation and screw engagement on a fit print.
+
 ## Reference implementations
 
 - [Standalone rail host](https://github.com/Ranch-Hand-Robotics/makerpanel/blob/main/makerpanel/makerstack.scad):

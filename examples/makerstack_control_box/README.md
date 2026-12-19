@@ -275,7 +275,9 @@ Check printer Z capacity separately; the upper-tier print includes the
 
 1. Print and qualify the dovetail coupon and the shared MakerStack joint.
 2. Print all base pieces upright and upper-tier pieces inverted, as exported.
-   The rim seating plane is on the bed for upper-tier exports.
+   The rim seating plane is on the bed for upper-tier exports. The nut channel
+   closes at a 45-degree peak in this orientation, with no flat channel ceiling
+   to bridge. This does not remove the need to qualify other bridges.
 3. Join each tier's equal grid pieces. East/north edges have tongues;
    west/south receive sockets. **Slide parallel to Z** in assembled
    coordinates, not laterally through the narrow dovetail neck.

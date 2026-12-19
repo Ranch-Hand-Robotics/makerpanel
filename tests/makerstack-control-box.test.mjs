@@ -182,6 +182,14 @@ test('base and wall-bearing tiers are closed manufacturable meshes on Z=0', asyn
         assert.ok(!floor.inside([x, 61.175, 13]), 'under-slot nut channel');
         assert.ok(!tier.inside([x, 61.175, 1]), 'same slot on every tier rim');
     }
+    // The upper tier prints inverted, with the cap at Z=0..3.
+    for (const [z, halfWidth] of [[5.25, 5.5], [7, 4], [10, 1]]) {
+        assert.ok(!tier.inside([35.14, 61.175 + halfWidth - 0.15, z]),
+            `nut clearance inside the channel at Z=${z}`);
+        assert.ok(tier.inside([35.14, 61.175 + halfWidth + 0.15, z]),
+            `solid wall outside the 45-degree profile at Z=${z}`);
+    }
+    assert.ok(tier.inside([35.14, 61.175, 11.2]), 'material above the channel peak');
     assert.ok(floor.inside([104, 0, 10]), 'base tier includes its enclosure wall');
     assert.ok(tier.inside([104, 0, 20]), 'upper tier includes its enclosure wall');
     assert.ok(!tier.inside([100, 0, 20]), 'open space inside wall');
@@ -209,6 +217,16 @@ test('assembly preserves corner driver, locating key and screw-seat interfaces',
     assert.ok(!m.inside([35.14, 61.175, 105]), 'rim nut access');
     const exploded = mesh(await render('exploded'));
     near(exploded.hi[2], 150);
+});
+
+test('standalone screw-down base retains a flat head seat under the tapered channel', async () => {
+    const base = mesh(await render('base', { base_stance: '"screw"' }, 'makerpanel/makerstack.scad'));
+    const x = 48 * 5.08 / 2 - 16, y = (3 * 44.45 - 11) / 2;
+    assert.ok(!base.inside([x, y, 3.8]), 'through hole stays open');
+    for (const offset of [[2.7, 0], [0, 2.7]]) {
+        assert.ok(base.inside([x + offset[0], y + offset[1], 3.8]), 'flat bearing surface below the head');
+        assert.ok(!base.inside([x + offset[0], y + offset[1], 4.2]), 'head clearance above the seat');
+    }
 });
 
 test('height derives evenly spaced wall-bearing tiers with at least 1U pitch', async () => {

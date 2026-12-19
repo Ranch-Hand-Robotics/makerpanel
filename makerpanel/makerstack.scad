@@ -36,11 +36,10 @@ layer_pitch_u = 1; // [1:0.5:3]
 rail_metal_thickness = 0; // [0, 1, 1.5, 2]
 
 /* [Under-rail nut channel] */
-// Rounded U-profile for the local under-rail nut channel.
-// Width/depth/radius describe the cavity, not a guaranteed hardware fit.
+// Peaked under-rail nut channel, with a straight entry for turning nuts.
 nut_channel_width = 11;
-nut_channel_depth = 7;
-nut_channel_radius = 5;
+nut_channel_depth = 8;
+nut_channel_throat = 2.5;
 // Material on each side of the channel; cap and support grow together.
 nut_channel_wall = 2;
 // Lowest tier only: open underside between localized post/nut saddles.
@@ -146,36 +145,32 @@ function makerstack_floor_points(x = post_x, spacing = rail_spacing,
 	[for (sx = [-1, 1], sy = [-1, 1])
 		[sx * (x - inset), sy * spacing / 2]];
 
-// Cross-section coordinates: X across the rail, Y downward from its back.
-// Straight opening, rounded bottom corners, optional flat floor.
-// A radius of width/2 gives a semicircular bottom if depth accommodates it.
+function makerstack_channel_dimensions() =
+	[nut_channel_width, nut_channel_depth, nut_channel_throat, nut_channel_wall];
+
+// Inverted for printing, the 45-degree flanks close the cavity from above.
 function makerstack_nut_channel_profile(width = nut_channel_width,
-	depth = nut_channel_depth, radius = nut_channel_radius) =
+	depth = nut_channel_depth, throat = nut_channel_throat) =
 	let(
 		w = width / 2,
-		d = depth,
-		r = min(max(0, radius), d, w),
-		n = 12
+		taper = min(w, max(0, depth - throat)),
+		tip = w - taper
 	)
-	r == 0 ? [[-w, 0], [w, 0], [w, -d], [-w, -d]] : concat(
-		[[-w, 0], [w, 0]],
-		[for (i = [0:1:n])
-			[w - r + r * cos(-i * 90 / n),
-				-d + r + r * sin(-i * 90 / n)]],
-		[for (i = [0:1:n])
-			[-w + r + r * cos(-90 - i * 90 / n),
-				-d + r + r * sin(-90 - i * 90 / n)]]
+	taper == 0 ? [[-w, 0], [w, 0], [w, -depth], [-w, -depth]] : concat(
+		[[-w, 0], [w, 0], [w, -depth + taper]],
+		tip == 0 ? [[0, -depth]] : [[tip, -depth], [-tip, -depth]],
+		[[-w, -depth + taper]]
 	);
 
 // X-aligned cavity with its opening exactly at the rail cap underside.
 // No cutter enters the top rail, so its slots and retention lips stay intact.
 module makerstack_nut_channel(length, width = nut_channel_width,
-	depth = nut_channel_depth, radius = nut_channel_radius,
+	depth = nut_channel_depth, throat = nut_channel_throat,
 	cap = rail_thickness) {
 	translate([-length / 2, 0, -cap])
 		rotate([90, 0, 90])
 			linear_extrude(length, convexity = 4)
-				polygon(makerstack_nut_channel_profile(width, depth, radius));
+				polygon(makerstack_nut_channel_profile(width, depth, throat));
 }
 
 // X pockets reach beyond corner axes, leaving a channel-wall end stop.
@@ -183,16 +178,16 @@ module makerstack_nut_channel(length, width = nut_channel_width,
 // Nuts enter through the top slots. Column shafts open into these pockets.
 module makerstack_nut_channels(frame = frame_width, spacing = rail_spacing,
 	rail = rail_width, width = nut_channel_width, depth = nut_channel_depth,
-	radius = nut_channel_radius, cap = rail_thickness) {
+	throat = nut_channel_throat, cap = rail_thickness) {
 	for (sy = [-1, 1])
 		translate([0, sy * spacing / 2, 0])
 			makerstack_nut_channel(frame + width,
-				width, depth, radius, cap);
+				width, depth, throat, cap);
 	for (sx = [-1, 1])
 		translate([sx * frame / 2, 0, 0])
 			rotate([0, 0, 90])
 				makerstack_nut_channel(spacing - rail - 2 * RACK_SUPPORT_WIDTH,
-					width, depth, radius, cap);
+					width, depth, throat, cap);
 }
 
 // Open the underside, retaining finite saddles for post loads and loose nuts.
@@ -201,9 +196,10 @@ module makerstack_nut_channels(frame = frame_width, spacing = rail_spacing,
 module makerstack_bottom_openings(frame, spacing, rail, width, depth, cap,
 	saddle_width = 14, saddle_depth = 14, inset = 0) {
 	x = makerstack_post_x(frame, rail);
+	opening_depth = depth - cap + 0.02;
 	difference() {
 		makerstack_nut_channels(frame, spacing, rail, width,
-			depth - cap + 0.02, 0, cap);
+			opening_depth, opening_depth, cap);
 		for (p = concat(makerstack_floor_points(x, spacing),
 			inset > 0 ? makerstack_floor_points(x, spacing, inset) : []))
 			translate([p[0], p[1], -depth / 2])
@@ -382,13 +378,12 @@ module makerstack_top_2d(frame = frame_width, spacing = rail_spacing,
 // cap is TOTAL slotted thickness; metal is only the optional bonded sheet.
 // Supply cap via makerstack_rail_total_t() to retain printable backing.
 // The base omits columns; its ring underside is the whole sitting surface.
-// channel=[width,depth,radius,wall]; nut=[width,clearance,guide length].
+// channel=[width,depth,throat,wall]; nut=[width,clearance,guide length].
 // post=[width,depth,seat,bore,hole,key X,Y,Z].
 module makerstack_support(base = false, frame = frame_width,
 	spacing = rail_spacing, pitch = layer_pitch, depth = frame_depth,
 	cap = rail_thickness,
-	channel = [nut_channel_width, nut_channel_depth,
-		nut_channel_radius, nut_channel_wall],
+	channel = makerstack_channel_dimensions(),
 	nut = [nut_width, fit_clearance, nut_guide_length],
 	post = [column_width, column_depth, screw_seat, access_diameter,
 		screw_clearance, key_width, key_depth, key_length], metal = 0) {
@@ -434,10 +429,14 @@ module makerstack_support(base = false, frame = frame_width,
 						cylinder(d = post[3], h = pitch - post[2] + eps);
 			// Heads seat on the channel floor, clear of the corner joint axes.
 			if (base && base_stance == "screw")
-				for (p = makerstack_floor_points(x, spacing, mount_hole_inset))
+				for (p = makerstack_floor_points(x, spacing, mount_hole_inset)) {
 					translate([p[0], p[1], -depth - eps])
 						cylinder(d = mount_hole_diameter,
 							h = depth - cap + 2 * eps);
+					translate([p[0], p[1], -cap - channel[1]])
+						cylinder(d = screw_head_diameter + 2 * fit_clearance,
+							h = channel[1]);
+				}
 			if (base && base_stance == "bumper")
 				makerstack_posts(x, spacing)
 					translate([0, 0, -depth - eps])
@@ -451,8 +450,7 @@ module makerstack_support(base = false, frame = frame_width,
 module makerstack_frame(base = false, cap_lift = 0, frame = frame_width,
 	spacing = rail_spacing, pitch = layer_pitch, depth = frame_depth,
 	cap = rail_thickness,
-	channel = [nut_channel_width, nut_channel_depth,
-		nut_channel_radius, nut_channel_wall],
+	channel = makerstack_channel_dimensions(),
 	nut = [nut_width, fit_clearance, nut_guide_length],
 	post = [column_width, column_depth, screw_seat, access_diameter,
 		screw_clearance, key_width, key_depth, key_length], metal = 0) {
