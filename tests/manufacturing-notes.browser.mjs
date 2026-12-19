@@ -237,6 +237,16 @@ test('control-box Customizer hides automatic manufacturing parameters', async ()
     assert.equal(await page.getByLabel('Width in HP (rail-center span)', { exact: true }).inputValue(), '36');
     assert.equal(await page.getByLabel('Length in U (panel span)', { exact: true }).inputValue(), '3');
     assert.equal(await page.getByLabel('Depth in layer units (including base)', { exact: true }).inputValue(), '3');
+    const style = page.getByRole('combobox', { name: 'Greeble style', exact: true });
+    assert.equal(await style.locator('option:checked').innerText(), 'Cyberpunk');
+    assert.deepEqual(await style.locator('option').allTextContents(),
+      ['Cyberpunk', 'Spaceship', 'Aircraft', 'Airship', 'Steampunk', 'None']);
+    for (const label of ['Airship', 'None']) {
+      await style.selectOption({ label });
+      await page.locator('#preview-progress').waitFor({ state: 'visible' });
+      await page.locator('#preview-viewport[aria-busy="false"]').waitFor();
+      assert.notEqual(await page.locator('#customizer-status').getAttribute('data-error'), 'true');
+    }
   } finally {
     await browser.close();
   }

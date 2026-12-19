@@ -404,15 +404,14 @@ module assembly() {
     }
 }
 
-color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
     assembly();
 } else if (part == "makerpanel") {
-    maker_panel();
+    color(filament_color_to_hex(filament_color)) maker_panel();
 } else if (part == "vesa_panel") {
-    vesa_panel();
+    color(filament_color_to_hex(filament_color)) vesa_panel();
 } else if (part == "brace") {
-    brace();
+    color(filament_color_to_hex(filament_color)) brace();
 } else if (part == "brace_2d") {
-    brace_2d();
+    color(filament_color_to_hex(filament_color)) brace_2d();
 }

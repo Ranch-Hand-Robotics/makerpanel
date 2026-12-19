@@ -40,8 +40,10 @@ Each example exposes its own `filament_color` dropdown, defaulting to
 `Dark Green`, for both desktop OpenSCAD and the website customizer. Color names
 and hex values live in `FILAMENT_COLORS` in
 [`makerpanel/common.scad`](../makerpanel/common.scad).
-Examples apply `color(filament_color_to_hex(filament_color))` to their outputs;
-assembly reference hardware retains its separate display colors.
+Examples apply `color(filament_color_to_hex(filament_color))` to printed outputs.
+Assemblies containing reference hardware color their printed parts individually;
+do not wrap the entire assembly in a filament color, because OpenSCAD overrides
+nested hardware and screen colors with the outer color.
 
 When adding a palette color, update the shared mapping and the examples'
 dropdown comments. Keep those lists in sync; the source regression checks

@@ -254,11 +254,10 @@ assert(!top_mount_only || (top_mount_max_depth > 0
 	str("Top Mount Only requires ", effective_panel_depth(), " mm, exceeding the ",
 		top_mount_max_depth, " mm limit. Increase the depth limit for a thicker custom keyboard."));
 
-color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	generic_keyboard_assembly();
 } else if (part == "makerpanel") {
-	generic_keyboard_panel();
+	color(filament_color_to_hex(filament_color)) generic_keyboard_panel();
 } else if (part == "bottom") {
-	generic_keyboard_bottom();
+	color(filament_color_to_hex(filament_color)) generic_keyboard_bottom();
 }

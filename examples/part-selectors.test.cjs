@@ -114,7 +114,9 @@ for (const [file, initial, others, base, assembly, baseCall] of samples) {
             ['makerpanel', ...others].sort());
         assert.doesNotMatch(source, /\bparts\s*(?:=|==)/);
         assert.doesNotMatch(source, /\b(?:module|function)\s+makerpanel\s*\(/);
-        assert.equal(branch(source, 'makerpanel'), baseCall || `${base}();`);
+        assert.equal(branch(source, 'makerpanel').replace(
+            /^color\(filament_color_to_hex\(filament_color\)\)\s*/, ''),
+        baseCall || `${base}();`);
         for (const selector of others) {
             assert.ok(branch(source, selector).length > 0);
         }
@@ -151,8 +153,22 @@ test('each example exposes its own filament dropdown and uses the shared color m
         assert.ok(parameter, `${file}: missing filament dropdown`);
         assert.ok(Object.hasOwn(palette, parameter[1]), `${file}: unknown default color`);
         assert.deepEqual(parameter[2].split(',').map(value => value.trim()), Object.keys(palette), file);
-        assert.match(uncomment(raw), /color\(filament_color_to_hex\(filament_color\)\)\s*if \(part ==/,
-            `${file}: selected color must wrap the part dispatch`);
+        const source = uncomment(raw);
+        const color = /color\(filament_color_to_hex\(filament_color\)\)/;
+        if (['generic_keyboard_panel/', 'fixed_monitor_panel/',
+            'articulated_monitor_panel/'].some(prefix => file.startsWith(prefix))) {
+            assert.doesNotMatch(source,
+                /color\(filament_color_to_hex\(filament_color\)\)\s*if \(part == "assembly"/,
+                `${file}: a global color would override hardware and screen colors`);
+            for (const selector of ['makerpanel', ...samples.find(sample => sample[0] === file)[2]]
+                .filter(selector => selector !== 'assembly')) {
+                assert.match(branch(source, selector), color,
+                    `${file}: ${selector} needs the selected filament color`);
+            }
+        } else {
+            assert.match(source, /color\(filament_color_to_hex\(filament_color\)\)\s*if \(part ==/,
+                `${file}: selected color must wrap the part dispatch`);
+        }
     }
 });
 

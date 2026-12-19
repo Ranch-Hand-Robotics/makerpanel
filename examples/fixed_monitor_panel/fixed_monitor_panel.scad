@@ -799,11 +799,10 @@ for (index = [1, 2]) {
 	}
 }
 
-color(filament_color_to_hex(filament_color))
 if (part == "assembly") {
 	fixed_monitor_assembly();
 } else if (part == "makerpanel") {
-	fixed_monitor_panel();
+	color(filament_color_to_hex(filament_color)) fixed_monitor_panel();
 } else if (part == "bottom") {
-	fixed_monitor_bottom_print_layout();
+	color(filament_color_to_hex(filament_color)) fixed_monitor_bottom_print_layout();
 }

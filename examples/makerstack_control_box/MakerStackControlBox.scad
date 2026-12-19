@@ -15,6 +15,8 @@ layers = 3; // [2:1:5] Depth in layer units (including base)
 /* [Appearance and mounting] */
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 greebles = true;
+// Greeble style
+greeble_style = "cyberpunk"; // [cyberpunk:Cyberpunk, spaceship:Spaceship, aircraft:Aircraft, airship:Airship, steampunk:Steampunk, none:None]
 // Mounts belong to the bottom/base only; screw axes are vertical (Z).
 mounting = "none"; // [none,tabs,keyslots]
 
@@ -78,7 +80,7 @@ wall_head = 2.4;
 floor_neck = 6;
 floor_head = 10;
 tab_projection = 8;
-detail_projection = greebles ? 1.2 : 0;
+detail_projection = greebles && greeble_style != "none" ? 1.2 : 0;
 feature_margin = max(detail_projection, mounting == "tabs" ? tab_projection : 0);
 // Conservative envelope includes tongues on either edge and decorations.
 tile_span = bed_size - 2 * (joint_depth + feature_margin) - 2;
@@ -101,6 +103,9 @@ assert(corner_radius >= 0 && corner_radius <= wall_t,
     "Corner radius must be between zero and the wall thickness");
 assert(mounting == "none" || mounting == "tabs" || mounting == "keyslots",
     "Unknown bottom mounting option");
+assert(len(search([greeble_style],
+    ["cyberpunk", "spaceship", "aircraft", "airship", "steampunk", "none"], 0)[0]) > 0,
+    "Unknown greeble style");
 assert(split_columns >= 0 && split_columns <= 40 && split_columns == floor(split_columns)
     && split_rows >= 0 && split_rows <= 40 && split_rows == floor(split_rows),
     "Split columns/rows must be integers from 0 (automatic) to 40");
@@ -264,12 +269,9 @@ module box_armor_2d(w, h) {
         [-w / 2, -h / 2 + 4 * c]]);
 }
 
-module box_greeble_face(span, wall_height) {
-    w = span - 20;
-    margin = min(4, wall_height / 7.5);
-    h = wall_height - 2 * margin;
+module box_cyberpunk_greebles(w, h) {
     plate_inset = min(4, h / 4);
-    translate([0, -wall_height / 2, 0]) {
+    union() {
         difference() {
             box_relief(0.6) box_armor_2d(w, h);
             box_relief_cut(0.6)
@@ -292,6 +294,77 @@ module box_greeble_face(span, wall_height) {
                     translate([w * 0.55 - 1.6, 0]) square([3.2, 3.2]);
                 }
     }
+}
+
+module box_themed_greebles(w, h) {
+    if (greeble_style == "spaceship") {
+        // Three angular hull panels with long recessed cooling slots.
+        for (x = [-w / 3, 0, w / 3])
+            translate([x, 0, 0])
+                difference() {
+                    box_relief(detail_projection)
+                        scale([w * 0.31, h])
+                            polygon([[-0.5, -0.22], [-0.33, -0.5],
+                                [0.5, -0.5], [0.5, 0.22],
+                                [0.33, 0.5], [-0.5, 0.5]]);
+                    for (y = [-h / 5, h / 5])
+                        translate([0, y, 0])
+                            box_relief_cut(detail_projection)
+                                square([w / 6, 1.4], center = true);
+                }
+    } else if (greeble_style == "aircraft") {
+        // Swept stiffeners and two rows of raised rivets.
+        for (side = [-1, 1])
+            scale([side, 1, 1]) {
+                box_relief(0.85)
+                    scale([w, h])
+                        polygon([[0.025, -0.15], [0.35, 0.06],
+                            [0.48, 0.22], [0.27, 0.22], [0.025, 0.08]]);
+                for (i = [0:7], y = [-h * 0.35, h * 0.35])
+                    translate([w * (0.03 + 0.062 * i), y, 0])
+                        box_relief(0.6) circle(d = 2.4, $fn = 16);
+            }
+    } else if (greeble_style == "airship") {
+        // Rounded envelope with shallow transverse ribs.
+        difference() {
+            box_relief(detail_projection)
+                hull()
+                    for (x = [-w / 2 + h / 2, w / 2 - h / 2])
+                        translate([x, 0]) circle(d = h);
+            for (i = [-2:2])
+                translate([i * w / 7, 0, 0.6])
+                    box_relief_cut(detail_projection - 0.6)
+                        square([1.6, h + 2], center = true);
+        }
+    } else if (greeble_style == "steampunk") {
+        // Linked cog covers with recessed hubs and visible teeth.
+        r = h * 0.36;
+        box_relief(0.6) square([w, 3.2], center = true);
+        for (x = [-w / 3, 0, w / 3])
+            translate([x, 0, 0])
+                difference() {
+                    union() {
+                        box_relief(detail_projection) circle(r = r);
+                        for (a = [0:45:315])
+                            rotate(a)
+                                translate([r * 0.97, 0, 0])
+                                    box_relief(1)
+                                        square([max(2.4, r * 0.4), max(2.8, r * 0.6)],
+                                            center = true);
+                    }
+                    box_relief_cut(detail_projection) circle(r = r * 0.42);
+                }
+    }
+}
+
+module box_greeble_face(span, wall_height) {
+    w = span - 20;
+    h = wall_height - 2 * min(4, wall_height / 7.5);
+    translate([0, -wall_height / 2, 0])
+        if (greeble_style == "cyberpunk")
+            box_cyberpunk_greebles(w, h);
+        else
+            box_themed_greebles(w, h);
 }
 
 // Decorate all four walls, including the shallow base. The rear-panel
@@ -363,7 +436,7 @@ module box_level(base = false) {
                     length / 2 - power_wall_t, bottom])
                     cube([power_size[0] + 2 * (wall_t + power_fit),
                         power_wall_t, -bottom]);
-            if (greebles) box_greebles(base);
+            if (detail_projection > 0) box_greebles(base);
         }
     }
 }

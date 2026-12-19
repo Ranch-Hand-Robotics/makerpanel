@@ -116,7 +116,7 @@ export function validateOutput(bytes, format, maxSize) {
 export function controlBoxExportParts(parts, configuration) {
   const { horizontalPitch = 36, verticalUnits = 3, layers = 3,
     bed_size: bed = 220, split_columns: columns = 0,
-    split_rows: rows = 0, greebles = true, mounting = 'none',
+    split_rows: rows = 0, greebles = true, greeble_style: style = 'cyberpunk', mounting = 'none',
     power_panel: powerPanel = false } = configuration;
   if (!Number.isInteger(horizontalPitch) || horizontalPitch < 24 ||
       !Number.isInteger(verticalUnits) || verticalUnits < 2 ||
@@ -136,7 +136,8 @@ export function controlBoxExportParts(parts, configuration) {
     throw new Error('Invalid control-box dimensions or M × N split.');
   }
   // Match the SCAD cell grid and conservative tongue/detail envelope.
-  const span = bed - 2 * (4 + Math.max(greebles ? 1.2 : 0, mounting === 'tabs' ? 8 : 0)) - 2;
+  const relief = greebles && style !== 'none' ? 1.2 : 0;
+  const span = bed - 2 * (4 + Math.max(relief, mounting === 'tabs' ? 8 : 0)) - 2;
   const nx = columns || Math.ceil(width / span);
   const ny = rows || Math.ceil(length / span);
   const tiers = layers - 1;

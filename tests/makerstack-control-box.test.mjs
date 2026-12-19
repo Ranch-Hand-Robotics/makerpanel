@@ -433,6 +433,39 @@ test('base greebles cover all four walls without obstructing the floor or rear p
     assert.ok(!rear.inside([91.44, 61.175, 70]), 'driver path remains clear');
 });
 
+test('greeble themes render distinct relief within the existing print and rear-panel envelopes', async () => {
+    const signatures = new Set();
+    for (const style of ['cyberpunk', 'spaceship', 'aircraft', 'airship', 'steampunk']) {
+        const m = mesh(await render('assembly', {
+            greebles: true, greeble_style: JSON.stringify(style), power_panel: true,
+        }));
+        near(m.lo[2], 0);
+        near(m.hi[2], 110);
+        assert.ok(size(m)[0] <= 212.401 && size(m)[1] <= 152.401, style);
+        const signature = [21.4, 74.9].map(center => [75.45, 75.9].flatMap(y =>
+            [-7, -3, 0, 3, 7].flatMap(dz =>
+                [-48, -31, -18, -7, 0, 7, 18, 31, 48].map(x => m.inside([x, -y, center + dz])))));
+        assert.ok(signature.every(face => face.includes(true)), `${style} decorates both base and tier`);
+        signatures.add(JSON.stringify(signature));
+        for (const x of [-80, 0, 80])
+            assert.ok(!m.inside([x, 75.45, 21.4]), `${style} preserves rear-panel seating`);
+    }
+    assert.equal(signatures.size, 5, 'Each theme produces a different relief pattern');
+    const plain = mesh(await render('assembly', { greeble_style: '"airship"', greebles: false }));
+    size(plain).forEach((v, i) => near(v, [210, 150, 110][i]));
+});
+
+test('None leaves smooth walls and removes the relief allowance from both tile planners', async () => {
+    const config = { width: 210, bed_size: 221, greebles: true, greeble_style: 'none' };
+    const part = { token: 'base_MxN', format: 'stl' };
+    const tiles = controlBoxExportParts([part], config);
+    assert.deepEqual(tiles.map(tile => tile.token), ['base_0x0']);
+    assert.deepEqual(controlBoxExportParts([part], { ...config, greeble_style: 'airship' })
+        .map(tile => tile.token), ['base_0x0', 'base_1x0']);
+    const tile = mesh(await render('base_0x0', { ...config, greeble_style: '"none"' }));
+    size(tile).forEach((v, i) => near(v, [210, 150, 18][i]));
+});
+
 test('subtle corner rounding is continuous through the floor, walls and collars', async () => {
     const rounded = mesh(await render('assembly'));
     const square = mesh(await render('assembly', { corner_radius: 0 }));

@@ -75,7 +75,8 @@ access to lower tier fasteners; assemble and service from the top down.
 | `verticalUnits` | 3 U | Length across the supported panel's outer span |
 | `layers` | 3 | Depth in layers, including the base; each added layer is 44.45 mm |
 | `part` | `assembly` | Preview or manufacturing output listed below |
-| `greebles` | true | Cyberpunk armor panels, diagonal cosmetic louvers and circuit traces on all four walls, including the base |
+| `greebles` | true | Show or hide decorative relief on all four walls, including the base |
+| `greeble_style` | Cyberpunk | Choose Cyberpunk, Spaceship, Aircraft, Airship, Steampunk, or None for smooth walls |
 | `mounting` | `none` | `none`, `tabs` or `keyslots`, on the bottom/base only |
 | `sbc` | `none` | Internal floor screw patterns: `none`, `nano`, `pi`, `latte`, `all` |
 | `power_panel` | false | Replace the base rear rail with the cyberdeck universal rear-panel interface |
@@ -88,16 +89,15 @@ print the fit coupon and qualify the fit before making the full kit.
 Source/CLI overrides remain available for other printers or material-specific
 fit adjustments, but are not required for normal preview or ZIP downloads.
 
-Greebles combine clipped armor outlines with inset plates, diagonal
-slots and broken circuit traces. Each tier, **including the base**, has
-**one large armor panel per face on all four walls**, spanning the wall
-height with up to 4 mm top/bottom margins
-and 10 mm corner margins, rather than a repeated band of small panels.
-The shallow base uses tighter margins and smaller corner details so its
-armor fits without affecting the floor or mounting tabs.
-The circuit trace sits just below the armor outline.
-Relief stays within **1.2 mm** of the walls; the slots are decorative, not
-ventilation holes. With `power_panel` enabled, rear base decoration is kept
+**Cyberpunk** keeps the original clipped armor, diagonal louvers and circuit
+traces. **Spaceship** adds angular hull panels with recessed cooling slots.
+**Aircraft** uses swept stiffeners and rivet rows. **Airship** adds a rounded
+envelope with recessed transverse ribs. **Steampunk** uses linked cog covers
+with recessed hubs.
+
+Patterns scale to the base and tier faces. Relief stays within **1.2 mm** of
+the walls; slots and recesses are decorative, not ventilation holes.
+With `power_panel` enabled, rear base decoration is kept
 outside the panel's full width plus a 2 mm border on each side, leaving its
 recesses and screw access clear. Seating planes and rail interfaces remain
 clear. Beveled relief flanks support upright base and inverted tier printing without
