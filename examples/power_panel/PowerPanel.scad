@@ -8,13 +8,18 @@ include <makerpanel/panel.scad>
 
 /* [Part Selection] */
 part = "assembly"; // [assembly, makerpanel, panel_2d, outer, inner]
+style = "makerpanel"; // [makerpanel, cyberdeck]
+
+/* [Panel] */
 // Filament color
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 horizontalPitch = 20; // [4:1:80] MakerPanel width in HP
 verticalUnits = 1; // [1:1:8] MakerPanel height in U
-type = "Neutrik powerCON"; // [Neutrik powerCON, AC Computer Power cable, Anderson Powerpole, Antenna]
-style = "makerpanel"; // [makerpanel, cyberdeck]
 panelThickness = 3; // [1:0.5:6] Panel thickness in millimeters
+
+/* [Connector] */
+// Connector type
+type = "Neutrik powerCON"; // [Neutrik powerCON, AC Computer Power cable, Anderson Powerpole, Antenna]
 
 /* [Antenna] */
 antennaCount = 4; // [0:1:16]

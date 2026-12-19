@@ -12,7 +12,7 @@ filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine
 part = "assembly"; // [assembly, makerpanel, panel_2d]
 
 horizontalPitch = 35; // [4:1:80] MakerPanel horizontal pitch (HP) for panel width
-verticalUnits = 1; // [1:.25:2] MakerPanel vertical units (U) for panel height
+verticalUnits = 1; // [1:0.25:2] MakerPanel vertical units (U) for panel height
 antenna_count = 4; // [1:1:16] Number of antenna pass-through holes
 sdr_module = "KerberosSDR"; // [none, bladeRF, LimeSDR, HackRF, KrakenSDR, KerberosSDR] SDR module to fit in panel cutout
 
