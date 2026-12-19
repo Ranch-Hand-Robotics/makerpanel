@@ -105,6 +105,6 @@ test('0U rack bevel uses the hole-free outline, not its slots', () => {
 });
 
 test('measurement gauge reference stays square', () => {
-    assert.doesNotMatch(strip(read('examples/measure/measure.scad')),
+    assert.doesNotMatch(strip(read('tools/measure/measure.scad')),
         /chamfer_start|panel_extrude/);
 });

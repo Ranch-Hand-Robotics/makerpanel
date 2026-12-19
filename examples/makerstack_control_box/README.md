@@ -4,15 +4,11 @@ category: Other
 description: >-
   Open-top control box built from wall-bearing MakerRail tiers, evenly
   divided into bed-sized dovetail pieces.
-contributor: Ranch Hand Robotics
+contributor: Ranch Hand Robotics, LLC
 horizontalPitch: 36
 verticalUnits: 3
 manufacturingNote: >-
-  Download base_MxN and tier_MxN for the complete tiled kit. Tier outputs
-  are inverted. Mounts are on the bottom only. Test dovetail and M3 joints;
-  qualify seam retention and mounting strength. Optional cyberdeck rear mounting
-  replaces the base rear rail; support the opening during upright printing.
-  Low-voltage, unrated prototype.
+  For Low-voltage, unrated use only.
 ---
 
 # MakerStack Control Box

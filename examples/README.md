@@ -15,7 +15,6 @@ the shared library already defines `makerpanel()`.
 | [Joystick](joystick/design/joystick.scad) | `assembly` | `assembly`, `panel_2d` |
 | [LilyGo screen](lilygo_screen_4_7_s3/lilygo_screen.scad) | `assembly` | `assembly`, `lilygo_screen`, `lilygo_pcb` |
 | [LilyGo encoder](lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad) | `makerpanel` | None |
-| [Measurement gauge](measure/measure.scad) | `makerpanel` | `rail`, `rack` (not implemented) |
 | [Articulated monitor](articulated_monitor_panel/monitor.scad) | `assembly` | `assembly`, `vesa_panel`, `brace`, `brace_2d` |
 | [Fixed monitor](fixed_monitor_panel/fixed_monitor_panel.scad) | `assembly` | `assembly`, `bottom` |
 | [Generic keyboard](generic_keyboard_panel/generic_keyboard_panel.scad) | `assembly` | `assembly`, `bottom` |

@@ -23,8 +23,6 @@ const samples = [
         ['assembly', 'lilygo_screen', 'lilygo_pcb'], 'lilygo_makerpanel', null],
     ['lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad',
         'makerpanel', [], 'lilygo_panel', null],
-    ['measure/measure.scad', 'makerpanel', ['rail', 'rack'],
-        'panel_ruler', null],
     ['articulated_monitor_panel/monitor.scad', 'assembly',
         ['assembly', 'vesa_panel', 'brace', 'brace_2d'],
         'maker_panel', 'assembly'],
@@ -118,12 +116,7 @@ for (const [file, initial, others, base, assembly, baseCall] of samples) {
         assert.doesNotMatch(source, /\b(?:module|function)\s+makerpanel\s*\(/);
         assert.equal(branch(source, 'makerpanel'), baseCall || `${base}();`);
         for (const selector of others) {
-            // Pre-existing unimplemented rack gauge uses the final fallback.
-            if (file === 'measure/measure.scad' && selector === 'rack') {
-                assert.match(source, /else\s*\{\s*rack_ruler\(\);\s*\}/);
-            } else {
-                assert.ok(branch(source, selector).length > 0);
-            }
+            assert.ok(branch(source, selector).length > 0);
         }
 
         if (others.includes('assembly')) {

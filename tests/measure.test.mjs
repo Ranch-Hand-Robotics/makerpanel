@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 // Source contracts; rendering is checked separately in the OpenSCAD preview.
 const source = readFileSync(
-    new URL('../examples/measure/measure.scad', import.meta.url), 'utf8');
+    new URL('../tools/measure/measure.scad', import.meta.url), 'utf8');
 
 for (const name of ['rail_ruler', 'panel_ruler']) {
     test(`${name} has a selected filament base and black raised markings`, () => {

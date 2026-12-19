@@ -1,16 +1,8 @@
----
-title: Measurement Gauge
-category: Tools
-gallery: false
-description: >-
-  Printable MakerPanel, MakerRail, and rack measurement references with raised
-  ticks and labels for checking dimensions and mounting positions.
----
-
 # Measurement Gauge
 
 [measure.scad](measure.scad) generates dimensional reference tools for
-planning and checking modular panel assemblies.
+planning and checking modular panel assemblies. Open it in OpenSCAD with
+the repository root on the library search path.
 
 ## Customization
 

@@ -51,14 +51,6 @@ EXAMPLE_OVERRIDES = {
         'scadFile': 'examples/iris_keyboard/IrisMakerPanel.scad',
         'description': 'Panel for mounting an Iris split keyboard, with an SVG-based keyboard cutout and MakerPanel-compatible mounting.'
     },
-    'measure': {
-        'title': 'Measurement Gauge',
-        'category': 'Tools',
-        'horizontalPitch': 35,
-        'verticalUnits': 4,
-        'scadFile': 'examples/measure/measure.scad',
-        'description': '3D-printable gauge for verifying MakerPanel dimensions, HP spacing, and rack measurements.'
-    },
     'mouse_panel': {
         'title': 'Mouse Pad Panel',
         'category': 'Tools',
