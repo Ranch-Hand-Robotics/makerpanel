@@ -40,7 +40,7 @@ export function planFit(outline, options) {
     + (endMounts ? flange - flangeOverlap : 0)),
     compact ? footDepth - 2 * railTrim + 2 * (flange - flangeOverlap + insert + face + tabShift) : 0);
   const minHP = Math.ceil(requiredWidth / hp);
-  const minU = Math.max(1, Math.ceil(requiredHeight / unit));
+  const minU = Math.max(1, Math.ceil(2 * requiredHeight / unit) / 2);
   const frontZ = mountingHeight + shellHeight * Math.sin(radians) + lipThickness * Math.cos(radians);
   const backZ = above ? 0 : Math.min(-back, face - (thickness + axial + back) * Math.cos(radians));
   const sideFlange = (compact ? 0 : flange - flangeOverlap) + (sideMounts ? flange - flangeOverlap : 0);
@@ -137,7 +137,7 @@ part = "assembly"; // [assembly,makerpanel,bottom]
 // MakerPanel width in HP
 horizontalPitch = ${widthHP}; // [1:1:200]
 // MakerPanel height in U
-verticalUnits = ${heightU}; // [1:1:20]
+verticalUnits = ${heightU}; // [1:0.5:20]
 // Above MakerPanel only
 top_mount_only = ${above};
 // Tilt angle (degrees)

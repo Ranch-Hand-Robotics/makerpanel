@@ -173,7 +173,7 @@ test('base and wall-bearing tiers are closed manufacturable meshes on Z=0', asyn
     const tier = mesh(await render('tier'));
     for (const m of [floor, tier]) near(m.lo[2], 0);
     size(floor).forEach((v, i) => near(v, [210, 150, 18][i]));
-    size(tier).forEach((v, i) => near(v, [210, 150, 47.5][i]));
+    size(tier).forEach((v, i) => near(v, [210, 150, 47][i]));
     assert.ok(floor.inside([0, 0, 1.5]), 'solid central floor');
     assert.ok(!floor.inside([0, 0, 8]), 'open equipment bay');
     // 16HP ordinary panel's hole axes: both clear canonical top slots.
@@ -195,7 +195,11 @@ test('assembly preserves corner driver, locating key and screw-seat interfaces',
     assert.ok(m.inside([0, 0, 1]), 'closed bottom');
     assert.ok(!m.inside([0, 0, 109]), 'open top');
     // First upper tier seats on the base rail at Z=18.
-    assert.ok(m.inside([95.44, 61.175, 17]), 'key inside reserved lower slot');
+    const x = 91.44, y = 61.175;
+    assert.ok(m.inside([x + 3, y, 17.5]), 'key inside reserved lower slot');
+    assert.ok(!m.inside([x + 4.5, y, 17.5]), 'key clears the slot ends');
+    assert.ok(!m.inside([x + 3, y + 3.1, 17.5]), 'key clears the slot sides');
+    assert.ok(!m.inside([x + 3, y, 16.75]), 'key stops 1 mm below the seating plane');
     assert.ok(m.inside([93.94, 61.175, 20]), 'annular screw seat');
     for (const z of [22, 30, 45, 58, 70, 85, 105, 109])
         assert.ok(!m.inside([93.94, 61.175, z]), `driver/head shaft at ${z}`);
@@ -479,7 +483,7 @@ test('shared SBC templates drill the box floor and mount panel at the cyberdeck 
     const plain = mesh(await render('makerpanel'));
     assert.ok(plain.inside([54, 24.5, 1.5]), 'box default remains unperforated');
     const tier = mesh(await render('tier', { sbc: '"all"' }));
-    near(size(tier)[2], 47.5);
+    near(size(tier)[2], 47);
     const svg = await render('panel_2d', { mountType: '"sbc"', sbc: '"all"' }, mountEntry, 'svg');
     assert.equal(svg.status, 0, svg.logs.join('\n'));
     const paths = [...svg.data.toString().matchAll(/<path\b[^>]*\bd="([^"]+)"/g)];

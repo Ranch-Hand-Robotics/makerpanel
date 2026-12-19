@@ -269,7 +269,7 @@ kit has 24 groups plus
 the fit coupon. Ring interiors are skipped. A group can contain disconnected
 strips; retain them and join them at their corresponding assembly positions.
 Check printer Z capacity separately; the upper-tier print includes the
-1.5 mm locating key beyond its nominal pitch.
+1 mm locating key beyond its nominal pitch.
 
 ## Printing and assembly
 

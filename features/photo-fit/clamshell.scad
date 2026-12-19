@@ -99,12 +99,12 @@ function minimum_horizontal_pitch() = !top_mount_only
             ? outer_width() + 2*(rear_flange_width - side_flange_overlap()
                 + rear_insert_clearance + panel_depth) : 0)/HP)
     : ceil(2*(outer_width()/2 + rear_flange_width + RACK_RAIL_HEIGHT)/HP);
-function minimum_vertical_units() = ceil(max(
+function minimum_vertical_units() = max(1, ceil(2*max(
     foot_depth() - 2*rear_rail_trim + 2*(RACK_RAIL_HEIGHT + rear_insert_clearance
         + (!compact_top_mount() && photo_extra_mounts(0)
             ? rear_flange_width - rear_tab_overlap : 0)),
     compact_top_mount() ? 2*(max(abs(bolt_y(-1)), abs(bolt_y(1))) + rear_flange_width/2
-        + rear_insert_clearance + panel_depth) : 0)/U);
+        + rear_insert_clearance + panel_depth) : 0)/U)/2);
 function effective_horizontal_pitch() = max(horizontalPitch, minimum_horizontal_pitch());
 function effective_vertical_units() = max(verticalUnits, minimum_vertical_units());
 function cut_span() = hp_to_mm(effective_horizontal_pitch())

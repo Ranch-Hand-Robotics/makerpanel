@@ -282,8 +282,8 @@ test('extra seam pads are included in print grids and require enough rail and bo
   const values = { horizontalPitch: 35, verticalUnits: 2, object_thickness: 8,
     fit_clearance: 0.6, upper_lip: 2.5, tilt_angle: 0, top_mount_only: false,
     print_bed_width: 100, print_bed_depth: 80 };
-  assert.throws(() => planPrint(shape, values), /at least 35 HP and 3 U/);
-  const normal = planPrint(shape, { ...values, verticalUnits: 3 });
+  assert.throws(() => planPrint(shape, values), /at least 35 HP and 2\.5 U/);
+  const normal = planPrint(shape, { ...values, verticalUnits: 2.5 });
   assert.ok(Math.abs(normal.bottom.bounds[3] - 39.6) < 1e-8, 'Include the added end pads in the rear footprint');
   assert.throws(() => planPrint(shape, { ...values, top_mount_only: true }), /at least 37 HP/);
   const above = planPrint(shape, { ...values, horizontalPitch: 37, top_mount_only: true });
@@ -306,14 +306,16 @@ test('above-only fit planner accounts for recessed fasteners, thickness and tilt
   assert.match(planFit(shape, { ...options, thickness: 40, tilt: 25 }).error, /60 mm/);
 });
 
-test('fit planner rounds up whole HP/U around the photo-fit shell, retainer and rails', () => {
+test('fit planner rounds up to whole HP and half-U steps around the photo-fit shell, retainer and rails', () => {
   const shape = centeredOutline([[0,0], [80,0], [80,50], [0,50]], true, 1);
   const options = { widthHP: 8, heightU: 2, thickness: 12, clearance: 0.6, lip: 2.5 };
   const undersized = planFit(shape, options);
-  assert.deepEqual([undersized.minHP, undersized.minU, undersized.width, undersized.height], [15, 3, 50, 80]);
+  assert.deepEqual([undersized.minHP, undersized.minU, undersized.width, undersized.height], [15, 2.5, 50, 80]);
   assert.match(undersized.error, /keep the shell, screws and rails clear/);
-  const fits = { ...options, widthHP: 15, heightU: 3 };
-  assert.equal(planFit(shape, fits).error, undefined);
+  const fits = { ...options, widthHP: 15, heightU: 2.5 };
+  const fit = planFit(shape, fits);
+  assert.equal(fit.error, undefined);
+  assert.equal(fit.panelHeight, 111.125);
   assert.match(planFit(shape, { ...fits, thickness: 55 }).error, /60 mm/);
   const tall = centeredOutline([[0,0], [100,0], [100,260], [0,260]], false, 0);
   assert.match(planFit(tall, { ...fits, widthHP: 40, heightU: 8, tilt: 25 }).error, /60 mm/);
@@ -331,6 +333,6 @@ test('a 153.25 by 60 mm trace fits 35HP/2U with real retainer and rail clearance
   const above = planFit(shape, { ...options, above: true });
   assert.equal(above.error, undefined);
   assert.deepEqual([above.minHP, above.minU], [34, 2]);
-  assert.match(planFit(shape, { ...options, tilt: 18 }).error, /3 U/,
+  assert.match(planFit(shape, { ...options, tilt: 18 }).error, /2\.5 U/,
     'Tilting the shell still needs enough space between the rails');
 });

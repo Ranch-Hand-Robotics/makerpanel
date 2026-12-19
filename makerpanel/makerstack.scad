@@ -54,9 +54,9 @@ column_depth = 14;
 access_diameter = 6.2;
 screw_clearance = 3.4;
 screw_seat = 3;
-key_width = 10;
-key_length = 1.5;
-// Per-side clearance of the locating tab in the corner slot opening.
+key_width = 8;
+key_length = 1;
+// Per-side hardware fit clearance; the key also allows for print variation.
 fit_clearance = 0.25;
 
 /* [Hardware envelopes - select and test matching parts] */
@@ -121,7 +121,7 @@ layer_count = max(1, floor(layers));
 column_height = layer_pitch - frame_depth;
 base_plane_z = frame_depth;
 channel_support_width = nut_channel_width + 2 * nut_channel_wall;
-key_depth = T_SLOT_HEIGHT - 2 * fit_clearance;
+key_depth = T_SLOT_HEIGHT - 2 * (fit_clearance + 0.35);
 // Shared with case adapters: exact intersections of the rail centerlines.
 post_x = makerstack_post_x(frame_width, rail_width);
 
@@ -327,6 +327,8 @@ module makerstack_posts(x = post_x, spacing = rail_spacing) {
 
 // Tab enters the LOWER rail slot; the shoulder carries compression.
 // This is a locator, not a snap lock or a load-rated anti-racking joint.
+function makerstack_key_dimensions() = [key_width, key_depth, key_length];
+
 module makerstack_key(size = [key_width, key_depth, key_length]) {
 	translate([-size[0] / 2, -size[1] / 2, 0]) cube(size);
 }
@@ -357,9 +359,13 @@ module makerstack_canonical_rails_2d(frame = frame_width,
 
 // Preserve ordinary slots; extend only the four end slots over column axes.
 // Do not widen maker_rail_2d() itself: that also changes end offsets/slots.
+// Preserve the legacy 10 mm key envelope for existing rails and nut access.
+function makerstack_joint_opening(key_x, clearance) =
+	max(10, key_x) + 2 * clearance;
+
 module makerstack_top_2d(frame = frame_width, spacing = rail_spacing,
 	support = channel_support_width, rail = rail_width,
-	joint_width = key_width + 2 * fit_clearance) {
+	joint_width = makerstack_joint_opening(key_width, fit_clearance)) {
 	difference() {
 		makerstack_ring_2d(support, frame, spacing);
 		difference() {
@@ -395,7 +401,7 @@ module makerstack_support(base = false, frame = frame_width,
 		translate([0, 0, -cap])
 			linear_extrude(cap - metal_t)
 				makerstack_top_2d(frame, spacing, w, RACK_RAIL_HEIGHT,
-					post[5] + 2 * nut[1]);
+					makerstack_joint_opening(post[5], nut[1]));
 		difference() {
 			union() {
 				translate([0, 0, -depth])
@@ -459,7 +465,7 @@ module makerstack_frame(base = false, cap_lift = 0, frame = frame_width,
 			linear_extrude(metal_t)
 				makerstack_top_2d(frame, spacing,
 					channel[0] + 2 * channel[3], RACK_RAIL_HEIGHT,
-					post[5] + 2 * nut[1]);
+					makerstack_joint_opening(post[5], nut[1]));
 }
 
 // Cutaway of the actual front rail, not a second copy of its profile.

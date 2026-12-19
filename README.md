@@ -65,8 +65,9 @@ Open **Create panel → Start with a photo** for three connected stage tabs
 3. Open the 3D OpenSCAD customizer with the standalone photo-fit clamshell and
    your SVG-shaped cavity already loaded. Set **Object thickness** to the
    measured depth (8 mm is only a starting value), and adjust **Upper lip
-   overlap** to retain the object without covering controls. HP and U default
-   to the next whole sizes that fit the shell, retainer and rail strips.
+   overlap** to retain the object without covering controls. Width adjusts in
+   whole HP and height in half-U steps starting at 1U. Both default to the
+   smallest sizes that fit the shell, retainer and rail strips.
    Sizing checks the actual rear retainer and fastener footprint, not rail
    strips around all four upper-shell edges: a 153.25 × 60 mm trace at zero
    tilt fits 35 HP × 2U with the default clearance in either mounting mode.

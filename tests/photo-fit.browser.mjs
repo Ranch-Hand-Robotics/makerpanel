@@ -678,7 +678,9 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   assert.equal(await frame.getByRole('spinbutton', { name: 'Print bed width (mm)', exact: true }).inputValue(), '300');
   assert.equal(await frame.getByRole('spinbutton', { name: 'Print bed depth (mm)', exact: true }).inputValue(), '300');
   assert.equal(await frame.locator('[name="horizontalPitch"]').inputValue(), '48');
-  assert.equal(await frame.locator('[name="verticalUnits"]').inputValue(), '7');
+  const height = frame.locator('[name="verticalUnits"]');
+  assert.equal(await height.inputValue(), '7');
+  assert.equal(await height.getAttribute('step'), '0.5');
   const canvas = frame.locator('#renderCanvas');
   await canvas.scrollIntoViewIfNeeded();
   const canvasBox = await canvas.boundingBox();
@@ -868,7 +870,7 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   await frame.getByRole('checkbox', { name: 'Above MakerPanel only', exact: true }).check();
   await frame.getByRole('button', { name: 'Update preview', exact: true }).click();
   await frame.locator('#customizer-status[data-error="true"]')
-    .filter({ hasText: 'Use at least 50 HP and 7 U' }).waitFor();
+    .filter({ hasText: 'Use at least 50 HP and 6.5 U' }).waitFor();
   await frame.locator('[name="horizontalPitch"]').fill('50');
   await frame.locator('#preview-progress').waitFor({ state: 'visible' });
   await ready();
@@ -1067,12 +1069,15 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
     [-1, 1].flatMap(side => [-1, 1].map(end => [side*tabX, end*flatTabY])));
   await selectPart('makerpanel', compactFrame);
   await captureCompact('photo-fit-blind-pilots.png');
-  for (const [name, value] of [['verticalUnits', '3'], ['object_thickness', '1'], ['tilt_angle', '25']]) {
+  for (const [name, value] of [['verticalUnits', '2.5'], ['object_thickness', '1'], ['tilt_angle', '25']]) {
     await compactPage.locator(`[name="${name}"]`).fill(value);
     await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
     await ready(compactFrame);
   }
   const tiltedBlindFront = await saveSTL(compactFrame);
+  const halfStepBounds = stlBounds(tiltedBlindFront);
+  assert.ok(Math.abs(halfStepBounds.max[1] - halfStepBounds.min[1] - 111.125) < 0.001,
+    'The downloaded 2.5U panel must render at 111.125 mm tall');
   await captureCompact('photo-fit-tilted-blind-pilots.png');
   await selectPart('bottom', compactFrame);
   const tiltedBlindBack = await saveSTL(compactFrame);
@@ -1089,7 +1094,7 @@ test('photo-fit stages print, trace to SVG, customize, export and prepare sharin
   await selectPart('assembly', compactFrame);
   const tiltedBlindAssembly = await saveSTL(compactFrame);
   assert.ok(stlBounds(tiltedBlindAssembly).min[2] >= -0.00001);
-  assert.deepEqual(stlSize(tiltedBlindAssembly).slice(0, 2), [177.8, 133.35]);
+  assert.equal(stlSize(tiltedBlindAssembly)[0], 177.8);
   assert.ok(stlSize(tiltedBlindAssembly)[2] <= 60);
   await compactPage.locator('[name="horizontalPitch"]').fill('37');
   await compactPage.locator('#preview-progress').waitFor({ state: 'visible' });
