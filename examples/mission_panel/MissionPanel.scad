@@ -20,7 +20,8 @@ greeble_style = "cyberpunk"; // [cyberpunk:Cyberpunk, spaceship:Spaceship, aircr
 /* [Hidden] */
 $fn = 48;
 // A 10mm channel clears the reference nut's turning envelope within an 11mm rail.
-channel = [10, 8, 2.5, (RACK_RAIL_HEIGHT - 10) / 2];
+channel = [10, 7, 2.5, (RACK_RAIL_HEIGHT - 10) / 2];
+channel_floor_t = 1;
 wall_t = channel[3] + 1;
 inner_wall_t = 2;
 corner_radius = channel[3];
@@ -29,8 +30,8 @@ nut = [8, 0.25, 8];
 post = concat([RACK_RAIL_HEIGHT, RACK_RAIL_HEIGHT, 3, 6.2, 3.4],
     makerstack_key_dimensions());
 cap = makerstack_rail_total_t(RACK_RAIL_THICKNESS, 0);
-// Only the slotted cap, nut channel and underside screw seat set the depth.
-depth = cap + channel[1];
+// Keep a solid floor below the taper without changing the seating height.
+depth = cap + channel[1] + channel_floor_t;
 height = depth + post[2];
 frame = hp_to_mm(horizontalPitch) - RACK_RAIL_HEIGHT;
 spacing = u_to_mm(verticalUnits) - RACK_RAIL_HEIGHT;
