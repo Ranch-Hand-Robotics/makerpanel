@@ -42,8 +42,11 @@ and [MakerPanel specification](../../docs/specification.md).
 
 Use whole units, at least 24HP and 1U. Tier depth is **14 mm**, independent
 of panel height; there is no 1U column extension or layer-count control.
-Depth is derived from the **3 mm slotted rail cap + 8 mm under-rail nut
-channel + 3 mm underside screw seat**, with no extra stacking interval.
+Depth is derived from the **3 mm slotted rail cap + 7 mm under-rail nut
+channel + 1 mm channel floor + 3 mm underside screw seat**, with no extra
+stacking interval. The shallower channel leaves a solid floor below its
+taper instead of ending at the rail support's underside. The floor spans
+Z=3 to 4 mm; the channel ends at Z=4 mm, below the cap underside at Z=11 mm.
 The default body size before relief is **179.8 x 135.35 x 14 mm**.
 The **1.5 mm outer wall** grows **1 mm beyond the standard 11 mm MakerRail
 outline on each side**, keeping the nut channel unchanged. The **2 mm inner
@@ -65,8 +68,9 @@ faces. Relief adds at most 1.2 mm outward per side, without increasing the
 14 mm depth or obstructing rail slots and mounting access. Set `greebles=false`
 or `greeble_style="none"` for smooth faces.
 
-The top panel seating plane is Z=14 mm. The shared MakerStack rim and
-under-rail nut-channel depth are retained. The full-height corner mounting
+The top panel seating plane is Z=14 mm. The shared MakerStack rim is
+retained; this model uses a 7 mm nut channel with a 1 mm floor.
+The full-height corner mounting
 pads are **11 x 11 mm**, matching the MakerRail width without protruding
 into the cavity beyond the continuous inner walls. There is **2.4 mm of
 column material** between the 6.2 mm driver shaft and each column face.

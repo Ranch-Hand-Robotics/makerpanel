@@ -172,7 +172,7 @@ test('column bodies stay within the 11mm MakerRail footprint without cavity intr
     }
 });
 
-test('Mission Panel depth contains only the rail channel and flush underside screw seats', async () => {
+test('Mission Panel keeps a 1mm channel floor and flush underside screw seats', async () => {
     for (const settings of [{ horizontalPitch: 35, greebles: false },
         { horizontalPitch: 24, verticalUnits: 1, greebles: false },
         { horizontalPitch: 40, verticalUnits: 4, greebles: false }]) {
@@ -181,7 +181,7 @@ test('Mission Panel depth contains only the rail channel and flush underside scr
         const m = mesh(await renderModel('assembly', settings, missionEntry));
         near(m.lo[2], -1);
         size(m).forEach((value, i) =>
-            near(value, [hp * 5.08 + 2, u * 44.45 + 2, 3 + 8 + 3 + 1][i]));
+            near(value, [hp * 5.08 + 2, u * 44.45 + 2, 3 + 7 + 1 + 3 + 1][i]));
         near(m.hi[2], 14);
         assert.ok(!m.inside([0, 0, 1]), 'no base floor');
         assert.ok(!m.inside([0, 0, 13.8]), 'no lid');
@@ -204,11 +204,18 @@ test('Mission Panel depth contains only the rail channel and flush underside scr
             }
         }
         const y = (u * 44.45 - 11) / 2;
-        for (const [z, halfWidth] of [[10, 5], [8, 5], [4, 1]]) {
+        for (const [z, halfWidth] of [[10, 5], [8, 4.5], [5, 1.5]]) {
             assert.ok(!m.inside([0, y + halfWidth - 0.2, z]),
                 `nut-channel clearance at Z=${z}`);
             assert.ok(m.inside([0, y + halfWidth + 0.2, z]),
                 `material outside the nut-channel flank at Z=${z}`);
+        }
+        for (const [px, py] of [[0, -y], [0, y],
+            [-(hp * 5.08 - 11) / 2, 0], [(hp * 5.08 - 11) / 2, 0]]) {
+            assert.ok(!m.inside([px, py, 2.99]), 'space below the rail support stays open');
+            for (const z of [3.01, 3.5, 3.99])
+                assert.ok(m.inside([px, py, z]), 'continuous 1mm floor beneath every channel');
+            assert.ok(!m.inside([px, py, 4.01]), '7mm cavity starts above the floor');
         }
     }
     const base = mesh(await renderModel('makerpanel', { greebles: false }, missionEntry));
