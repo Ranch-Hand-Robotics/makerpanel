@@ -134,7 +134,7 @@ export function validateOutput(bytes, format, maxSize) {
 }
 
 export function controlBoxExportParts(parts, configuration) {
-  const { horizontalPitch = 36, verticalUnits = 3, layers = 3,
+  const { horizontalPitch = 35, verticalUnits = 3, layers = 3,
     bed_size: bed = 220, split_columns: columns = 0,
     split_rows: rows = 0, greebles = true, greeble_style: style = 'cyberpunk', mounting = 'none',
     power_panel: powerPanel = false } = configuration;
@@ -144,7 +144,7 @@ export function controlBoxExportParts(parts, configuration) {
     throw new Error('Invalid control-box MakerPanel units: width >= 24HP, length >= 2U, depth >= 2 layers including the base.');
   }
   // Millimeter overrides are hidden source/CLI settings, not Customizer inputs.
-  const frame = horizontalPitch * millimetersPerHp;
+  const frame = horizontalPitch * millimetersPerHp - 11;
   const spacing = verticalUnits * millimetersPerU - 11;
   const baseHeight = powerPanel ? 3 + 2 * 3.2 + 30 + 2 * 0.2 : 18;
   const width = configuration.width ?? frame + 15 + 2 * (3.2 + 0.6);
@@ -162,11 +162,11 @@ export function controlBoxExportParts(parts, configuration) {
   const ny = rows || Math.ceil(length / span);
   const tiers = layers - 1;
   if (bed < 100 || span <= 60 || width / nx > span || length / ny > span ||
-      frame < 24 * millimetersPerHp || spacing < 2 * millimetersPerU - 11 || tiers < 1) {
+      frame < 24 * millimetersPerHp - 11 || spacing < 2 * millimetersPerU - 11 || tiers < 1) {
     throw new Error('Control-box dimensions or M × N split do not fit the usable bed and rail footprint.');
   }
-  if (powerPanel && frame - 14 <= 160 + 2 * (3.2 + 0.2)) {
-    throw new Error('Set width to at least 36HP: clear rear pillar span must exceed the 160mm cyberdeck rear panel and its mounting border.');
+  if (powerPanel && frame - 11 <= 160 + 2 * (3.2 + 0.2)) {
+    throw new Error('Set width to at least 38HP: clear rear pillar span must exceed the 160mm cyberdeck rear panel and its mounting border.');
   }
   return parts.flatMap(part => {
     if (!['base_MxN', 'tier_MxN'].includes(part.token)) return [part];

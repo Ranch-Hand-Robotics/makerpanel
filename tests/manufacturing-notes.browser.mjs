@@ -241,12 +241,12 @@ test('control-box Customizer hides automatic manufacturing parameters', async ()
       assert.equal(await page.locator(`#parameter-controls [name="${name}"]`).count(), 0,
         `${name} must not be a Customizer control`);
     }
-    assert.equal(await page.getByLabel('Width in HP (rail-center span)', { exact: true }).inputValue(), '36');
+    assert.equal(await page.getByLabel('Width in HP (panel span)', { exact: true }).inputValue(), '35');
     assert.equal(await page.getByLabel('Length in U (panel span)', { exact: true }).inputValue(), '3');
     assert.equal(await page.getByLabel('Depth in layer units (including base)', { exact: true }).inputValue(), '3');
-    assert.equal(await page.getByRole('spinbutton', { name: 'Width in HP (rail-center span)', exact: true })
+    assert.equal(await page.getByRole('spinbutton', { name: 'Width in HP (panel span)', exact: true })
       .getAttribute('aria-describedby'), 'parameter-horizontalPitch-length');
-    assert.equal(await page.locator('#parameter-horizontalPitch-length').innerText(), '182.88 mm / 7.2 in');
+    assert.equal(await page.locator('#parameter-horizontalPitch-length').innerText(), '177.8 mm / 7 in');
     assert.equal(await page.locator('#parameter-verticalUnits-length').innerText(), '133.35 mm / 5.25 in');
     assert.equal(await page.locator('#parameter-layers-length').count(), 0);
     const style = page.getByRole('combobox', { name: 'Greeble style', exact: true });

@@ -12,7 +12,7 @@ use <makerpanel/greebles.scad>
 part = "assembly"; // [assembly,exploded,makerpanel,tier,base_MxN,tier_MxN,joint]
 
 /* [Size] */
-horizontalPitch = 35; // [24:1:192] Width in HP (rail-center span)
+horizontalPitch = 35; // [24:1:192] Width in HP (panel span)
 verticalUnits = 3; // [2:1:6] Length in U (panel span)
 layers = 3; // [2:1:5] Depth in layer units (including base)
 
@@ -29,7 +29,7 @@ mounting = "none"; // [none,tabs,keyslots]
 sbc = "none"; // [none:None, nano:Jetson Nano, pi:Raspberry Pi, latte:LattePanda Alpha/Beta, all:All patterns]
 
 /* [Rear panel] */
-// Cyberdeck rear opening; requires at least 36HP. No inserts.
+// Cyberdeck rear opening; requires at least 38HP. No inserts.
 power_panel = false;
 
 
@@ -51,10 +51,11 @@ depth = 15;
 channel = makerstack_channel_dimensions();
 support = channel[0] + 2 * channel[3];
 nut = [8, 0.25, 8];
-post = concat([14, 14, 3, 6.2, 3.4], makerstack_key_dimensions());
+post = concat([RACK_RAIL_HEIGHT, RACK_RAIL_HEIGHT, 3, 6.2, 3.4],
+    makerstack_key_dimensions());
 cap = makerstack_rail_total_t(RACK_RAIL_THICKNESS, 0);
 pitch = u_to_mm(1);
-frame = hp_to_mm(horizontalPitch);
+frame = hp_to_mm(horizontalPitch) - RACK_RAIL_HEIGHT;
 spacing = u_to_mm(verticalUnits) - RACK_RAIL_HEIGHT;
 width = frame + support + 2 * (wall_t + wall_gap);
 length = spacing + support + 2 * (wall_t + wall_gap);
@@ -95,7 +96,7 @@ assert(horizontalPitch >= 24 && horizontalPitch == floor(horizontalPitch)
 assert(width > 0 && length > 0 && height >= base_z + pitch,
     str("Height must allow the ", base_z, "mm base plus one full 1U tier"));
 assert(!power_panel || frame - post[0] > power_size[0] + 2 * (wall_t + power_fit),
-    "Set width to at least 36HP: clear rear pillar span must exceed the 160mm cyberdeck rear panel and its mounting border");
+    "Set width to at least 38HP: clear rear pillar span must exceed the 160mm cyberdeck rear panel and its mounting border");
 assert(bed_size >= 100 && tile_span > 60,
     "Use at least a 100mm usable bed");
 assert(join_clearance >= 0 && join_clearance <= 0.35,

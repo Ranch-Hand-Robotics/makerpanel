@@ -33,7 +33,7 @@ and [MakerPanel specification](../../docs/specification.md).
 
 | Control | Default | Purpose |
 | --- | --- | --- |
-| `horizontalPitch` | 35 HP | Width between side-rail centerlines |
+| `horizontalPitch` | 35 HP | Supported panel's outer width |
 | `verticalUnits` | 3 U | Supported panel's outer span |
 | `part` | `assembly` | Upright preview or bare model export |
 | `filament_color` | Dark Green | Preview color, not material selection |
@@ -44,15 +44,15 @@ Use whole units, at least 24HP and 1U. Tier depth is **14 mm**, independent
 of panel height; there is no 1U column extension or layer-count control.
 Depth is derived from the **3 mm slotted rail cap + 8 mm under-rail nut
 channel + 3 mm underside screw seat**, with no extra stacking interval.
-The default body size before relief is **190.8 x 135.35 x 14 mm**.
+The default body size before relief is **179.8 x 135.35 x 14 mm**.
 The **1.5 mm outer wall** grows **1 mm beyond the standard 11 mm MakerRail
 outline on each side**, keeping the nut channel unchanged. The **2 mm inner
 wall grows into the cavity**, not into the nut channel or outside footprint.
-Width is `horizontalPitch * 5.08 + 13` mm;
+Width is `horizontalPitch * 5.08 + 2` mm;
 length is `verticalUnits * 44.45 + 2` mm. The nubs add 1 mm below the body,
 making the full printed Z envelope **15 mm**.
-The mid-span cavity is **163.8 x 108.35 mm** by default, with additional
-corner reinforcement. At 1U, its mid-span length is **19.45 mm**.
+The cavity is **152.8 x 108.35 mm** by default, without oversized corner
+reinforcement. At 1U, its length is **19.45 mm**.
 At `verticalUnits=1`, the body is 46.45 mm long and the front/back
 rail-center spacing is 33.45 mm; the same four corner joints are retained.
 The short side rails remain solid because a standard 29.21 mm slot does
@@ -66,18 +66,18 @@ faces. Relief adds at most 1.2 mm outward per side, without increasing the
 or `greeble_style="none"` for smooth faces.
 
 The top panel seating plane is Z=14 mm. The shared MakerStack rim and
-under-rail nut-channel depth are retained. The corner mounting pads have
-full-height reinforcement extending **3.2 mm inward beyond each adjacent
-rail's inner edge**, while staying inside the enlarged skirt footprint.
-This leaves **3.4 mm of material** between the 6.2 mm driver shaft and each
-outside face, instead of a thin corner slot wall. The corner slot is locally
-filled around the shaft; ordinary slots beyond the reinforced corners remain.
-The **3 mm screw seats**, **3.4 mm through bores** and reference
-**8 x 5.7 x 1 mm locating keys** are retained.
-Reserve space for the reinforcement in the equipment cavity.
+under-rail nut-channel depth are retained. The full-height corner mounting
+pads are **11 x 11 mm**, matching the MakerRail width without protruding
+into the cavity beyond the continuous inner walls. There is **2.4 mm of
+column material** between the 6.2 mm driver shaft and each column face.
+The corner slot is locally filled around the shaft; ordinary slots beyond
+the columns remain. The **3 mm screw seats** and **3.4 mm through bores**
+are unchanged. The **5.7 x 5.7 x 1 mm square locating keys** leave 0.6 mm
+clearance per side within the 6.9 mm MakerRail opening; their central screw
+bores remain open.
 Four mounting axes are at
-**X=+/-88.9 mm, Y=+/-61.175 mm** by default:
-`X=+/-horizontalPitch * 5.08 / 2`,
+**X=+/-83.4 mm, Y=+/-61.175 mm** by default:
+`X=+/-(horizontalPitch * 5.08 - 11) / 2`,
 `Y=+/-(verticalUnits * 44.45 - 11) / 2`.
 
 ## Rail mounting
@@ -87,6 +87,12 @@ and corner slots. The reference MakerStack rails reserve openings at those
 axes. Ordinary MakerRail ribs can obstruct them: check all four screw
 axes against the actual slots before fabrication. No fixed mounting grid
 or compatibility with arbitrary commercial T-tracks is assumed.
+
+HP measures panel width, not rail-center spacing. At 35HP the mounting axes
+are 166.8 mm apart, matching the side-rail spacing of a 35HP cyberdeck bay.
+The skirt extends 1 mm beyond the supported panel on each side; allow room
+for it and any decorative relief. Earlier rail-center-sized tiers at the same
+HP setting are 11 mm wider and must be regenerated to mate.
 
 1. Prepare matching nuts beneath the lower rails, with space to insert and
    turn them.

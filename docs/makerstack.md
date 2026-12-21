@@ -9,13 +9,19 @@ and rail profiles follow that specification unchanged.
 - **Tiers:** Each tier provides a MakerRail seating plane for removable
   MakerPanels. Supports and columns carry loads between tiers; panels are not
   structural connectors.
-- **Footprint:** Width is measured between side-rail centerlines in HP.
-  Front/back rail-center spacing is the supported panel's outer height minus
-  the rail width. Mating tiers share the same footprint and corner-joint geometry.
+- **Footprint:** HP and U measure the supported panel's outer width and height.
+  Rail-center spacing on each axis is that panel dimension minus the rail
+  width. A 35HP host on 11 mm rails has 166.8 mm between side-rail centers,
+  matching a standard 35HP panel and a 35HP cyberdeck bay.
+  Mating tiers share the same footprint and corner-joint geometry.
 - **Corner connections:** Four joints sit at the rail-centerline intersections.
-  In the reference joint, upper-tier columns bear on the lower rail.
+  In the reference joint, **11 x 11 mm** upper-tier columns bear on the lower
+  rail, matching its width without oversized corner blocks.
   Keys locate the tier; screws installed from above engage nuts beneath the
-  lower rail.
+  lower rail. The reference locating nubs are square, **5.7 x 5.7 mm** and
+  **1 mm deep**, leaving 0.6 mm clearance per side within the 6.9 mm
+  MakerRail opening. Both planar dimensions follow the slot opening and fit
+  allowance; the central screw bore remains open.
 - **Tier pitch:** Pitch is the vertical distance between corresponding panel
   seating planes, expressed in U. It is independent of panel height.
   Layer counts include the base.
@@ -50,6 +56,11 @@ MakerRail slot. Check nut rotation and screw engagement on a fit print.
 Base mounting, reinforcement, walls, electronics mounts and print-bed splitting
 are implementation choices, not additional MakerPanel requirements. See each
 model's controls and documentation for configuration and fabrication.
+
+Earlier MakerStack models interpreted HP as side-rail center spacing, making
+the same HP setting one rail width too wide. Regenerate all mating tiers
+together; old and corrected tiers at the same HP setting do not mate.
+Outer skirts and enclosure walls can still extend beyond the supported panel.
 
 The reference joints are prototypes with no established load rating. Qualify
 hardware fit, stiffness and the complete assembly for the intended load.

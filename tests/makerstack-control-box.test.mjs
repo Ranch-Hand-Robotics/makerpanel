@@ -40,7 +40,7 @@ function render(part, settings = {}, input = entry, format = 'stl') {
     const dimensions = { width: 210, length: 150, height: 110, greebles: false, ...settings };
     const baseHeight = dimensions.power_panel ? 39.8 : 18;
     return renderModel(part, {
-        horizontalPitch: Math.floor((dimensions.width - 22.6) / 5.08),
+        horizontalPitch: Math.floor((dimensions.width - 11.6) / 5.08),
         verticalUnits: Math.floor((dimensions.length - 11.6) / 44.45),
         layers: Math.max(2, Math.floor((dimensions.height - baseHeight) / 44.45) + 1),
         ...dimensions,
@@ -119,8 +119,61 @@ function mesh(result) {
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.0001, `${a} != ${b}`);
 const size = m => m.hi.map((v, i) => v - m.lo[i]);
 
+test('35HP hosts place all four mounting axes on the standard panel footprint', async () => {
+    for (const [input, part, settings, seat] of [
+        [missionEntry, 'assembly', { horizontalPitch: 35, verticalUnits: 4, greebles: false }, 0],
+        [entry, 'assembly', { horizontalPitch: 35, verticalUnits: 4, greebles: false }, 18],
+        ['makerpanel/makerstack.scad', 'support', { frame_width_hp: 35, panel_height_u: 4 }, 1],
+        ...[0.1, 0.4].map(fit_clearance => [
+            'makerpanel/makerstack.scad', 'support',
+            { frame_width_hp: 35, panel_height_u: 4, fit_clearance }, 1,
+        ]),
+    ]) {
+        const m = mesh(await renderModel(part, settings, input));
+        // 35HP and 4U are both 177.8mm outside, with 11mm rails.
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+            const x = sx * 83.4, y = sy * 83.4;
+            assert.ok(!m.inside([x, y, seat + 0.2]), `${input}: mounting bore`);
+            assert.ok(m.inside([x + 2.5, y, seat + 0.2]), `${input}: screw shoulder`);
+            const halfKey = (6.9 - 2 * ((settings.fit_clearance ?? 0.25) + 0.35)) / 2;
+            for (const a of [-1, 1]) for (const b of [-1, 1])
+                assert.ok(m.inside([x + a * (halfKey - 0.01),
+                    y + b * (halfKey - 0.01), seat - 0.5]),
+                `${input}: square locating-key corner`);
+            for (const sign of [-1, 1]) {
+                assert.ok(!m.inside([x + sign * (halfKey + 0.01), y, seat - 0.5]),
+                    `${input}: key clears slot in X`);
+                assert.ok(!m.inside([x, y + sign * (halfKey + 0.01), seat - 0.5]),
+                    `${input}: key clears slot in Y`);
+            }
+            assert.ok(!m.inside([x, y, seat - 0.5]), `${input}: key screw bore`);
+        }
+    }
+});
+
+test('column bodies stay within the 11mm MakerRail footprint without cavity intrusions', async () => {
+    const column = mesh(await renderModel('column', {}, 'makerpanel/makerstack.scad'));
+    near(size(column)[0], 11);
+    near(size(column)[1], 11);
+    for (const [input, settings, part, seat] of [
+        [entry, { horizontalPitch: 35, verticalUnits: 3, greebles: false }, 'assembly', 18],
+        ['makerpanel/makerstack.scad', { frame_width_hp: 35, panel_height_u: 3 }, 'support', 1],
+    ]) {
+        const m = mesh(await renderModel(part, settings, input));
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+            const x = sx * 83.4, y = sy * 61.175;
+            for (const z of [seat + 0.2, seat + 3.2, seat + 10]) {
+                assert.ok(m.inside([x - sx * 5.49, y - sy * 5.49, z]),
+                    `${input}: full rail-sized column retained`);
+                assert.ok(!m.inside([x - sx * 5.51, y - sy * 5.51, z]),
+                    `${input}: no column beyond either inner rail edge`);
+            }
+        }
+    }
+});
+
 test('Mission Panel depth contains only the rail channel and flush underside screw seats', async () => {
-    for (const settings of [{ horizontalPitch: 36, greebles: false },
+    for (const settings of [{ horizontalPitch: 35, greebles: false },
         { horizontalPitch: 24, verticalUnits: 1, greebles: false },
         { horizontalPitch: 40, verticalUnits: 4, greebles: false }]) {
         const hp = settings.horizontalPitch ?? 36;
@@ -128,21 +181,21 @@ test('Mission Panel depth contains only the rail channel and flush underside scr
         const m = mesh(await renderModel('assembly', settings, missionEntry));
         near(m.lo[2], -1);
         size(m).forEach((value, i) =>
-            near(value, [hp * 5.08 + 13, u * 44.45 + 2, 3 + 8 + 3 + 1][i]));
+            near(value, [hp * 5.08 + 2, u * 44.45 + 2, 3 + 8 + 3 + 1][i]));
         near(m.hi[2], 14);
         assert.ok(!m.inside([0, 0, 1]), 'no base floor');
         assert.ok(!m.inside([0, 0, 13.8]), 'no lid');
         assert.ok(m.inside([m.hi[0] - 0.25, 0, 0.2]), 'skirt reaches bottom plane');
         if (u === 1)
             for (const sx of [-1, 1])
-                assert.ok(m.inside([sx * hp * 5.08 / 2, 0, 13]),
+                assert.ok(m.inside([sx * (hp * 5.08 - 11) / 2, 0, 13]),
                     'short side rail keeps a solid cap when no standard slot fits');
         for (const sx of [-1, 1]) {
             for (const sy of [-1, 1]) {
-                const x = sx * hp * 5.08 / 2;
+                const x = sx * (hp * 5.08 - 11) / 2;
                 const y = sy * (u * 44.45 - 11) / 2;
                 assert.ok(m.inside([x + 2.5, y, 0.2]), 'flush column shoulder');
-                assert.ok(m.inside([x + 3, y, -0.5]), 'locating nub enters the lower rail');
+                assert.ok(m.inside([x + 2.5, y, -0.5]), 'locating nub enters the lower rail');
                 assert.ok(!m.inside([x + 4.5, y, -0.5]), 'nub clears lower slot ends');
                 assert.ok(m.inside([x + 2.5, y, 2.9]), 'annular screw seat');
                 for (const z of [0.2, 2.9, 3.2, 6, 10, 13.8])
@@ -161,12 +214,12 @@ test('Mission Panel depth contains only the rail channel and flush underside scr
     const base = mesh(await renderModel('makerpanel', { greebles: false }, missionEntry));
     near(base.lo[2], -1);
     near(base.hi[2], 14);
-    assert.ok(base.inside([88.9 + 2.5, 61.175, 0.2]));
+    assert.ok(base.inside([83.4 + 2.5, 61.175, 0.2]));
     const lower = mesh(await renderModel('base',
-        { frame_width_hp: 36, panel_height_u: 3 }, 'makerpanel/makerstack.scad'));
+        { frame_width_hp: 35, panel_height_u: 3 }, 'makerpanel/makerstack.scad'));
     for (const sx of [-1, 1]) {
         for (const sy of [-1, 1])
-            assert.ok(!lower.inside([sx * 91.44, sy * 61.175, 14]),
+            assert.ok(!lower.inside([sx * 83.4, sy * 61.175, 14]),
                 'matching lower MakerStack rail clears each mounting axis');
     }
     for (const settings of [{ horizontalPitch: 23 }, { horizontalPitch: 36.5 },
@@ -187,12 +240,12 @@ test('1U Mission Panel renders both upright exports with all four joints', async
         const m = mesh(await renderModel(part, { verticalUnits: 1 }, missionEntry));
         near(m.lo[2], -1);
         near(m.hi[2], 14);
-        assert.ok(size(m)[0] > 190.8 && size(m)[0] <= 193.2 + 0.0001);
+        assert.ok(size(m)[0] > 179.8 && size(m)[0] <= 182.2 + 0.0001);
         assert.ok(size(m)[1] > 46.45 && size(m)[1] <= 48.85 + 0.0001);
         for (const sx of [-1, 1]) {
             for (const sy of [-1, 1]) {
-                const x = sx * 88.9, y = sy * 16.725;
-                assert.ok(m.inside([x + 3, y, -0.5]), 'locating nub retained');
+                const x = sx * 83.4, y = sy * 16.725;
+                assert.ok(m.inside([x + 2.5, y, -0.5]), 'locating nub retained');
                 for (const z of [0.2, 2.9, 3.2, 10, 13.8])
                     assert.ok(!m.inside([x, y, z]),
                         'mount screw and driver path stays open');
@@ -205,7 +258,7 @@ test('Mission Panel has 2mm inner walls and 1.5mm outer walls with clear channel
     for (const verticalUnits of [1, 3]) {
         const m = mesh(await renderModel('makerpanel',
             { verticalUnits, greebles: false }, missionEntry));
-        near(size(m)[0], 190.8);
+        near(size(m)[0], 179.8);
         near(size(m)[1], verticalUnits * 44.45 + 2);
         near(m.lo[2], -1);
         near(m.hi[2], 14);
@@ -213,30 +266,30 @@ test('Mission Panel has 2mm inner walls and 1.5mm outer walls with clear channel
         for (const sign of [-1, 1]) {
             for (const z of [0.2, 3.2, 6, 10, 13.8]) {
                 for (const inset of [5.05, 5.5, 6, 6.5, 6.95]) {
-                    assert.ok(m.inside([sign * (88.9 - inset), 0, z]),
+                    assert.ok(m.inside([sign * (83.4 - inset), 0, z]),
                         '2mm continuous side inner wall');
                     assert.ok(m.inside([0, sign * (halfSpacing - inset), z]),
                         '2mm continuous front/back inner wall');
                 }
                 for (const offset of [5.05, 5.5, 6, 6.45]) {
-                    assert.ok(m.inside([sign * (88.9 + offset), 0, z]),
+                    assert.ok(m.inside([sign * (83.4 + offset), 0, z]),
                         '1.5mm continuous side outer wall');
                     assert.ok(m.inside([0, sign * (halfSpacing + offset), z]),
                         '1.5mm continuous front/back outer wall');
                 }
-                assert.ok(!m.inside([sign * (88.9 - 7.05), 0, z]),
+                assert.ok(!m.inside([sign * (83.4 - 7.05), 0, z]),
                     'side reinforcement stops at the specified cavity boundary');
                 assert.ok(!m.inside([0, sign * (halfSpacing - 7.05), z]),
                     'front/back reinforcement stops at the specified cavity boundary');
             }
-            assert.ok(!m.inside([sign * (88.9 - 4.9), 0, 10]),
+            assert.ok(!m.inside([sign * (83.4 - 4.9), 0, 10]),
                 'side inner wall does not obstruct the nut channel');
             assert.ok(!m.inside([0, sign * (halfSpacing - 4.9), 10]),
                 'front/back inner wall does not obstruct the nut channel');
         }
         for (const sx of [-1, 1]) {
             for (const sy of [-1, 1]) {
-                const x = sx * 88.9, y = sy * (verticalUnits * 44.45 - 11) / 2;
+                const x = sx * 83.4, y = sy * (verticalUnits * 44.45 - 11) / 2;
                 for (const z of [3.2, 6, 10, 13.8]) {
                     assert.ok(!m.inside([x, y, z]), 'driver shaft stays clear');
                     for (const offset of [3.15, 3.5, 4, 4.5, 5, 5.5, 6, 6.35]) {
@@ -247,14 +300,14 @@ test('Mission Panel has 2mm inner walls and 1.5mm outer walls with clear channel
                     }
                 }
                 for (const z of [0.2, 2.9, 3.2, 10, 13.8]) {
-                    assert.ok(m.inside([x - sx * 8.4, y - sy * 8.4, z]),
-                        'reinforcement reaches 3.2mm into the cavity');
-                    assert.ok(!m.inside([x - sx * 8.9, y - sy * 8.9, z]),
-                        'central cavity remains open beyond reinforcement');
+                    assert.ok(m.inside([x - sx * 5.49, y - sy * 5.49, z]),
+                        'corner column fills the 11mm rail footprint');
+                    assert.ok(!m.inside([x - sx * 7.01, y - sy * 7.01, z]),
+                        'corner stays clear beyond the continuous 2mm inner walls');
                 }
                 assert.ok(!m.inside([x + sx * 6.6, y, 10]),
                     'reinforcement does not enlarge the outer footprint');
-                assert.ok(m.inside([x + 3, y, -0.5]), 'locating nub retained');
+                assert.ok(m.inside([x + 2.5, y, -0.5]), 'locating nub retained');
                 assert.ok(!m.inside([x, y, 1]), 'mounting screw bore stays clear');
             }
         }
@@ -269,17 +322,17 @@ test('Mission Panel shared greebles preserve the shallow depth and mount access'
         const m = mesh(result);
         near(m.lo[2], -1);
         near(m.hi[2], 14);
-        assert.ok(size(m)[0] <= 190.8 + 2.4 + 0.0001);
+        assert.ok(size(m)[0] <= 179.8 + 2.4 + 0.0001);
         assert.ok(size(m)[1] <= 135.35 + 2.4 + 0.0001);
         if (style !== 'none') {
-            assert.ok(size(m)[0] > 190.8 && size(m)[1] > 135.35,
+            assert.ok(size(m)[0] > 179.8 && size(m)[1] > 135.35,
                 'decorations appear on both pairs of faces');
         } else {
-            near(size(m)[0], 190.8);
+            near(size(m)[0], 179.8);
             near(size(m)[1], 135.35);
         }
-        assert.ok(!m.inside([88.9, 61.175, 1]), 'mount screw bore remains open');
-        assert.ok(!m.inside([88.9, 61.175, 10]), 'driver shaft remains open');
+        assert.ok(!m.inside([83.4, 61.175, 1]), 'mount screw bore remains open');
+        assert.ok(!m.inside([83.4, 61.175, 10]), 'driver shaft remains open');
         signatures.add(result.data.readUInt32LE(80));
     }
     assert.equal(signatures.size, 6, 'all shared styles have distinct meshes');
@@ -296,7 +349,7 @@ test('API, selectors and gallery use the real support and no cloned slots', () =
     const g = JSON.parse(read('docs/gallery.json')).panels
         .find(p => p.slug === 'makerstack_control_box');
     assert.equal(g.scadFile, entry);
-    assert.equal(g.horizontalPitch, 36);
+    assert.equal(g.horizontalPitch, 35);
     assert.equal(g.verticalUnits, 3);
     assert.deepEqual(g.scadParts, ['assembly', 'exploded', 'makerpanel', 'tier', 'base_MxN', 'tier_MxN', 'joint']);
     const ui = source.split('/* [Hidden] */')[0];
@@ -305,19 +358,19 @@ test('API, selectors and gallery use the real support and no cloned slots', () =
     assert.match(source, /upper_tiers = layers - 1/);
     assert.doesNotMatch(source, /module box_shell|part == "shell"/);
     assert.doesNotMatch(ui, /\b(?:width|length|height)\s*=/);
-    assert.match(ui, /horizontalPitch = 36/);
+    assert.match(ui, /horizontalPitch = 35/);
     assert.match(ui, /verticalUnits = 3/);
     assert.match(ui, /layers = 3/);
 });
 
 test('native HP, U and layer controls produce the requested footprint and tier count', async () => {
     for (const [configuration, dimensions, tiers] of [
-        [{ greebles: false }, [205.48, 144.95, 106.9], 2],
+        [{ greebles: false }, [189.4, 144.95, 106.9], 2],
         [{ horizontalPitch: 40, verticalUnits: 4, layers: 4, greebles: false },
-            [225.8, 189.4, 151.35], 3],
-        [{ power_panel: true, greebles: false }, [205.48, 144.95, 128.7], 2],
-        [{ horizontalPitch: 36, verticalUnits: 3, layers: 2,
-            power_panel: true, greebles: false }, [205.48, 144.95, 84.25], 1],
+            [214.8, 189.4, 151.35], 3],
+        [{ horizontalPitch: 38, power_panel: true, greebles: false }, [204.64, 144.95, 128.7], 2],
+        [{ horizontalPitch: 38, verticalUnits: 3, layers: 2,
+            power_panel: true, greebles: false }, [204.64, 144.95, 84.25], 1],
     ]) {
         const result = await renderModel('assembly', configuration);
         const m = mesh(result);
@@ -336,6 +389,11 @@ test('native HP, U and layer controls produce the requested footprint and tier c
         const result = await renderModel('assembly', configuration);
         assert.notEqual(result.status, 0);
         assert.match(result.logs.join('\n'), /whole MakerPanel units/);
+    }
+    for (const horizontalPitch of [35, 36, 37]) {
+        const result = await renderModel('assembly', { horizontalPitch, power_panel: true });
+        assert.notEqual(result.status, 0);
+        assert.match(result.logs.join('\n'), /at least 38HP.*clear rear pillar span/);
     }
 });
 
@@ -374,17 +432,17 @@ test('assembly preserves corner driver, locating key and screw-seat interfaces',
     assert.ok(m.inside([0, 0, 1]), 'closed bottom');
     assert.ok(!m.inside([0, 0, 109]), 'open top');
     // First upper tier seats on the base rail at Z=18.
-    const x = 91.44, y = 61.175;
-    assert.ok(m.inside([x + 3, y, 17.5]), 'key inside reserved lower slot');
+    const x = 93.56, y = 61.175;
+    assert.ok(m.inside([x + 2.5, y, 17.5]), 'key inside reserved lower slot');
     assert.ok(!m.inside([x + 4.5, y, 17.5]), 'key clears the slot ends');
     assert.ok(!m.inside([x + 3, y + 3.1, 17.5]), 'key clears the slot sides');
     assert.ok(!m.inside([x + 3, y, 16.75]), 'key stops 1 mm below the seating plane');
-    assert.ok(m.inside([93.94, 61.175, 20]), 'annular screw seat');
+    assert.ok(m.inside([x + 2.5, y, 20]), 'annular screw seat');
     for (const z of [22, 30, 45, 58, 70, 85, 105, 109])
-        assert.ok(!m.inside([93.94, 61.175, z]), `driver/head shaft at ${z}`);
+        assert.ok(!m.inside([x + 2.5, y, z]), `driver/head shaft at ${z}`);
     for (const z of [10, 30, 63.9, 64.1, 85, 109])
         assert.ok(m.inside([104, 0, z]), `tiers close the wall at ${z}`);
-    assert.ok(!m.inside([91.44, 61.175, 19]), 'M3 through bore');
+    assert.ok(!m.inside([x, y, 19]), 'M3 through bore');
     assert.ok(!m.inside([35.14, 61.175, 105]), 'rim nut access');
     const exploded = mesh(await render('exploded'));
     near(exploded.hi[2], 150);
@@ -392,7 +450,7 @@ test('assembly preserves corner driver, locating key and screw-seat interfaces',
 
 test('standalone screw-down base retains a flat head seat under the tapered channel', async () => {
     const base = mesh(await render('base', { base_stance: '"screw"' }, 'makerpanel/makerstack.scad'));
-    const x = 48 * 5.08 / 2 - 16, y = (3 * 44.45 - 11) / 2;
+    const x = (48 * 5.08 - 11) / 2 - 16, y = (3 * 44.45 - 11) / 2;
     assert.ok(!base.inside([x, y, 3.8]), 'through hole stays open');
     for (const offset of [[2.7, 0], [0, 2.7]]) {
         assert.ok(base.inside([x + offset[0], y + offset[1], 3.8]), 'flat bearing surface below the head');
@@ -783,7 +841,7 @@ test('cyberdeck rear interface has the universal opening, asymmetric twin recess
 });
 
 test('PowerPanel base and derived tier copies survive MxN export within the print bed', async () => {
-    const options = { horizontalPitch: 36, verticalUnits: 3, layers: 2,
+    const options = { horizontalPitch: 38, verticalUnits: 3, layers: 2,
         power_panel: true, width: 210, length: 150, height: 110,
         bed_size: 120, split_columns: 0, split_rows: 0 };
     const parts = controlBoxExportParts(['base_MxN', 'tier_MxN']
