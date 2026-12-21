@@ -7,6 +7,7 @@ import { Ray, Vector3, Triangle } from 'three';
 import { controlBoxExportParts } from '../docs/js/customizer-data.mjs';
 
 const entry = 'examples/makerstack_control_box/MakerStackControlBox.scad';
+const missionEntry = 'examples/mission_panel/MissionPanel.scad';
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const source = read(entry);
 async function renderModel(part, settings = {}, input = entry, format = 'stl') {
@@ -16,9 +17,10 @@ async function renderModel(part, settings = {}, input = entry, format = 'stl') {
         noInitialRun: true, print: line => logs.push(line),
         printErr: line => logs.push(line),
     })).getInstance();
-    for (const file of [entry, 'examples/mount_panel/mount_panel.scad',
+    for (const file of [entry, missionEntry, 'examples/mount_panel/mount_panel.scad',
         'makerpanel/common.scad', 'makerpanel/panel.scad',
-        'makerpanel/makerstack.scad', 'makerpanel/rails.scad', 'makerpanel/sbc_mounts.scad', 'makerpanel/joints.scad']) {
+        'makerpanel/makerstack.scad', 'makerpanel/rails.scad', 'makerpanel/sbc_mounts.scad',
+        'makerpanel/joints.scad', 'makerpanel/greebles.scad']) {
         runtime.FS.mkdirTree(`/${file.slice(0, file.lastIndexOf('/'))}`);
         runtime.FS.writeFile(`/${file}`, read(file));
     }
@@ -116,6 +118,175 @@ function mesh(result) {
 }
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.0001, `${a} != ${b}`);
 const size = m => m.hi.map((v, i) => v - m.lo[i]);
+
+test('Mission Panel depth contains only the rail channel and flush underside screw seats', async () => {
+    for (const settings of [{ horizontalPitch: 36, greebles: false },
+        { horizontalPitch: 24, verticalUnits: 1, greebles: false },
+        { horizontalPitch: 40, verticalUnits: 4, greebles: false }]) {
+        const hp = settings.horizontalPitch ?? 36;
+        const u = settings.verticalUnits ?? 3;
+        const m = mesh(await renderModel('assembly', settings, missionEntry));
+        near(m.lo[2], -1);
+        size(m).forEach((value, i) =>
+            near(value, [hp * 5.08 + 13, u * 44.45 + 2, 3 + 8 + 3 + 1][i]));
+        near(m.hi[2], 14);
+        assert.ok(!m.inside([0, 0, 1]), 'no base floor');
+        assert.ok(!m.inside([0, 0, 13.8]), 'no lid');
+        assert.ok(m.inside([m.hi[0] - 0.25, 0, 0.2]), 'skirt reaches bottom plane');
+        if (u === 1)
+            for (const sx of [-1, 1])
+                assert.ok(m.inside([sx * hp * 5.08 / 2, 0, 13]),
+                    'short side rail keeps a solid cap when no standard slot fits');
+        for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+                const x = sx * hp * 5.08 / 2;
+                const y = sy * (u * 44.45 - 11) / 2;
+                assert.ok(m.inside([x + 2.5, y, 0.2]), 'flush column shoulder');
+                assert.ok(m.inside([x + 3, y, -0.5]), 'locating nub enters the lower rail');
+                assert.ok(!m.inside([x + 4.5, y, -0.5]), 'nub clears lower slot ends');
+                assert.ok(m.inside([x + 2.5, y, 2.9]), 'annular screw seat');
+                for (const z of [0.2, 2.9, 3.2, 6, 10, 13.8])
+                    assert.ok(!m.inside([x, y, z]), `through screw/driver path at ${z}`);
+                assert.ok(!m.inside([x + 2.5, y, 3.2]), 'head clearance above seat');
+            }
+        }
+        const y = (u * 44.45 - 11) / 2;
+        for (const [z, halfWidth] of [[10, 5], [8, 5], [4, 1]]) {
+            assert.ok(!m.inside([0, y + halfWidth - 0.2, z]),
+                `nut-channel clearance at Z=${z}`);
+            assert.ok(m.inside([0, y + halfWidth + 0.2, z]),
+                `material outside the nut-channel flank at Z=${z}`);
+        }
+    }
+    const base = mesh(await renderModel('makerpanel', { greebles: false }, missionEntry));
+    near(base.lo[2], -1);
+    near(base.hi[2], 14);
+    assert.ok(base.inside([88.9 + 2.5, 61.175, 0.2]));
+    const lower = mesh(await renderModel('base',
+        { frame_width_hp: 36, panel_height_u: 3 }, 'makerpanel/makerstack.scad'));
+    for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1])
+            assert.ok(!lower.inside([sx * 91.44, sy * 61.175, 14]),
+                'matching lower MakerStack rail clears each mounting axis');
+    }
+    for (const settings of [{ horizontalPitch: 23 }, { horizontalPitch: 36.5 },
+        { verticalUnits: 0 }, { verticalUnits: 1.5 }, { verticalUnits: 2.5 }]) {
+        const result = await renderModel('assembly', settings, missionEntry);
+        assert.notEqual(result.status, 0);
+        assert.match(result.logs.join('\n'), /whole MakerPanel units/);
+    }
+    for (const part of ['tier', 'unknown']) {
+        const unknown = await renderModel(part, {}, missionEntry);
+        assert.notEqual(unknown.status, 0);
+        assert.match(unknown.logs.join('\n'), /Unknown part selector/);
+    }
+});
+
+test('1U Mission Panel renders both upright exports with all four joints', async () => {
+    for (const part of ['assembly', 'makerpanel']) {
+        const m = mesh(await renderModel(part, { verticalUnits: 1 }, missionEntry));
+        near(m.lo[2], -1);
+        near(m.hi[2], 14);
+        assert.ok(size(m)[0] > 190.8 && size(m)[0] <= 193.2 + 0.0001);
+        assert.ok(size(m)[1] > 46.45 && size(m)[1] <= 48.85 + 0.0001);
+        for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+                const x = sx * 88.9, y = sy * 16.725;
+                assert.ok(m.inside([x + 3, y, -0.5]), 'locating nub retained');
+                for (const z of [0.2, 2.9, 3.2, 10, 13.8])
+                    assert.ok(!m.inside([x, y, z]),
+                        'mount screw and driver path stays open');
+            }
+        }
+    }
+});
+
+test('Mission Panel has 2mm inner walls and 1.5mm outer walls with clear channels', async () => {
+    for (const verticalUnits of [1, 3]) {
+        const m = mesh(await renderModel('makerpanel',
+            { verticalUnits, greebles: false }, missionEntry));
+        near(size(m)[0], 190.8);
+        near(size(m)[1], verticalUnits * 44.45 + 2);
+        near(m.lo[2], -1);
+        near(m.hi[2], 14);
+        const halfSpacing = (verticalUnits * 44.45 - 11) / 2;
+        for (const sign of [-1, 1]) {
+            for (const z of [0.2, 3.2, 6, 10, 13.8]) {
+                for (const inset of [5.05, 5.5, 6, 6.5, 6.95]) {
+                    assert.ok(m.inside([sign * (88.9 - inset), 0, z]),
+                        '2mm continuous side inner wall');
+                    assert.ok(m.inside([0, sign * (halfSpacing - inset), z]),
+                        '2mm continuous front/back inner wall');
+                }
+                for (const offset of [5.05, 5.5, 6, 6.45]) {
+                    assert.ok(m.inside([sign * (88.9 + offset), 0, z]),
+                        '1.5mm continuous side outer wall');
+                    assert.ok(m.inside([0, sign * (halfSpacing + offset), z]),
+                        '1.5mm continuous front/back outer wall');
+                }
+                assert.ok(!m.inside([sign * (88.9 - 7.05), 0, z]),
+                    'side reinforcement stops at the specified cavity boundary');
+                assert.ok(!m.inside([0, sign * (halfSpacing - 7.05), z]),
+                    'front/back reinforcement stops at the specified cavity boundary');
+            }
+            assert.ok(!m.inside([sign * (88.9 - 4.9), 0, 10]),
+                'side inner wall does not obstruct the nut channel');
+            assert.ok(!m.inside([0, sign * (halfSpacing - 4.9), 10]),
+                'front/back inner wall does not obstruct the nut channel');
+        }
+        for (const sx of [-1, 1]) {
+            for (const sy of [-1, 1]) {
+                const x = sx * 88.9, y = sy * (verticalUnits * 44.45 - 11) / 2;
+                for (const z of [3.2, 6, 10, 13.8]) {
+                    assert.ok(!m.inside([x, y, z]), 'driver shaft stays clear');
+                    for (const offset of [3.15, 3.5, 4, 4.5, 5, 5.5, 6, 6.35]) {
+                        assert.ok(m.inside([x + sx * offset, y, z]),
+                            'continuous 3.4mm wall between shaft and outer X face');
+                        assert.ok(m.inside([x, y + sy * offset, z]),
+                            'continuous 3.4mm wall between shaft and outer Y face');
+                    }
+                }
+                for (const z of [0.2, 2.9, 3.2, 10, 13.8]) {
+                    assert.ok(m.inside([x - sx * 8.4, y - sy * 8.4, z]),
+                        'reinforcement reaches 3.2mm into the cavity');
+                    assert.ok(!m.inside([x - sx * 8.9, y - sy * 8.9, z]),
+                        'central cavity remains open beyond reinforcement');
+                }
+                assert.ok(!m.inside([x + sx * 6.6, y, 10]),
+                    'reinforcement does not enlarge the outer footprint');
+                assert.ok(m.inside([x + 3, y, -0.5]), 'locating nub retained');
+                assert.ok(!m.inside([x, y, 1]), 'mounting screw bore stays clear');
+            }
+        }
+    }
+});
+
+test('Mission Panel shared greebles preserve the shallow depth and mount access', async () => {
+    const signatures = new Set();
+    for (const style of ['cyberpunk', 'spaceship', 'aircraft', 'airship', 'steampunk', 'none']) {
+        const result = await renderModel('assembly',
+            { greeble_style: JSON.stringify(style) }, missionEntry);
+        const m = mesh(result);
+        near(m.lo[2], -1);
+        near(m.hi[2], 14);
+        assert.ok(size(m)[0] <= 190.8 + 2.4 + 0.0001);
+        assert.ok(size(m)[1] <= 135.35 + 2.4 + 0.0001);
+        if (style !== 'none') {
+            assert.ok(size(m)[0] > 190.8 && size(m)[1] > 135.35,
+                'decorations appear on both pairs of faces');
+        } else {
+            near(size(m)[0], 190.8);
+            near(size(m)[1], 135.35);
+        }
+        assert.ok(!m.inside([88.9, 61.175, 1]), 'mount screw bore remains open');
+        assert.ok(!m.inside([88.9, 61.175, 10]), 'driver shaft remains open');
+        signatures.add(result.data.readUInt32LE(80));
+    }
+    assert.equal(signatures.size, 6, 'all shared styles have distinct meshes');
+    const invalid = await renderModel('assembly', { greeble_style: '"invalid"' }, missionEntry);
+    assert.notEqual(invalid.status, 0);
+    assert.match(invalid.logs.join('\n'), /Unknown greeble style/);
+});
 
 test('API, selectors and gallery use the real support and no cloned slots', () => {
     assert.match(source, /use <makerpanel\/makerstack.scad>/);

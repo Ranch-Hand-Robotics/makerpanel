@@ -97,6 +97,8 @@ with recessed hubs.
 
 Patterns scale to the base and tier faces. Relief stays within **1.2 mm** of
 the walls; slots and recesses are decorative, not ventilation holes.
+The patterns use the [shared greeble helper](../../makerpanel/greebles.scad),
+also used by the [Mission Panel](../mission_panel/README.md).
 With `power_panel` enabled, rear base decoration is kept
 outside the panel's full width plus a 2 mm border on each side, leaving its
 recesses and screw access clear. Seating planes and rail interfaces remain

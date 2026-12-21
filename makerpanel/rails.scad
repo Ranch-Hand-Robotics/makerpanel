@@ -60,14 +60,16 @@ module maker_rail_2d(
     
     // Calculate number of slots that fit with minimum spacing
     min_spacing = T_SLOT_WIDTH + RACK_SUPPORT_WIDTH;
-    num_slots = floor((available_space + RACK_SUPPORT_WIDTH) / min_spacing);
+    num_slots = max(0, floor((available_space + RACK_SUPPORT_WIDTH) / min_spacing));
     
     // Calculate minimum space needed
-    min_space_needed = num_slots * T_SLOT_WIDTH + (num_slots - 1) * RACK_SUPPORT_WIDTH;
+    min_space_needed = num_slots > 0
+        ? num_slots * T_SLOT_WIDTH + (num_slots - 1) * RACK_SUPPORT_WIDTH : 0;
     
     // Calculate extra space and distribute proportionately among slots
     extra_space = available_space - min_space_needed;
-    actual_slot_width = T_SLOT_WIDTH + (extra_space / num_slots);
+    actual_slot_width = num_slots > 0
+        ? T_SLOT_WIDTH + (extra_space / num_slots) : 0;
     
     // First slot starts at height (equal distance from mounting hole to slot and hole to wall)
     first_slot_pos = mounting_holes ? height : edge_support_width;
@@ -76,6 +78,8 @@ module maker_rail_2d(
     actual_spacing = actual_slot_width + RACK_SUPPORT_WIDTH;
    
     module rail_slots_2d() {
+        // Short rails retain solid bridges when no full-length slot fits.
+        if (num_slots > 0)
         for (i = [0 : num_slots - 1]) {
             x_pos = first_slot_pos + i * actual_spacing;
             translate([
