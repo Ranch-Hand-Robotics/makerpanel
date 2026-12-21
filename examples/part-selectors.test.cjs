@@ -7,6 +7,8 @@ const { test } = require('node:test');
 // [path, default, other Customizer options, base module, assembly module]
 // A null assembly module means the assembly dispatch calls the base directly.
 const samples = [
+    ['mission_panel/MissionPanel.scad', 'assembly', ['assembly'],
+        'mission_panel', null],
     ['makerstack_control_box/MakerStackControlBox.scad', 'assembly',
         ['assembly', 'exploded', 'tier', 'base_MxN', 'tier_MxN', 'joint'],
         'box_print_piece', 'box_assembly', 'box_print_piece("base");'],

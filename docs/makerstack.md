@@ -41,6 +41,11 @@ MakerRail slot. Check nut rotation and screw engagement on a fit print.
   configurable tiers and the reference corner joint.
 - [Customize the MakerStack Control Box](customizer.md?panel=makerstack_control_box):
   preview wall-bearing tiers with a bottom floor, adjust dimensions and download parts.
+- [Customize the Mission Panel](customizer.md?panel=mission_panel):
+  one shallow 14 mm rail tier with a skirt extending 1 mm beyond each
+  outside rail edge and flush mounting
+  shoulders. Locating nubs engage a matching MakerRail set; there is no
+  1U column extension or base floor.
 
 Base mounting, reinforcement, walls, electronics mounts and print-bed splitting
 are implementation choices, not additional MakerPanel requirements. See each

@@ -296,7 +296,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
             first = hooks.GALLERY_JSON_PATH.read_bytes()
             entries = {p['slug']: p for p in json.loads(first)['panels']}
             mounting_samples = {
-                'makerstack_control_box',
+                'makerstack_control_box', 'mission_panel',
                 'Antenna', 'grid_plate', 'iris_keyboard', 'joystick',
                 'lilygo_screen_4_7_s3', 'lilygo_t-encoder-pro',
                 'articulated_monitor_panel', 'fixed_monitor_panel',

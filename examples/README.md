@@ -11,6 +11,7 @@ the shared library already defines `makerpanel()`.
 | [Antenna](Antenna/antenna.scad) | `assembly` | `assembly`, `panel_2d` |
 | [Grid plate](grid_plate/GridPlate.scad) | `makerpanel` | `panel_2d` |
 | [MakerStack control box](makerstack_control_box/MakerStackControlBox.scad) | `assembly` | `exploded`, `tier`, `base_MxN`, `tier_MxN`, `joint` |
+| [Mission Panel](mission_panel/MissionPanel.scad) | `assembly` | None |
 | [Iris](iris_keyboard/IrisMakerPanel.scad) | `assembly` | `assembly`, `iris_keyboard_laser` |
 | [Joystick](joystick/design/joystick.scad) | `assembly` | `assembly`, `panel_2d` |
 | [LilyGo screen](lilygo_screen_4_7_s3/lilygo_screen.scad) | `assembly` | `assembly`, `lilygo_screen`, `lilygo_pcb` |
@@ -72,6 +73,11 @@ The control box's `makerpanel` is its solid floor with integral base-tier
 rails, not a flat removable panel. Wall-bearing `tier` parts form the enclosure;
 bottom mounting tabs/keyslots are confined to the base. See its
 [assembly and printing guide](makerstack_control_box/README.md).
+
+The [Mission Panel](mission_panel/README.md) is a single shallow 14 mm rail tier
+with no floor or 1U column extension. Its thicker outer skirt extends 1 mm beyond the rail outline;
+flush mounting shoulders and locating nubs engage matching rails.
+Both `assembly` and `makerpanel` keep the model upright; choose print orientation in the slicer.
 
 ## Printed outside-edge chamfers
 

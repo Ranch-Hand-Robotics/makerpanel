@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-19T03:36:38Z",
+  "updated_at": "2026-12-20T23:43:04Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -343,9 +343,10 @@
         "rail_panel_2d"
       ],
       "scadAssets": [
+        "Default.RailPanel.rail_panel_2d.svg",
         "RailPanel.rail_panel_2d.svg"
       ],
-      "updated_at": "2026-12-10T16:11:14Z"
+      "updated_at": "2026-12-20T23:43:04Z"
     },
     {
       "slug": "makerstack_control_box",
@@ -371,6 +372,26 @@
         "joint"
       ],
       "updated_at": "2026-12-19T03:36:38Z"
+    },
+    {
+      "slug": "mission_panel",
+      "title": "Mission Panel",
+      "category": "Other",
+      "horizontalPitch": 35,
+      "verticalUnits": 3,
+      "contributor": "Ranch Hand Robotics, LLC",
+      "description": "A shallow MakerStack rail tier with flush-bottom mounting pads for bolting onto a matching MakerRail set.",
+      "thumbnail": "images/makerpanel.png",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/mission_panel",
+      "buy_url": "",
+      "issue_number": 0,
+      "manufacturingNote": "Single-piece print; qualify rail fit and fasteners. Low-voltage, unrated use only.",
+      "scadFile": "examples/mission_panel/MissionPanel.scad",
+      "scadParts": [
+        "assembly",
+        "makerpanel"
+      ],
+      "updated_at": "2026-12-20T23:43:04Z"
     },
     {
       "slug": "mount_panel",
