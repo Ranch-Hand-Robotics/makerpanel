@@ -94,7 +94,7 @@ test('control-box export preserves concrete tokens and derives automatic grids a
 });
 
 test('PowerPanel kit export preserves layer count and rejects insufficient pillar spacing', () => {
-  const configuration = { horizontalPitch: 36, verticalUnits: 3, layers: 2, bed_size: 220,
+  const configuration = { horizontalPitch: 38, verticalUnits: 3, layers: 2, bed_size: 220,
     greebles: false, mounting: 'none', split_columns: 0, split_rows: 0, power_panel: true };
   const parts = ['base_MxN', 'tier_MxN'].map(token => ({ token, format: 'stl' }));
   assert.deepEqual(controlBoxExportParts(parts, configuration).map(part => part.name),
@@ -102,13 +102,24 @@ test('PowerPanel kit export preserves layer count and rejects insufficient pilla
   assert.equal(controlBoxExportParts(parts, { ...configuration, power_panel: false }).length, 2);
   assert.equal(controlBoxExportParts(parts, { ...configuration, layers: 5 }).length, 5);
   assert.equal(controlBoxExportParts(parts,
-    { ...configuration, horizontalPitch: 36, verticalUnits: 2, layers: 2 }).length, 2);
-  assert.throws(() => controlBoxExportParts(parts, { ...configuration, horizontalPitch: 35 }),
-    /clear rear pillar span/);
+    { ...configuration, verticalUnits: 2, layers: 2 }).length, 2);
+  for (const horizontalPitch of [35, 36, 37])
+    assert.throws(() => controlBoxExportParts(parts, { ...configuration, horizontalPitch }),
+      /at least 38HP.*clear rear pillar span/);
   assert.throws(() => controlBoxExportParts(parts, { ...configuration, layers: 1 }),
     /Invalid control-box MakerPanel units/);
   assert.throws(() => controlBoxExportParts(parts, { ...configuration, power_panel: 'true' }),
     /Invalid control-box/);
+});
+
+test('control-box grids use panel width minus one rail width for the center span', () => {
+  const parts = ['base_MxN', 'tier_MxN'].map(token => ({ token, format: 'stl' }));
+  assert.deepEqual(controlBoxExportParts(parts, {
+    horizontalPitch: 35, verticalUnits: 3, layers: 2, bed_size: 200, greebles: false,
+  }).map(part => part.name), ['base-x1-y1', 'tier-1-x1-y1']);
+  assert.equal(controlBoxExportParts(parts, {
+    horizontalPitch: 24, verticalUnits: 2, layers: 2, greebles: false,
+  }).length, 2, 'minimum HP remains valid after subtracting the rail width');
 });
 
 test('control-box exports use HP, U and layer count without millimeter inputs', () => {
@@ -116,8 +127,8 @@ test('control-box exports use HP, U and layer count without millimeter inputs', 
   const configuration = { horizontalPitch: 36, verticalUnits: 3, layers: 3 };
   assert.deepEqual(controlBoxExportParts(parts, configuration).map(part => part.name),
     ['base-x1-y1', 'tier-1-x1-y1', 'tier-2-x1-y1']);
-  assert.deepEqual(controlBoxExportParts(parts, { ...configuration, power_panel: true }),
-    controlBoxExportParts(parts, configuration), 'rear mount does not reduce layer count');
+  assert.deepEqual(controlBoxExportParts(parts, { ...configuration, horizontalPitch: 38, power_panel: true }),
+    controlBoxExportParts(parts, { ...configuration, horizontalPitch: 38 }), 'rear mount does not reduce layer count');
   const large = { horizontalPitch: 96, verticalUnits: 7, layers: 4, mounting: 'tabs' };
   assert.equal(controlBoxExportParts(parts, large).length, 24);
   for (const overrides of [{ horizontalPitch: 23 }, { horizontalPitch: 36.5 },

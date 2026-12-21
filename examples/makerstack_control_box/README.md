@@ -5,7 +5,7 @@ description: >-
   Open-top control box built from wall-bearing MakerRail tiers, evenly
   divided into bed-sized dovetail pieces.
 contributor: Ranch Hand Robotics, LLC
-horizontalPitch: 36
+horizontalPitch: 35
 verticalUnits: 3
 manufacturingNote: >-
   For Low-voltage, unrated use only.
@@ -31,24 +31,24 @@ search path. See the [MakerStack extension](../../docs/makerstack.md) and
 
 The primary controls use **MakerPanel units**, not outside millimeters:
 
-- **`horizontalPitch = 36`**: width in HP, measured between side-rail
-  centerlines (1 HP = 5.08 mm).
+- **`horizontalPitch = 35`**: supported panel's outer width in HP
+  (1 HP = 5.08 mm).
 - **`verticalUnits = 3`**: length in U, measured across the supported panel's
   outer span (1 U = 44.45 mm).
 - **`layers = 3`**: depth as a layer count **including the base**, matching
   MakerStack. Every additional layer adds a 1U (44.45 mm) seating interval.
 
-The resulting default outside dimensions are **205.48 x 144.95 x 106.9 mm**
+The resulting default outside dimensions are **189.4 x 144.95 x 106.9 mm**
 before decorative relief or mounting tabs. Bottom is Z=0, rear is +Y;
 the depth/layer direction is Z.
 
 - Outside vertical corners have a subtle **2 mm radius**, shared by the floor,
   walls and rim collar. `corner_radius = 0` restores square corners. Rail
   centerlines, mounting interfaces and the outside width/length stay unchanged.
-- Outside width is `horizontalPitch * 5.08 + 22.6` mm. Outside length is
+- Outside width is `horizontalPitch * 5.08 + 11.6` mm. Outside length is
   `verticalUnits * 44.45 + 11.6` mm. The extra space houses the rail supports,
   walls and assembly clearance; it is not additional usable HP/U.
-- Default rims are 36HP x 3U: 182.88 mm X and 122.35 mm Y center spacing.
+- Default rims support 35HP x 3U panels: 166.8 mm X and 122.35 mm Y center spacing.
 - The floor is 3 mm thick. The base seating plane is Z=18 mm with the
   optional cyberdeck rear mount disabled.
 - Upper tier count is `layers - 1`. Total outside depth is
@@ -59,9 +59,16 @@ the depth/layer direction is Z.
   rail below. The top tier has the same rim as every other upper tier.
 
 Use whole units: at least **24HP, 2U and two layers**. Minimum outside
-dimensions are 144.52 x 100.5 x 62.45 mm with the rear-panel option disabled.
+dimensions are 133.52 x 100.5 x 62.45 mm with the rear-panel option disabled.
 The wider outside collar does not move rail
 centerlines. Fixed rail/interface dimensions are hidden, not user settings.
+
+HP and U both size the supported panel, with rail-center spacing one 11 mm
+rail width smaller on each axis. A 35HP rim therefore matches the side-rail
+spacing of a 35HP cyberdeck bay. The enclosure walls extend 5.8 mm beyond
+the panel on each side, before relief or tabs; reserve that outside clearance.
+Earlier rail-center-sized tiers at the same HP setting are 11 mm wider.
+Regenerate all mating tiers together.
 
 Tier spacing is **not equipment clearance**. Subtract supports, panels,
 components, cables and assembly margins. Panels or equipment can prevent
@@ -71,7 +78,7 @@ access to lower tier fasteners; assemble and service from the top down.
 
 | Control | Default | Purpose |
 | --- | --- | --- |
-| `horizontalPitch` | 36 HP | Width between side-rail centerlines |
+| `horizontalPitch` | 35 HP | Supported panel's outer width |
 | `verticalUnits` | 3 U | Length across the supported panel's outer span |
 | `layers` | 3 | Depth in layers, including the base; each added layer is 44.45 mm |
 | `part` | `assembly` | Preview or manufacturing output listed below |
@@ -176,11 +183,11 @@ plastic pilot fit and connector clearance before fabrication.
 The clear span **between the inside faces of the rear pillars must exceed
 166.8 mm**, accommodating the panel plus its reinforced border. Too-small
 boxes fail explicitly rather than scaling the panel or hiding collisions.
-This requires at least **36HP**, corresponding to **205.48 mm outside
-width**. The default 36HP width works with the option enabled.
+This requires at least **38HP**, corresponding to **204.64 mm outside
+width**. Increase the default 35HP width before enabling this option.
 Older millimeter-based Customizer configurations should be recreated using
-`horizontalPitch`, `verticalUnits` and `layers`; width now means the usable
-rail-center HP span rather than the outside wall dimension.
+`horizontalPitch`, `verticalUnits` and `layers`; width means the supported
+panel's outer HP span rather than the outside wall dimension.
 
 Enabling this option derives a **39.8 mm-tall base**, so the minimum two-layer
 box is **84.25 mm** deep. Layer count and 44.45 mm upper-tier pitch stay
@@ -260,7 +267,7 @@ Rail centerlines, slots and
 walls are clipped using the same mating dovetail masks; slots are not cloned.
 
 Example: **96HP x 7U x four layers**, greebles enabled and tabs selected,
-produces an outside size of 510.28 x 322.75 x 151.35 mm and an automatic
+produces an outside size of 499.28 x 322.75 x 151.35 mm and an automatic
 **3 x 2** grid on the assumed 220 mm bed: six base groups and six groups per
 upper tier. There are three identical 44.45 mm upper tiers, so the complete
 kit has 24 groups plus
@@ -295,6 +302,13 @@ panel/mounting hardware. The shared reference joint models M3x12 screws,
 5 x 8 x 2 mm nuts, 5.5 mm heads, 6.2 mm shafts and a 4 mm slender driver.
 These are prototype hardware envelopes, not guaranteed commercial fits.
 Verify screw engagement, nut rotation and driver reach before full prints.
+
+The column locating nubs are **5.7 x 5.7 x 1 mm square keys**, with 0.6 mm
+clearance per side within the 6.9 mm MakerRail opening. The screw bores,
+seating heights and reserved rail openings are unchanged.
+Column bodies are **11 x 11 mm**, matching the MakerRail width rather
+than extending into the cavity. The wider rail supports and enclosure walls
+remain unchanged.
 
 Qualify rail-slot bridges, inverted screw-seat bridges, seam fit, floor
 warping, wall stiffness and elephant-foot clearance. Decorative relief flanks are sloped;

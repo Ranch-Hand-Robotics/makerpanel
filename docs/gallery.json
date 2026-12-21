@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20T23:43:04Z",
+  "updated_at": "2026-12-21T03:45:47Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -352,7 +352,7 @@
       "slug": "makerstack_control_box",
       "title": "MakerStack Control Box",
       "category": "Other",
-      "horizontalPitch": 36,
+      "horizontalPitch": 35,
       "verticalUnits": 3,
       "contributor": "Ranch Hand Robotics, LLC",
       "description": "Open-top control box built from wall-bearing MakerRail tiers, evenly divided into bed-sized dovetail pieces.",
@@ -371,7 +371,7 @@
         "tier_MxN",
         "joint"
       ],
-      "updated_at": "2026-12-19T03:36:38Z"
+      "updated_at": "2026-12-21T03:45:47Z"
     },
     {
       "slug": "mission_panel",

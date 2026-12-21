@@ -22,7 +22,7 @@ show_driver = true;
 base_support = false;
 
 /* [Stack] */
-// X distance between the side-rail centerlines.
+// Supported panel outer width, matching panel.scad and the specification.
 frame_width_hp = 48; // [24:1:96]
 // Matches panel.scad and the specification: 3U = 133.35 mm.
 // This is panel outer height, not rail center spacing.
@@ -47,13 +47,12 @@ base_open_channels = true;
 
 /* [Top-down column joint - prototype dimensions] */
 frame_depth = 15;
-column_width = 14;
-column_depth = 14;
+column_width = 11;
+column_depth = 11;
 // Hollow shaft accepts the screw head and a slender long driver.
 access_diameter = 6.2;
 screw_clearance = 3.4;
 screw_seat = 3;
-key_width = 8;
 key_length = 1;
 // Per-side hardware fit clearance; the key also allows for print variation.
 fit_clearance = 0.25;
@@ -112,7 +111,7 @@ rail_width = RACK_RAIL_HEIGHT;
 // Total finished rail thickness; retain at least 2 mm printed backing.
 rail_thickness = makerstack_rail_total_t(RACK_RAIL_THICKNESS,
 	rail_metal_thickness);
-frame_width = hp_to_mm(frame_width_hp);
+frame_width = hp_to_mm(frame_width_hp) - rail_width;
 panel_height = u_to_mm(panel_height_u);
 rail_spacing = panel_height - rail_width;
 layer_pitch = u_to_mm(layer_pitch_u);
@@ -121,6 +120,7 @@ column_height = layer_pitch - frame_depth;
 base_plane_z = frame_depth;
 channel_support_width = nut_channel_width + 2 * nut_channel_wall;
 key_depth = T_SLOT_HEIGHT - 2 * (fit_clearance + 0.35);
+key_width = key_depth;
 // Shared with case adapters: exact intersections of the rail centerlines.
 post_x = makerstack_post_x(frame_width, rail_width);
 

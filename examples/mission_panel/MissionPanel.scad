@@ -9,7 +9,7 @@ use <makerpanel/greebles.scad>
 part = "assembly"; // [assembly,makerpanel]
 
 /* [Size] */
-horizontalPitch = 35; // [24:1:192] Width in HP (rail-center span)
+horizontalPitch = 35; // [24:1:192] Width in HP (panel span)
 verticalUnits = 3; // [1:1:6] Length in U (panel span)
 
 /* [Appearance] */
@@ -24,7 +24,6 @@ channel = [10, 8, 2.5, (RACK_RAIL_HEIGHT - 10) / 2];
 wall_t = channel[3] + 1;
 inner_wall_t = 2;
 corner_radius = channel[3];
-corner_reinforcement = 3.2;
 support = channel[0] + 2 * channel[3];
 nut = [8, 0.25, 8];
 post = concat([RACK_RAIL_HEIGHT, RACK_RAIL_HEIGHT, 3, 6.2, 3.4],
@@ -33,7 +32,7 @@ cap = makerstack_rail_total_t(RACK_RAIL_THICKNESS, 0);
 // Only the slotted cap, nut channel and underside screw seat set the depth.
 depth = cap + channel[1];
 height = depth + post[2];
-frame = hp_to_mm(horizontalPitch);
+frame = hp_to_mm(horizontalPitch) - RACK_RAIL_HEIGHT;
 spacing = u_to_mm(verticalUnits) - RACK_RAIL_HEIGHT;
 width = frame + channel[0] + 2 * wall_t;
 length = spacing + channel[0] + 2 * wall_t;
@@ -56,16 +55,10 @@ module mission_outline_2d(inset = 0) {
 }
 
 module mission_corners() {
-    intersection() {
+    makerstack_posts(frame / 2, spacing)
         translate([0, 0, -height])
-            linear_extrude(height) mission_outline_2d();
-        makerstack_posts(frame / 2, spacing)
-            translate([0, 0, -height])
-                makerstack_column(height,
-                    post[0] + 2 * corner_reinforcement,
-                    post[1] + 2 * corner_reinforcement,
-                    post[2], post[3], post[4], [post[5], post[6], 0]);
-    }
+            makerstack_column(height, post[0], post[1],
+                post[2], post[3], post[4], [post[5], post[6], 0]);
 }
 
 module mission_inner_wall() {
