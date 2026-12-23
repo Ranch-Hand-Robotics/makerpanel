@@ -63,13 +63,17 @@ test('rail dimensions and both orientation callouts match the SCAD profile', () 
 });
 
 test('documented slot algorithm reproduces rails with and without end holes', () => {
-  for (const rail_width of [50, 100, 133.35, 254, 258.84]) {
-    for (const mounting_holes of [true, false]) {
+  for (const mounting_holes of [true, false]) {
+    const minimumRailWidth = dimensions.T_SLOT_WIDTH + (mounting_holes
+      ? dimensions.RACK_RAIL_HEIGHT : 2 * dimensions.RACK_SUPPORT_WIDTH);
+    for (const rail_width of [1, 6, minimumRailWidth - 0.01,
+      minimumRailWidth, minimumRailWidth + 0.01, 50, 100, 133.35, 254, 258.84]) {
       const source = {
         ...dimensions, rail_width, mounting_holes,
         height: dimensions.RACK_RAIL_HEIGHT,
         edge_support_width: dimensions.RACK_SUPPORT_WIDTH,
         floor: Math.floor,
+        max: Math.max,
       };
       for (const name of ['width', 'available_space', 'min_spacing',
         'num_slots', 'min_space_needed', 'extra_space', 'actual_slot_width']) {
@@ -82,6 +86,7 @@ test('documented slot algorithm reproduces rails with and without end holes', ()
         support: dimensions.RACK_SUPPORT_WIDTH,
         minimum: dimensions.T_SLOT_WIDTH,
         floor: Math.floor,
+        max: Math.max,
       };
       for (const name of ['available', 'slot_count', 'slot_length']) {
         documented[name] = runInNewContext(specification.match(
@@ -89,6 +94,13 @@ test('documented slot algorithm reproduces rails with and without end holes', ()
       }
       assert.equal(documented.slot_count, source.num_slots);
       near(documented.slot_length, source.actual_slot_width);
+      if (rail_width < minimumRailWidth) {
+        assert.equal(source.num_slots, 0);
+        assert.equal(source.actual_slot_width, 0);
+      } else {
+        assert.ok(source.num_slots >= 1);
+        assert.ok(source.actual_slot_width >= dimensions.T_SLOT_WIDTH - 1e-9);
+      }
     }
   }
 });
