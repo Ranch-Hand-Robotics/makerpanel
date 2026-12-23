@@ -259,13 +259,14 @@ slots rather than assuming a continuous channel or a fixed 1U pitch.
 For a finished rail of `length` and an end allowance `end_margin`, the layout is:
 
 - `available = length - 2 * end_margin`
-- `slot_count = floor((available + support) / (minimum + support))`
-- `slot_length = (available - (slot_count - 1) * support) / slot_count`
+- `slot_count = max(0, floor((available + support) / (minimum + support)))`
+- `slot_length = slot_count > 0 ? (available - (slot_count - 1) * support) / slot_count : 0`
 
 Here `support = 3` mm and `minimum = 29.21` mm. With end mounting holes,
 `end_margin` equals the rail height (11 mm by default). Without end holes,
 it is 3 mm by default (`edge_support_width` in the API).
-Choose a rail long enough for at least one minimum-length slot.
+Short rails without room for a minimum-length slot remain solid between any end holes.
+Choose a rail long enough for at least one minimum-length slot when nut travel is needed.
 In `maker_rail_2d(rail_width, height, mounting_holes)`, finished `length`
 is `rail_width + height` with end holes, or `rail_width` without them.
 End holes default to 3.5 mm diameter at the end-support centers.
