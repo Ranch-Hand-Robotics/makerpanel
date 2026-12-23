@@ -361,24 +361,6 @@ module box_array(kind, ix, iy) {
         box_print_cell(kind, [ix, iy]);
 }
 
-function box_uint(text, i = 0, value = 0) =
-    i == len(text) ? (i > 0 ? value : undef) :
-    ord(text[i]) < ord("0") || ord(text[i]) > ord("9") ? undef :
-    box_uint(text, i + 1, value * 10 + ord(text[i]) - ord("0"));
-
-function box_array_indices(token, prefix) =
-    let(matches = len(token) > len(prefix)
-            && [for (i = [0:len(prefix) - 1]) token[i]]
-                == [for (i = [0:len(prefix) - 1]) prefix[i]],
-        separators = matches ? [for (i = [len(prefix):len(token) - 1])
-            if (token[i] == "x") i] : [],
-        at = len(separators) == 1 ? separators[0] : -1,
-        x = at > len(prefix) ? box_uint(
-            [for (i = [len(prefix):at - 1]) token[i]]) : undef,
-        y = at >= 0 && at < len(token) - 1 ? box_uint(
-            [for (i = [at + 1:len(token) - 1]) token[i]]) : undef)
-    !is_undef(x) && !is_undef(y) ? [x, y] : undef;
-
 // Two wall-size dovetails as a small fit/slide coupon, Z=0 on the bed.
 module box_joint_coupon() {
     for (side = [0, 1])
@@ -402,8 +384,8 @@ echo(rail_hp = horizontalPitch, panel_u = verticalUnits,
     grid = [nx, ny], base_pieces = len(box_cells("base")),
     tier_pieces = len(box_cells("tier")));
 
-base_index = box_array_indices(part, "base_");
-tier_index = box_array_indices(part, "tier_");
+base_index = panel_array_indices(part, "base_");
+tier_index = panel_array_indices(part, "tier_");
 
 color(filament_color_to_hex(filament_color))
 if (part == "assembly") {

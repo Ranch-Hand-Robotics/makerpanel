@@ -78,7 +78,7 @@ test('documented slot algorithm reproduces rails with and without end holes', ()
       for (const name of ['width', 'available_space', 'min_spacing',
         'num_slots', 'min_space_needed', 'extra_space', 'actual_slot_width']) {
         source[name] = runInNewContext(rails.match(
-          new RegExp(`\\b${name} = ([^;]+);`))[1], source);
+          new RegExp(`\\b${name} = ([\\s\\S]*?)(?=,\\s*\\w+ =|\\)\\s*\\[)`))[1], source);
       }
       const documented = {
         length: source.width,

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-21T03:45:47Z",
+  "updated_at": "2026-12-23T17:11:40Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -336,7 +336,7 @@
           "notes": "For mounting to a networking rack."
         }
       ],
-      "manufacturingNote": "Recommend using Laser-cut Metal or Acrylic instead of 3D Printing. Rails may be too weak for some assembies.",
+      "manufacturingNote": "Laser-cut suitable sheet metal rather than 3D printing. At 1U and above, remove any enabled temporary bridges after cooling, then bend enabled perforated inner flanges rearward. Test the kerf, bend and breakaway necks in your material first.",
       "scadFile": "examples/rail_panel/RailPanel.scad",
       "scadParts": [
         "makerpanel",
@@ -346,7 +346,7 @@
         "Default.RailPanel.rail_panel_2d.svg",
         "RailPanel.rail_panel_2d.svg"
       ],
-      "updated_at": "2026-12-20T23:43:04Z"
+      "updated_at": "2026-12-23T17:11:40Z"
     },
     {
       "slug": "makerstack_control_box",
