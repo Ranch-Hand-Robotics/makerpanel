@@ -18,7 +18,7 @@ studDiameterAdjustment = 0; // [-0.2:0.01:0.2] Diametral print-fit correction in
 studHeight = 2; // [1.6:0.05:2] MCAD defaults to 2 mm; calibrate against real parts
 
 /* [Pin hole surface] */
-pinInset = 15; // [0:1:30] Border around the pin grid, in mm
+pinInset = 1; // [0:1:30] Border around the pin grid, in mm
 pinFieldThickness = 7.8; // [7.6:0.05:8] Pin-mode stock and socket thickness
 pinDiameterAdjustment = 0; // [-0.15:0.01:0.1] Positive loosens the bore and end recesses
 endReliefDepth = 0.7; // [0.3:0.05:1] Recess depth at each face
@@ -62,6 +62,11 @@ function pin_rows() = floor((field_height() - pin_footprint())/pinPitch) + 1;
 function pin_x(column) = (column - (pin_columns() - 1)/2)*pinPitch;
 function pin_y(row) = (row - (pin_rows() - 1)/2)*pinPitch;
 function bearing_length() = pinFieldThickness - 2*endReliefDepth;
+// Symmetry makes this the distance to the nearest canonical corner mount.
+function clears_mount_holes(x, y, diameter) =
+    norm([abs(x) - (panel_width() - RACK_RAIL_HEIGHT)/2,
+        abs(y) - (panel_height() - RACK_RAIL_HEIGHT)/2])
+        >= (diameter + MOUNT_HOLE_DIAMETER)/2 + minimumWall;
 // Retain the original 1.8 mm bevel where the recessed sockets leave enough wall.
 function pin_chamfer_depth() = max(0, min(1.8,
     panel_width()/2 - pin_x(pin_columns() - 1) - end_relief_diameter()/2 - minimumWall,
@@ -69,7 +74,8 @@ function pin_chamfer_depth() = max(0, min(1.8,
 
 module pin_grid() {
     for (column = [0:pin_columns() - 1], row = [0:pin_rows() - 1])
-        translate([pin_x(column), pin_y(row), 0]) children();
+        if (clears_mount_holes(pin_x(column), pin_y(row), end_relief_diameter()))
+            translate([pin_x(column), pin_y(row), 0]) children();
 }
 
 module compatible_pin_holes() {
@@ -113,7 +119,8 @@ module stud_compatible_panel() {
                 makerpanel(horizontalPitch, verticalUnits,
                     thickness=panelThickness, chamfer_start=1.2);
                 for (column = [0:stud_columns() - 1], row = [0:stud_rows() - 1])
-                    translate([stud_x(column), stud_y(row), 0]) compatible_stud();
+                    if (clears_mount_holes(stud_x(column), stud_y(row), stud_diameter()))
+                        translate([stud_x(column), stud_y(row), 0]) compatible_stud();
             }
             else
                 makerpanel(horizontalPitch, verticalUnits, thickness=pinFieldThickness,

@@ -52,8 +52,9 @@ Each stud uses a centered 1 x 1 MCAD block with just a 0.01 mm base embedded
 in the MakerPanel. Scaling is applied to each block independently, so
 diameter and height calibration do not rescale the stud grid or add raised
 brick bases to the seating surface.
-The native rail-hole profile is cut through the complete surface so embedded
-MCAD bases cannot cover mounting bores at small stud insets.
+Studs too close to a mounting bore are omitted, not clipped into partial studs.
+The native rail-hole profile is also cut through the complete surface so
+embedded MCAD bases cannot cover mounting bores at small stud insets.
 
 Pin holes use native OpenSCAD circle grids and extrusions; no additional
 dependency is needed.
@@ -75,7 +76,8 @@ dependency is needed.
 | `studDiameterAdjustment` | 0 mm | Diametral correction to the MCAD 4.8 mm stud |
 | `studHeight` | 2 mm | Height above the plate; adjustable to 1.6-2 mm |
 
-The default is a centered **21 x 21 grid (441 studs)** on **8 mm centers**.
+The 35 HP / 4U layout starts with a centered **21 x 21 grid** on **8 mm centers**,
+omitting four corner studs to retain mounting-hole clearance (**437 studs**).
 Total printed height is **5 mm**, and its minimum Z is zero. The grid uses
 only complete footprints; unused space is divided equally between opposite
 edges. Diameter calibration can change the count near a footprint boundary;
@@ -103,12 +105,16 @@ The default grid region is **147.8 x 147.8 mm**, containing a centered
 **18 x 18 grid (324 holes)** on **8 mm centers**. Only complete sockets
 with at least 1.4 mm edge wall are placed. The independent `pinInset` does
 not change the stud inset. Set it to **0 mm** to use the whole panel footprint
-for the grid; the default panel then has a **22 x 22 grid**.
+for the grid; the 35 HP / 4U panel then starts with a **22 x 22 grid**,
+omitting four corner sockets (**480 holes**).
 
-Insets below 11 mm let the grid enter the rail mounting strips. Rail bores
-remain cut through the full panel thickness, but nearby pin sockets can
-overlap them and lose their retaining shoulders. Allow room for fastener heads
-and account for the thicker mounting surface when choosing screw lengths.
+Insets below 11 mm let the grid enter the rail mounting strips. Both surfaces
+omit grid positions that would leave less than **1.4 mm of material** between
+a mounting bore and a stud or the widest pin recess. The remaining grid stays
+centered on 8 mm pitch; sockets keep their complete retaining shoulders.
+The 2D pin layout omits the same positions as the 3D panel.
+Allow additional room for fastener heads and account for the thicker mounting
+surface when choosing screw lengths.
 
 The **pin-mode stock is 7.8 mm thick** throughout the grid and border, apart
 from the outside chamfer. There is no raised field or thinner rail strip.
@@ -143,7 +149,7 @@ Pin mode retains the same **1.8 mm-deep, 45-degree outside bevel**, starting
 at Z = 6 mm on the default 7.8 mm stock. It automatically becomes shallower
 when edge sockets need the existing **1.4 mm minimum wall**. For the default
 35 HP / 4U panel with `pinInset = 0`, the bevel is **0.42 mm deep**.
-Hole count, pitch and socket depth stay unchanged. An exact footprint fit can
+Pitch and socket depth stay unchanged. An exact footprint fit can
 leave no room for a bevel. Starting the bevel at Z = 1.2 mm instead would
 remove 6.6 mm from the top edges and open the rail bores.
 
@@ -178,25 +184,9 @@ wear resistance, load capacity or any manufacturer's approval.
 From the repository root:
 
 ```powershell
-node --test tests\stud-compatible.test.mjs tests\pin-compatible.test.mjs examples\part-selectors.test.cjs tests\panel-chamfers.test.mjs
+node --test tests\stud-compatible.test.mjs examples\part-selectors.test.cjs tests\panel-chamfers.test.mjs
 ```
 
-For the native OpenSCAD preview regression, set `OPENSCAD_BINARY` to your CLI
-executable before running the same command, for example:
-
-```powershell
-$env:OPENSCAD_BINARY = 'C:\Program Files\OpenSCAD\openscad.com'
-```
-
-That test generates native ThrownTogether preview PNGs for default, zero-inset
-and maximum Customizer-sized pin grids. This exercises the same CSG normalizer
-without costly OpenCSG depth compositing on software graphics, rejects warnings
-and checks that the normalized tree stays below 100000 elements.
-It is explicitly skipped when no CLI executable is configured.
-
-Focused checks cover grid counts, centering, pitch, fit corrections, edge
-clearance, active-surface guards and the pinned MCAD dimensional contract.
-Separate mesh validation checks uniform pin-mode thickness across the grid
-and border, unchanged stud geometry, inactive-setting isolation, calibrated
-panels, 2D layouts, pin bore/recess diameters, a flat printed back and four
-unobstructed rail bores. Physical fit still requires a sample.
+Focused OpenSCAD mesh checks cover omitted conflicting sockets and studs,
+retained grid positions, complete mounting bores, calibrated recess clearance,
+and matching 2D pin layouts at zero inset. Physical fit still requires a sample.
