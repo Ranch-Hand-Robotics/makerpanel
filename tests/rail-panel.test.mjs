@@ -58,7 +58,26 @@ function mesh(result) {
         return hits.filter((v, i) => i === 0 || v - hits[i - 1] > 1e-5)
             .length % 2 === 1;
     };
-    return { lo, hi, inside };
+    const components = () => {
+        const parents = triangles.map((_, i) => i);
+        const root = i => {
+            while (parents[i] !== i) {
+                parents[i] = parents[parents[i]];
+                i = parents[i];
+            }
+            return i;
+        };
+        const vertices = new Map();
+        triangles.forEach((triangle, i) => {
+            for (const p of [triangle.a, triangle.b, triangle.c]) {
+                const key = p.toArray().join(',');
+                if (vertices.has(key)) parents[root(i)] = root(vertices.get(key));
+                else vertices.set(key, i);
+            }
+        });
+        return new Set(parents.map((_, i) => root(i))).size;
+    };
+    return { lo, hi, inside, components };
 }
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.0001, `${a} != ${b}`);
 function bounds(m, width, height) {
@@ -142,5 +161,120 @@ test('half-U standard faceplates retain complete EIA slots without notching the 
             assert.equal(m.inside(x, height/2 - 15.875), false, 'first slot of the final half-U');
             assert.equal(m.inside(x, height/2 - 1), true, 'top edge above the last slot is solid');
         }
+    }
+});
+
+test('laser flanges have bend perforations, end reliefs and connected 1U breakaway bridges', async () => {
+    for (const [rackWidthInches, verticalUnits, flangeDepth] of [
+        [10, 1, 3], [19, 3, 5], [0, 1.5, 4], [0, 1, 5],
+    ]) {
+        const horizontalPitch = 12;
+        const width = rackWidthInches ? rackWidthInches * 25.4 : horizontalPitch * 5.08;
+        const height = verticalUnits * 44.45;
+        const holeC2C = (rackWidthInches === 19 ? 18.312 : 9.312) * 25.4;
+        const openingWidth = rackWidthInches ? holeC2C - 8 - 2 * 2.5 : width - 22;
+        const rootY = (height - 11 - 6.9 - 2 * 2) / 2;
+        const flangeWidth = openingWidth - 2;
+        const span = 2 * (rootY - flangeDepth);
+        const bridgeCount = Math.floor((flangeWidth - 6) / 44.45) + 1;
+        const firstBridgeX = -(bridgeCount - 1) * 44.45 / 2;
+        const m = mesh(await render({ rackWidthInches, verticalUnits,
+            horizontalPitch, flangeDepth }));
+        bounds(m, width, height);
+        assert.equal(m.components(), 1, 'flanges and bridges must remain attached to the frame');
+        for (let i = 0; i < bridgeCount; i++) {
+            const x = firstBridgeX + i * 44.45;
+            assert.equal(m.inside(x + 1, 0), true, '3 mm bridge body');
+            assert.equal(m.inside(x + 1.6, 0), false);
+            for (const side of [-1, 1]) {
+                const y = side * (span / 2 - 0.5);
+                assert.equal(m.inside(x + 0.25, y), true, 'neck connects to flange');
+                assert.equal(m.inside(x + 0.7, y), false, 'neck is narrower than body');
+                assert.equal(m.inside(x + 1.3, side * (span / 2 - 1.6)),
+                    false, 'rounded bridge shoulder');
+            }
+            if (i + 1 < bridgeCount)
+                assert.equal(m.inside(x + 44.45 / 2, 0), false, 'open space between bridges');
+        }
+        for (const side of [-1, 1]) {
+            const x = firstBridgeX + 6;
+            assert.equal(m.inside(x, side * (rootY - flangeDepth + 0.1)), true);
+            assert.equal(m.inside(x, side * (rootY - flangeDepth - 0.3)), false);
+            assert.equal(m.inside(openingWidth / 2 - 0.5, side * (rootY - 1)),
+                false, 'end relief frees flange from side wall');
+            const slotCount = Math.floor((flangeWidth - 1.5) / 6.5);
+            const slotX = -(slotCount - 1) * 6.5 / 2;
+            assert.equal(m.inside(slotX, side * (rootY + 0.1)), false,
+                'bend slot cuts rail side');
+            assert.equal(m.inside(slotX, side * (rootY - 0.1)), false,
+                'bend slot cuts flange side');
+            assert.equal(m.inside(slotX + 3.25, side * rootY), true,
+                'uncut web retains flange');
+        }
+        const profile = await render({ rackWidthInches, verticalUnits,
+            horizontalPitch, flangeDepth, part: 'rail_panel_2d' }, 'svg');
+        assert.equal(profile.status, 0, profile.logs.join('\n'));
+        assert.ok(!profile.logs.some(line => /WARNING:|ERROR:/i.test(line)));
+        assert.match(profile.data.toString(), /<path\b/);
+    }
+});
+
+test('fabrication aids can be disabled and never affect sub-1U rails', async () => {
+    for (const verticalUnits of [0, 0.5]) {
+        const enabled = await render({ verticalUnits });
+        const disabled = await render({ verticalUnits, innerFlanges: false,
+            breakawayTabs: false });
+        mesh(enabled);
+        mesh(disabled);
+        assert.deepEqual(enabled.data, disabled.data);
+    }
+    const noBridges = mesh(await render({ breakawayTabs: false }));
+    assert.equal(noBridges.inside(0, 8), true, 'flange retained');
+    assert.equal(noBridges.inside(0, 0), false, 'bridge removed');
+    assert.equal(noBridges.components(), 1);
+    const plain = mesh(await render({ innerFlanges: false, breakawayTabs: false }));
+    assert.equal(plain.inside(0, 8), false, 'original opening restored');
+    assert.equal(plain.inside(0, 11.375), true, 'no bend slots in original rail');
+    for (const flangeDepth of [2.9, 5.1]) {
+        const result = await render({ flangeDepth });
+        assert.notEqual(result.status, 0);
+        assert.match(result.logs.join('\n'), /Flange depth must be between 3 and 5 mm/);
+    }
+});
+
+test('breakaway bridges connect directly to rails when inner flanges are disabled', async () => {
+    for (const [rackWidthInches, verticalUnits] of [[10, 1], [19, 2], [0, 1.5]]) {
+        const horizontalPitch = 12;
+        const width = rackWidthInches ? rackWidthInches * 25.4 : horizontalPitch * 5.08;
+        const height = verticalUnits * 44.45;
+        const openingWidth = rackWidthInches
+            ? (rackWidthInches === 19 ? 18.312 : 9.312) * 25.4 - 13
+            : width - 22;
+        const rootY = (height - 11 - 6.9 - 4) / 2;
+        const bridgeCount = Math.floor((openingWidth - 2 - 6) / 44.45) + 1;
+        const firstBridgeX = -(bridgeCount - 1) * 44.45 / 2;
+        const settings = { rackWidthInches, verticalUnits, horizontalPitch,
+            innerFlanges: false, breakawayTabs: true, flangeDepth: 0 };
+        const m = mesh(await render(settings));
+        bounds(m, width, height);
+        assert.equal(m.components(), 1, 'bridges attach to both rails without flanges');
+        for (let i = 0; i < bridgeCount; i++) {
+            const x = firstBridgeX + i * 44.45;
+            assert.equal(m.inside(x + 1, 0), true);
+            for (const side of [-1, 1]) {
+                assert.equal(m.inside(x + 0.25, side * (rootY - 0.5)), true,
+                    'neck extends to rail edge rather than stopping at former flange');
+                assert.equal(m.inside(x + 0.7, side * (rootY - 0.5)), false,
+                    'neck remains narrow');
+                assert.equal(m.inside(x + 6, side * (rootY - 1)), false,
+                    'no flange material between bridges');
+                assert.equal(m.inside(x + 6, side * (rootY + 0.1)), true,
+                    'rail has no bend perforations');
+            }
+        }
+        const profile = await render({ ...settings, part: 'rail_panel_2d' }, 'svg');
+        assert.equal(profile.status, 0, profile.logs.join('\n'));
+        assert.ok(!profile.logs.some(line => /WARNING:|ERROR:/i.test(line)));
+        assert.match(profile.data.toString(), /<path\b/);
     }
 });

@@ -34,6 +34,23 @@ module rounded_square(size, r=1) {
 // - Extruded to create 3D rails
 // - Exported as SVG/DXF for laser cutting
 
+// [count, slot width, first slot start, pitch], before the end-hole offset.
+function maker_rail_slot_layout(rail_width, height=RACK_RAIL_HEIGHT,
+    mounting_holes=false, edge_support_width=RACK_SUPPORT_WIDTH) =
+    let(width = mounting_holes ? rail_width + height : rail_width,
+        available_space = mounting_holes
+            ? width - 2 * height : width - 2 * edge_support_width,
+        min_spacing = T_SLOT_WIDTH + RACK_SUPPORT_WIDTH,
+        num_slots = max(0, floor((available_space + RACK_SUPPORT_WIDTH) / min_spacing)),
+        min_space_needed = num_slots > 0
+            ? num_slots * T_SLOT_WIDTH + (num_slots - 1) * RACK_SUPPORT_WIDTH : 0,
+        extra_space = available_space - min_space_needed,
+        actual_slot_width = num_slots > 0
+            ? T_SLOT_WIDTH + (extra_space / num_slots) : 0,
+        first_slot_pos = mounting_holes ? height : edge_support_width,
+        actual_spacing = actual_slot_width + RACK_SUPPORT_WIDTH)
+    [num_slots, actual_slot_width, first_slot_pos, actual_spacing];
+
 module maker_rail_2d(
     rail_width,
     height,
@@ -53,29 +70,12 @@ module maker_rail_2d(
     rail_offset = mounting_holes? (-height/2) : 0;
     width = mounting_holes ? rail_width + height : rail_width;
     
-    // Available space between mounting holes (equal spacing on both sides)
-    available_space = mounting_holes
-        ? width - 2 * height
-        : width - 2 * edge_support_width;
-    
-    // Calculate number of slots that fit with minimum spacing
-    min_spacing = T_SLOT_WIDTH + RACK_SUPPORT_WIDTH;
-    num_slots = max(0, floor((available_space + RACK_SUPPORT_WIDTH) / min_spacing));
-    
-    // Calculate minimum space needed
-    min_space_needed = num_slots > 0
-        ? num_slots * T_SLOT_WIDTH + (num_slots - 1) * RACK_SUPPORT_WIDTH : 0;
-    
-    // Calculate extra space and distribute proportionately among slots
-    extra_space = available_space - min_space_needed;
-    actual_slot_width = num_slots > 0
-        ? T_SLOT_WIDTH + (extra_space / num_slots) : 0;
-    
-    // First slot starts at height (equal distance from mounting hole to slot and hole to wall)
-    first_slot_pos = mounting_holes ? height : edge_support_width;
-    
-    // Spacing between slots (center to center)
-    actual_spacing = actual_slot_width + RACK_SUPPORT_WIDTH;
+    layout = maker_rail_slot_layout(rail_width, height, mounting_holes,
+        edge_support_width);
+    num_slots = layout[0];
+    actual_slot_width = layout[1];
+    first_slot_pos = layout[2];
+    actual_spacing = layout[3];
    
     module rail_slots_2d() {
         // Short rails retain solid bridges when no full-length slot fits.

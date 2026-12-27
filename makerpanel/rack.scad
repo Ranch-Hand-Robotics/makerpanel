@@ -115,6 +115,22 @@ module rack_mount_holes_2d(rack_u, hole_c2c, slot_len=8, hole_d=6.5) {
 // Helper: Generic rack faceplate (2D)
 // ============================================
 
+function rack_center_open_width_mm(outer_width, hole_c2c, center_clearance,
+    rack_mounting_holes=true) =
+    let(max_width = rack_mounting_holes
+        ? hole_c2c - RACK_MOUNT_SLOT_LEN - 2 * CENTER_CUTOUT_SIDE_MARGIN
+        : outer_width - 2 * RACK_SUPPORT_WIDTH)
+    min(outer_width - 2 * RACK_SUPPORT_WIDTH,
+        rack_mounting_holes ? max(center_clearance, max_width)
+            : min(center_clearance, max_width));
+
+function rack_center_open_height_mm(rack_u) =
+    let(height = u_to_mm(rack_u),
+        nearest_slot_edge = height/2 - RACK_RAIL_HEIGHT/2 - T_SLOT_HEIGHT/2,
+        legacy_height = max(0, height - 2 * (RACK_RAIL_HEIGHT + RACK_SUPPORT_WIDTH)))
+    min(height, max(legacy_height,
+        2 * (nearest_slot_edge - CENTER_CUTOUT_SLOT_MARGIN)));
+
 module rack_faceplate_2d(
     rack_u,
     outer_width,
@@ -126,24 +142,10 @@ module rack_faceplate_2d(
     height = u_to_mm(rack_u);
     rail_row_center_offset = height/2 - RACK_RAIL_HEIGHT/2; // align to MakerPanel hole centerlines (half rail-height inset from each edge)
 
-    // Expand center opening as much as safely possible.
-    // Width limit: keep margin from inner edge of rack mounting slots.
-    max_center_width_from_holes = rack_mounting_holes
-        ? hole_c2c - RACK_MOUNT_SLOT_LEN
-            - 2 * CENTER_CUTOUT_SIDE_MARGIN
-        : outer_width - 2 * RACK_SUPPORT_WIDTH;
-    center_open_width = min(
-        outer_width - 2 * RACK_SUPPORT_WIDTH,
-        rack_mounting_holes
-            ? max(center_clearance, max_center_width_from_holes)
-            : min(center_clearance, max_center_width_from_holes)
-    );
-
-    // Height limit: keep margin from nearest MakerRail slot cutout edge.
-    nearest_slot_edge_to_center = rail_row_center_offset - T_SLOT_HEIGHT/2;
-    max_center_height_from_slots = 2 * (nearest_slot_edge_to_center - CENTER_CUTOUT_SLOT_MARGIN);
-    legacy_inner_height = max(0, height - 2 * (RACK_RAIL_HEIGHT + RACK_SUPPORT_WIDTH));
-    center_open_height = min(height, max(legacy_inner_height, max_center_height_from_slots));
+    // Keep the opening clear of rack holes and MakerRail slots.
+    center_open_width = rack_center_open_width_mm(outer_width, hole_c2c,
+        center_clearance, rack_mounting_holes);
+    center_open_height = rack_center_open_height_mm(rack_u);
 
     difference() {
         // Main faceplate

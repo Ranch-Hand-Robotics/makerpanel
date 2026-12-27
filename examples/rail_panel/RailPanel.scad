@@ -16,10 +16,27 @@ horizontalPitch = 50; // [12:1:100]
 // 0 = single straight rail; otherwise use half-U steps
 verticalUnits = 1; // [0:0.5:8]
 
+/* [Laser Fabrication] */
+// Top and bottom bend flanges, for rail sets at least 1U high
+innerFlanges = true;
+// Flat flange depth; bend rearward after removing the temporary bridges
+flangeDepth = 4; // [3:0.5:5]
+// Temporary bridges between rails or flanges, spaced 1U (44.45 mm) across the width
+breakawayTabs = true;
 
 /* [Hidden] */
 panelThickness = 3; // [1:0.5:3] Panel thickness in millimeters
+bendSlotLength = 5;
+bendSlotWidth = 0.5;
+bendWeb = 1.5;
+flangeEndRelief = 1;
+bridgeWidth = 3;
+bridgeNeckWidth = 0.8;
+bridgeNeckLength = 1.5;
+fabricationOverlap = 0.2;
 function is_single_rail() = verticalUnits == 0;
+function has_inner_flanges() = innerFlanges && verticalUnits >= 1;
+function has_breakaway_tabs() = breakawayTabs && verticalUnits >= 1;
 function is_custom_rack() = rackWidthInches == 0;
 function effective_vertical_units() = is_single_rail()
     ? RACK_RAIL_HEIGHT / U : verticalUnits;
@@ -29,6 +46,45 @@ function rack_hole_spacing() = rack_mount_c2c_mm(rackWidthInches);
 function center_clearance() = is_custom_rack()
     ? rack_outer_width() - 2 * RACK_RAIL_HEIGHT
     : rack_center_clearance_mm(rackWidthInches);
+
+module inner_fabrication_2d() {
+    openingWidth = rack_center_open_width_mm(rack_outer_width(),
+        rack_hole_spacing(), center_clearance(), !is_custom_rack());
+    openingHeight = rack_center_open_height_mm(verticalUnits);
+    flangeWidth = openingWidth - 2 * flangeEndRelief;
+    bridgeSpan = openingHeight - 2 * (has_inner_flanges() ? flangeDepth : 0);
+    slotPitch = bendSlotLength + bendWeb;
+    slotCount = floor((flangeWidth - bendWeb) / slotPitch);
+    bridgeCount = floor((flangeWidth - 2 * bridgeWidth) / U) + 1;
+
+    assert(!has_inner_flanges() || (flangeDepth >= 3 && flangeDepth <= 5),
+        "Flange depth must be between 3 and 5 mm.");
+    assert(!has_breakaway_tabs() || bridgeSpan > 2 * bridgeNeckLength + bridgeWidth,
+        "Opening is too short for the breakaway bridge.");
+    assert((!has_inner_flanges() || slotCount >= 1)
+        && (!has_breakaway_tabs() || bridgeCount >= 1),
+        "Opening is too narrow for the laser fabrication features.");
+
+    if (has_inner_flanges())
+        for (side = [-1, 1])
+            translate([0, side * (openingHeight/2
+                - (flangeDepth - fabricationOverlap)/2)])
+                square([flangeWidth, flangeDepth + fabricationOverlap],
+                    center=true);
+    if (has_breakaway_tabs())
+        for (i = [0:bridgeCount - 1])
+            translate([(i - (bridgeCount - 1)/2) * U, 0]) {
+                rotate(90)
+                    obround_slot_2d(bridgeSpan - 2 * bridgeNeckLength,
+                        bridgeWidth);
+                for (side = [-1, 1])
+                    translate([0, side * (bridgeSpan/2
+                        - bridgeNeckLength/2)])
+                        square([bridgeNeckWidth,
+                            bridgeNeckLength + 2 * fabricationOverlap],
+                            center=true);
+            }
+}
 
 module rail_panel_2d() {
     assert(
@@ -46,6 +102,31 @@ module rail_panel_2d() {
         "Part must be makerpanel or rail_panel_2d."
     );
 
+    difference() {
+        union() {
+            rail_panel_base_2d();
+            if (has_inner_flanges() || has_breakaway_tabs())
+                inner_fabrication_2d();
+        }
+        // Continue the bend slots into the rail side of the bend line.
+        if (has_inner_flanges())
+            inner_bend_slots_2d();
+    }
+}
+
+module inner_bend_slots_2d() {
+    flangeWidth = rack_center_open_width_mm(rack_outer_width(),
+        rack_hole_spacing(), center_clearance(), !is_custom_rack())
+        - 2 * flangeEndRelief;
+    slotPitch = bendSlotLength + bendWeb;
+    slotCount = floor((flangeWidth - bendWeb) / slotPitch);
+    for (side = [-1, 1], i = [0:slotCount - 1])
+        translate([(i - (slotCount - 1)/2) * slotPitch,
+            side * rack_center_open_height_mm(verticalUnits)/2])
+            obround_slot_2d(bendSlotLength, bendSlotWidth);
+}
+
+module rail_panel_base_2d() {
     intersection() {
         if (is_custom_rack())
             makerpanel_2d(horizontalPitch, effective_vertical_units());
