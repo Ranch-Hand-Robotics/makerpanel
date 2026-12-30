@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Pico SDK Detail Map
 
 Use this map to answer "where do I find details?" quickly.

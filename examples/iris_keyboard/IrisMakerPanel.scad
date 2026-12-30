@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // IrisMakerPanel
 // This file builds an independent MakePanel for the Iris Keyboard by keeb.io.
 // The panel is a flat laser cuttable or 3d printable plate where the keyboard can be mounted

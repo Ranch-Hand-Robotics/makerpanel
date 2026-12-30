@@ -4,6 +4,11 @@ description: 'Design or modify MakerPanel/OpenSCAD geometry using MakerRail APIs
 argument-hint: 'What OpenSCAD change do you need (panel, rail, rack, or accessory geometry)?'
 user-invocable: true
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # MakerPanel OpenSCAD Design Workflow
 
 Build and edit OpenSCAD geometry for MakerPanel/MakerRail systems while treating the project specification as the source of truth.

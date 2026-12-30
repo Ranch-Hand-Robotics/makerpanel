@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Maker Panel Adapter for Standard Racks
 // This module defines the rack panels for standard 19" and 10" racks, with support for T-slot mounting 
 // and customizable hole patterns. The panels are designed to fit within the MakerPanel system, allowing 

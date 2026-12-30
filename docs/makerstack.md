@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # MakerStack extension
 
 MakerStack adds vertically stacked MakerRail hosts to the

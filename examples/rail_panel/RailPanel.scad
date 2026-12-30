@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Standard rack faceplate or HP/U bridge with integrated MakerRail slot rows.
 
 include <makerpanel/common.scad>

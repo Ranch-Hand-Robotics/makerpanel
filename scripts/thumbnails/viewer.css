@@ -1,2 +1,7 @@
+/*
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+*/
+
 html, body { margin: 0; overflow: hidden; }
 canvas { display: block; }

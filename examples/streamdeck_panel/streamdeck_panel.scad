@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // MakerPanel design for Elgato Stream Deck OEM Modules.
 // Rear-loading sleeve with a separate, panel-bolted rear retainer.
 // Laser-cut versions are intentionally not supported.

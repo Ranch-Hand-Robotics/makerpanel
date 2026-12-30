@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Shared Z-sliding dovetails, originally used by the MakerStack control box.
 module panel_dovetail_2d(depth, neck, head) {
     polygon([[0, -neck/2], [depth, -head/2],

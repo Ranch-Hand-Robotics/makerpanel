@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Run with node --test. Set CXX to an absolute native clang++/g++ executable
 // to also compile and execute the actual firmware with mocked Pico/TinyUSB IO.
 const test = require('node:test');

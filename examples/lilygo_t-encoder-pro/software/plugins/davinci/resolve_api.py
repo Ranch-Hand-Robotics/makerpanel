@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """Thin wrapper over the DaVinci Resolve scripting API."""
 from __future__ import annotations
 

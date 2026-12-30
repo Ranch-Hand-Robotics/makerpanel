@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Source contracts only: no OpenSCAD executable or generated SCAD required.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 #include "display.h"
 
 // TODO: SH8601 driver integration pending Arduino core 3.x + GFX 1.6.x.

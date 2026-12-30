@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """
 panelGenerator.py — MakerPanel 2D sketch generator.
 

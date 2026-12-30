@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Stud-panel-style mounting plate with selectable mounting patterns.
 include <makerpanel/common.scad>
 include <makerpanel/panel.scad>

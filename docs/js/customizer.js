@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import { controlBoxExportParts, customizerVariables, defaultFormat, exportParts, matchingPurchaseItems, parameterLabel, parameterLengthFormatter, previewColor, purchaseUrl, validateOutput } from './customizer-data.mjs';
 import { safeUrl, manufacturingNote } from './gallery-data.mjs';
 import { photoProjectBundle, photoProjectKey, photoSourceFiles, sharePanelUrl } from './photo-fit-project.mjs';

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """MkDocs hooks for dynamic gallery generation."""
 
 import json

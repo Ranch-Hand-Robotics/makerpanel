@@ -1,5 +1,7 @@
+// Copyright (c) 2025-2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // MakerPanel Photo to panel: SVG-driven shell and removable rear retainer.
-// Copyright (c) 2025 Ranch Hand Robotics, LLC. Licensed under MIT.
 include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
 

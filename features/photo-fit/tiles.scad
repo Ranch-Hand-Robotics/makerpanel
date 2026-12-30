@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Photo-fit parts use the same integral, Z-sliding joints as MakerStack.
 use <makerpanel/joints.scad>
 

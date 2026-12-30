@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" width="2600" height="2100"
      viewBox="0 0 2600 2100" role="img" aria-labelledby="title desc">
   <title id="title">Complete joystick controller wiring — SparkFun Pro Micro RP2350</title>

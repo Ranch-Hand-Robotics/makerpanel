@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 #include "tusb.h"
 
 // Invoked when received GET DEVICE DESCRIPTOR

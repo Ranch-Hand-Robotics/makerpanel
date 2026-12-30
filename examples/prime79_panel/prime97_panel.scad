@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Prime79 keyboard panel
 // This file builds one wide panel for an 80% Prime79 keyboard.
 // The supplied DXF describes the keyboard plate cutout and keyboard mounting

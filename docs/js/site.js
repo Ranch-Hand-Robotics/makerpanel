@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 /* Progressive enhancement: links and the assembly remain useful without JS. */
 (() => {
   'use strict';

@@ -24,6 +24,11 @@ otherItemsNeeded:
     url: https://link.amazon/B06CMNqVg
     notes: For the 3.6 mm rail bores and 6.5 mm head recesses, not the capture clips. Order one per rail mounting hole; verify length and head fit.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Fixed monitor panel
 

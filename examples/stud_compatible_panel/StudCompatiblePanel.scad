@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // VentPanel-style mounting plate with selectable studs or retaining pin holes.
 // Uses MCAD for studs and native cylinders for the recessed pin-hole profile.
 include <makerpanel/common.scad>

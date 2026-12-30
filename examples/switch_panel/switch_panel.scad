@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Switch Panel
 // This a MakerPanel has holes for switches, with an option for a switch cover 
 // The MakerPanel is 1U in height by default, but configurable.

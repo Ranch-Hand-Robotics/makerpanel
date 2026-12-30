@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """
 MakerPanel T-Encoder Pro -> DaVinci Resolve bridge.
 

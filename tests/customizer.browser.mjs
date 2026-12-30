@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -283,7 +286,8 @@ try {
       await progressDialog.waitFor({ state: 'hidden' });
       const powerZip = await JSZip.loadAsync(await readFile(await powerDownload.path()));
       const notices = await powerZip.file('ATTRIBUTION.txt').async('string');
-      assert.match(notices, /CC-BY-NC-SA-4.0/);
+      assert.match(notices, /SPDX-License-Identifier: MIT/);
+      assert.match(notices, /Copyright \(c\).*Ranch Hand Robotics, LLC/);
       assert.match(notices, /MIT License/);
     }
     if (slug === 'fixed_monitor_panel') {

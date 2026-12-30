@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // VentPanel
 // MakerPanel-compatible ventilation panel with selectable vent patterns.
 

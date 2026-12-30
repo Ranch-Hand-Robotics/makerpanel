@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """Playback control via keystrokes; the scripting API cannot start playback."""
 from __future__ import annotations
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // MakerPanel for an underside-mounted meishi trackball module.
 // Reference: https://github.com/aki27kbd/trackball_module
 // Dimensions extracted from meishi_trackball_module_bottom.pdf at 1:1.

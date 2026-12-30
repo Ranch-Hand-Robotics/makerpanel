@@ -4,8 +4,12 @@ hide:
   - toc
 title: " "
 ---
+<!--
+Copyright (c) 2025-2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
 
-<!-- Copyright (c) 2025 Ranch Hand Robotics, LLC. All rights reserved. Licensed under MIT License. -->
+
 
 ## About Makerpanel
 

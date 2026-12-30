@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // LilyGo T-Encoder Pro Dial
 // This is a simple panel for the LilyGo T-Encoder Pro, which is a rotary encoder with an attached PCB and optional battery, designed for handheld projects.
 // The panel is a flat laser cuttable or 3d printable plate where the encoder can be mounted

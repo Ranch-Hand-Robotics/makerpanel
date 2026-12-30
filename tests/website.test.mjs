@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectPanels, safeUrl, panelSize } from '../docs/js/gallery-data.mjs';

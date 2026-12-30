@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Measurement Gauge
 
 [measure.scad](measure.scad) generates dimensional reference tools for

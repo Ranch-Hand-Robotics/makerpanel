@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Source contracts and analytic layout checks, not mesh certification.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

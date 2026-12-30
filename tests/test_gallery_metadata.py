@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """Exercise the actual gallery hook with isolated example directories."""
 
 import importlib.util

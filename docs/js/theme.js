@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 /* Runs before styles load to avoid flashing the wrong saved theme. */
 (() => {
   'use strict';

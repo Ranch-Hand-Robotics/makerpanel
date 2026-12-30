@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 export const dictionaryName = 'ARUCO_MIP_36h12';
 export const papers = { letter: [215.9, 279.4], a4: [210, 297] };
 const margin = 15;

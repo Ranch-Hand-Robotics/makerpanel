@@ -1,6 +1,7 @@
+// Copyright (c) 2025-2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Makerpanel Test - Various sizes of panels and hosts
-// Copyright (c) 2025 Ranch Hand Robotics, LLC. All rights reserved.
-// Licensed under MIT License: https://opensource.org/licenses/MIT
 // This test file generates different configurations of panels and mounting systems
 
 include <panel.scad>

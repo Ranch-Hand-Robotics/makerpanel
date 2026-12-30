@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Maker Panel Measurement Guage
 // This is a simple measurement guage for MakerPanel parts. It can be used to verify the dimensions of the 
 // parts before cutting or assembling them. The parameters can be adjusted to match the 

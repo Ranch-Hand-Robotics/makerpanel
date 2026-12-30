@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Joystick wiring illustration
 
 Open [controller-wiring.png](controller-wiring.png) for the complete controller

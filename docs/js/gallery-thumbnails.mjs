@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 export function thumbnailVariants(panel, manifest) {
   const value = typeof panel.thumbnail === 'string' ? panel.thumbnail : '';
   if (value && typeof panel.thumbnailDark === 'string' && panel.thumbnailDark) {

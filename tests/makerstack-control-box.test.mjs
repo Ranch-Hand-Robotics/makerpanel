@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Actual Manifold meshes plus source/API and gallery contracts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -323,7 +326,9 @@ test('Mission Panel has 2mm inner walls and 1.5mm outer walls with clear channel
 
 test('Mission Panel shared greebles preserve the shallow depth and mount access', async () => {
     const signatures = new Set();
-    for (const style of ['cyberpunk', 'spaceship', 'aircraft', 'airship', 'steampunk', 'none']) {
+    for (const style of [
+        'cyberpunk', 'spaceship', 'aircraft', 'steampunk', 'none',
+    ]) {
         const result = await renderModel('assembly',
             { greeble_style: JSON.stringify(style) }, missionEntry);
         const m = mesh(result);
@@ -342,10 +347,13 @@ test('Mission Panel shared greebles preserve the shallow depth and mount access'
         assert.ok(!m.inside([83.4, 61.175, 10]), 'driver shaft remains open');
         signatures.add(result.data.readUInt32LE(80));
     }
-    assert.equal(signatures.size, 6, 'all shared styles have distinct meshes');
-    const invalid = await renderModel('assembly', { greeble_style: '"invalid"' }, missionEntry);
-    assert.notEqual(invalid.status, 0);
-    assert.match(invalid.logs.join('\n'), /Unknown greeble style/);
+    assert.equal(signatures.size, 5, 'all shared styles have distinct meshes');
+    for (const style of ['invalid', 'airship']) {
+        const invalid = await renderModel('assembly',
+            { greeble_style: JSON.stringify(style) }, missionEntry);
+        assert.notEqual(invalid.status, 0);
+        assert.match(invalid.logs.join('\n'), /Unknown greeble style/);
+    }
 });
 
 test('API, selectors and gallery use the real support and no cloned slots', () => {
@@ -671,7 +679,7 @@ test('base greebles cover all four walls without obstructing the floor or rear p
 
 test('greeble themes render distinct relief within the existing print and rear-panel envelopes', async () => {
     const signatures = new Set();
-    for (const style of ['cyberpunk', 'spaceship', 'aircraft', 'airship', 'steampunk']) {
+    for (const style of ['cyberpunk', 'spaceship', 'aircraft', 'steampunk']) {
         const m = mesh(await render('assembly', {
             greebles: true, greeble_style: JSON.stringify(style), power_panel: true,
         }));
@@ -686,8 +694,11 @@ test('greeble themes render distinct relief within the existing print and rear-p
         for (const x of [-80, 0, 80])
             assert.ok(!m.inside([x, 75.45, 21.4]), `${style} preserves rear-panel seating`);
     }
-    assert.equal(signatures.size, 5, 'Each theme produces a different relief pattern');
-    const plain = mesh(await render('assembly', { greeble_style: '"airship"', greebles: false }));
+    assert.equal(signatures.size, 4,
+        'Each theme produces a different relief pattern');
+    const plain = mesh(await render('assembly', {
+        greeble_style: '"spaceship"', greebles: false,
+    }));
     size(plain).forEach((v, i) => near(v, [210, 150, 110][i]));
 });
 
@@ -696,7 +707,8 @@ test('None leaves smooth walls and removes the relief allowance from both tile p
     const part = { token: 'base_MxN', format: 'stl' };
     const tiles = controlBoxExportParts([part], config);
     assert.deepEqual(tiles.map(tile => tile.token), ['base_0x0']);
-    assert.deepEqual(controlBoxExportParts([part], { ...config, greeble_style: 'airship' })
+    assert.deepEqual(controlBoxExportParts([part], { ...config,
+        greeble_style: 'cyberpunk' })
         .map(tile => tile.token), ['base_0x0', 'base_1x0']);
     const tile = mesh(await render('base_0x0', { ...config, greeble_style: '"none"' }));
     size(tile).forEach((v, i) => near(v, [210, 150, 18][i]));

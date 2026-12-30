@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Resolve bridge
 
 DaVinci Resolve has no plugin API for transport or panel control — the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """Import approved gallery submissions locally, then close unchanged issues."""
 
 import argparse

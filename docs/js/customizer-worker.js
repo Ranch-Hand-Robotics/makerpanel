@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import { overrideArgs, validateOutput } from './customizer-data.mjs';
 
 // babylon_ros's default worker uses --preview. Manufacturing downloads need

@@ -1,2 +1,5 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 pyserial>=3.5
 keyboard>=0.13.5

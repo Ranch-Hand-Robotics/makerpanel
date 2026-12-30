@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Example part selectors
 
 Every panel sample uses the exact selector `part = "makerpanel"` for its

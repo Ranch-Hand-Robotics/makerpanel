@@ -2,6 +2,11 @@
 title: Customize a design
 description: Customize open MakerPanel designs and download print-ready STL and laser-cut SVG parts, rendered entirely in your browser.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 <section class="customizer-heading">
   <a class="text-link" href="gallery.html">Back to the parts bin</a>

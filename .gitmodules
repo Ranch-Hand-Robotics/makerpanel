@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 [submodule "examples/vent_panel/IsoGridScad"]
 	path = examples/vent_panel/IsoGridScad
 	url = https://github.com/Ranch-Hand-Robotics/IsoGridScad.git

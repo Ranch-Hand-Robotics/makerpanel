@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import { bounds, validOutline } from './photo-fit-geometry.mjs';
 import { planFit, scadSource } from './photo-fit-scad.mjs';
 import { overrideArgs } from './customizer-data.mjs';
