@@ -26,10 +26,13 @@ faceplate, individual straight rail, or custom HP/U bridge.
   Align the bottom edge to a rack-unit boundary. At half-U heights, the
   partial unit at the top has only the first EIA hole pair.
 - Select **Custom (HP)** (`rackWidthInches = 0`) and set `horizontalPitch`
-  for a bridge width in whole HP (1 HP = 5.08 mm, minimum 12 HP).
+  for a bridge width in whole HP (1 HP = 5.08 mm, minimum 4 HP).
   Custom bridges use MakerPanel M3 side holes inset 5.5 mm, rather than EIA
   rack holes. Below 1U there is one centered hole per side; at 1U and above
   there are four corner holes.
+- In Custom (HP) mode, set `horizontalPitch = 0` and a positive
+  `verticalUnits` for one vertical, 11 mm-wide rail of the specified U length.
+  Its two M3 end holes are inset 5.5 mm. Both dimensions cannot be zero.
 - Set `verticalUnits` for a faceplate or custom bridge in half-U steps
   (0.5U = 22.225 mm). The specified U height is the overall outside height.
 - Set `verticalUnits = 0` for one straight, 11 mm-high rail with no side
@@ -45,14 +48,15 @@ SVG output for fabrication; the 3D part is for preview and measurement.
 
 ## Bend flanges and temporary bridges
 
-Rail sets **1U and taller** include top and bottom inner flanges by default.
+Rail sets **1U and taller** include top and bottom inner flanges by default
+for standard racks and custom bridges at least 12 HP wide.
 There are no side flanges. `flangeDepth` selects **3-5 mm** (default 4 mm)
 of material extending into the existing center opening in the flat blank;
 outside dimensions, rail slots and mounting holes stay unchanged.
 Set `innerFlanges = false` to omit the flanges; breakaway bridges can remain
 enabled independently. Disable both `innerFlanges` and `breakawayTabs` for
-the original open profile. Single rails (0U) and 0.5U faceplates are unchanged
-regardless of either setting.
+the original open profile. Single rails (0U or 0HP), custom bridges below
+12 HP, and 0.5U faceplates are unchanged regardless of either setting.
 
 The bend lines have rounded **5 x 0.5 mm through-slots** separated by
 **1.5 mm uncut webs**. A **1 mm end relief** at each side frees each flange
@@ -94,3 +98,37 @@ The prototype [rail fab block](../../tools/rail_fab_block/README.md) provides
 a printed base, dowelled upper clamp and tapered forming punch for these
 inner flanges, including split tooling for 19-inch rails. Qualify it on a
 material coupon; it is not a load-rated press die.
+
+## Standard stock presets
+
+[RailPanel.json](RailPanel.json) contains only five vertical adapter rail
+presets: **2U, 3U, 4U, 5U and 6U**. Each rail is **11 mm wide** and
+**3 mm thick**, with one **3.5 mm M3 mounting hole at the top and bottom**,
+centered across the width and inset **5.5 mm** from each end for attachment
+to cross rails. Standard MakerRail slots and ribs remain between the end
+supports for panel attachment. There are no frame, flange, temporary bridge
+or HP-named presets.
+
+| Preset | Overall length | End-hole center spacing |
+| --- | --- | --- |
+| 2U | 88.9 mm | 77.9 mm |
+| 3U | 133.35 mm | 122.35 mm |
+| 4U | 177.8 mm | 166.8 mm |
+| 5U | 222.25 mm | 211.25 mm |
+| 6U | 266.7 mm | 255.7 mm |
+
+Presets select the flat cutting profile. Select `makerpanel` instead for a
+beveled 3D preview. Internally, `horizontalPitch = 0` selects the vertical
+single-rail geometry; `verticalUnits` sets its length.
+
+Open the SCAD file and choose a named parameter set in OpenSCAD's Customizer,
+or export a cutting profile from the repository root:
+
+```powershell
+$env:OPENSCADPATH = (Get-Location).Path
+openscad -o 2U.svg -p examples\rail_panel\RailPanel.json -P 2U examples\rail_panel\RailPanel.scad
+```
+
+Check the panel-hole positions against the slots and ribs, and prototype
+the selected material and fasteners before offering a load-bearing product
+for sale.

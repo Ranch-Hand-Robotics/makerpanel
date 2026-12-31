@@ -11,8 +11,8 @@ part = "makerpanel"; // [makerpanel, rail_panel_2d]
 // Filament color
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 rackWidthInches = 10; // [10:10 inch, 19:19 inch, 0:Custom (HP)]
-// Width for Custom (HP) bridges; ignored for standard racks
-horizontalPitch = 50; // [12:1:100]
+// Width for Custom (HP) bridges; 0 = vertical single rail; ignored for standard racks
+horizontalPitch = 50; // [0:1:100]
 // 0 = single straight rail; otherwise use half-U steps
 verticalUnits = 1; // [0:0.5:8]
 
@@ -35,16 +35,19 @@ bridgeNeckWidth = 0.8;
 bridgeNeckLength = 1.5;
 fabricationOverlap = 0.2;
 function is_single_rail() = verticalUnits == 0;
-function has_inner_flanges() = innerFlanges && verticalUnits >= 1;
-function has_breakaway_tabs() = breakawayTabs && verticalUnits >= 1;
+function supports_inner_fabrication() = verticalUnits >= 1
+    && (!is_custom_rack() || horizontalPitch >= 12);
+function has_inner_flanges() = innerFlanges && supports_inner_fabrication();
+function has_breakaway_tabs() = breakawayTabs && supports_inner_fabrication();
 function is_custom_rack() = rackWidthInches == 0;
+function is_vertical_rail() = is_custom_rack() && horizontalPitch == 0;
 function effective_vertical_units() = is_single_rail()
     ? RACK_RAIL_HEIGHT / U : verticalUnits;
 function rack_outer_width() = is_custom_rack()
     ? hp_to_mm(horizontalPitch) : rack_outer_width_mm(rackWidthInches);
 function rack_hole_spacing() = rack_mount_c2c_mm(rackWidthInches);
 function center_clearance() = is_custom_rack()
-    ? rack_outer_width() - 2 * RACK_RAIL_HEIGHT
+    ? max(0, rack_outer_width() - 2 * RACK_RAIL_HEIGHT)
     : rack_center_clearance_mm(rackWidthInches);
 
 module inner_fabrication_2d() {
@@ -91,9 +94,11 @@ module rail_panel_2d() {
         rackWidthInches == 10 || rackWidthInches == 19 || is_custom_rack(),
         "Rack width must be 10 inches, 19 inches, or Custom (0)."
     );
-    assert(!is_custom_rack() ||
-        (horizontalPitch >= 12 && horizontalPitch == floor(horizontalPitch)),
-        "Custom bridge width must be a whole number of HP, at least 12 HP.");
+    assert(!is_custom_rack() || (horizontalPitch == floor(horizontalPitch) &&
+        (horizontalPitch >= 4 || is_vertical_rail())),
+        "Custom width must be 0 HP (vertical rail) or a whole number of at least 4 HP.");
+    assert(!is_vertical_rail() || verticalUnits > 0,
+        "A 0 HP vertical rail needs a positive U height.");
     assert(verticalUnits >= 0 && verticalUnits * 2 == floor(verticalUnits * 2),
         "Height must be nonnegative in half-U steps.");
     assert(panelThickness > 0, "Panel thickness must be positive.");
@@ -127,7 +132,19 @@ module inner_bend_slots_2d() {
 }
 
 module rail_panel_base_2d() {
-    intersection() {
+    if (is_vertical_rail()) {
+        rotate(90)
+            intersection() {
+                makerpanel_2d(u_to_mm(verticalUnits) / HP,
+                    RACK_RAIL_HEIGHT / U);
+                rack_single_rail_2d(
+                    outer_width=u_to_mm(verticalUnits),
+                    hole_c2c=0,
+                    center_clearance=u_to_mm(verticalUnits) - 2 * RACK_RAIL_HEIGHT,
+                    rack_mounting_holes=false
+                );
+            }
+    } else intersection() {
         if (is_custom_rack())
             makerpanel_2d(horizontalPitch, effective_vertical_units());
 
@@ -151,7 +168,11 @@ module rail_panel_base_2d() {
 }
 
 module rail_panel(thickness=panelThickness) {
-    if (is_single_rail()) {
+    if (is_vertical_rail()) {
+        panel_extrude(size=[RACK_RAIL_HEIGHT, u_to_mm(verticalUnits)],
+            thickness=thickness, chamfer_start=1.2)
+            rail_panel_2d();
+    } else if (is_single_rail()) {
         panel_extrude(size=[rack_outer_width(), RACK_RAIL_HEIGHT],
             thickness=thickness, chamfer_start=1.2) {
             rail_panel_2d();

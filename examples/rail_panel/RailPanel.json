@@ -1,0 +1,10 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "2U": { "rackWidthInches": 0, "horizontalPitch": 0, "verticalUnits": 2, "panelThickness": 3, "part": "rail_panel_2d" },
+    "3U": { "rackWidthInches": 0, "horizontalPitch": 0, "verticalUnits": 3, "panelThickness": 3, "part": "rail_panel_2d" },
+    "4U": { "rackWidthInches": 0, "horizontalPitch": 0, "verticalUnits": 4, "panelThickness": 3, "part": "rail_panel_2d" },
+    "5U": { "rackWidthInches": 0, "horizontalPitch": 0, "verticalUnits": 5, "panelThickness": 3, "part": "rail_panel_2d" },
+    "6U": { "rackWidthInches": 0, "horizontalPitch": 0, "verticalUnits": 6, "panelThickness": 3, "part": "rail_panel_2d" }
+  }
+}

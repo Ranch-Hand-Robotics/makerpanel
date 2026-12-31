@@ -137,14 +137,70 @@ test('standard faceplates keep EIA holes and reject heights outside half-U steps
             assert.equal(m.inside(x, y), false);
     for (const settings of [
         { rackWidthInches: 10, verticalUnits: 0.25 },
-        { rackWidthInches: 0, horizontalPitch: 11 },
+        { rackWidthInches: 0, horizontalPitch: 3 },
         { rackWidthInches: 0, horizontalPitch: 12.5 },
+        { rackWidthInches: 0, horizontalPitch: 0, verticalUnits: 0 },
         { rackWidthInches: 0, verticalUnits: 0.25 },
         { verticalUnits: -1 }, { rackWidthInches: 12 },
     ]) {
         const result = await render(settings);
         assert.notEqual(result.status, 0);
         assert.match(result.logs.join('\n'), /ERROR: Assertion/);
+    }
+});
+
+test('stock presets export only 11 mm-wide vertical adapter rails from 2U through 6U', async () => {
+    const presets = JSON.parse(read('examples/rail_panel/RailPanel.json'));
+    assert.equal(presets.fileFormatVersion, '1');
+    assert.deepEqual(Object.keys(presets.parameterSets), ['2U', '3U', '4U', '5U', '6U']);
+    for (const u of [2, 3, 4, 5, 6]) {
+        const name = `${u}U`;
+        const settings = presets.parameterSets[name];
+        assert.deepEqual(settings, { rackWidthInches: 0,
+            horizontalPitch: 0, verticalUnits: u, panelThickness: 3,
+            part: 'rail_panel_2d' });
+        const result = await render(settings, 'svg');
+        assert.equal(result.status, 0, `${name}: ${result.logs.join('\n')}`);
+        assert.ok(!result.logs.some(line => /WARNING:|ERROR:/i.test(line)),
+            `${name}: ${result.logs.join('\n')}`);
+        const viewBox = result.data.toString().match(/viewBox="([^"]+)"/)[1]
+            .split(/\s+/).map(Number);
+        near(viewBox[2], 12);
+        near(viewBox[3], 2 * Math.ceil(u * 44.45 / 2));
+    }
+});
+
+test('vertical single rails retain U length, end holes and standard slots', async () => {
+    for (const verticalUnits of [1, 2, 3, 4, 5, 6]) {
+        const height = verticalUnits * 44.45;
+        const m = mesh(await render({ rackWidthInches: 0,
+            horizontalPitch: 0, verticalUnits }));
+        bounds(m, 11, height);
+        for (const sign of [-1, 1]) {
+            const y = sign * (height - 11)/2;
+            assert.equal(m.inside(0, y), false, 'centered M3 end hole');
+            assert.equal(m.inside(4, y), true, 'material beside end hole');
+        }
+        assert.equal(m.inside(0, 10), verticalUnits === 1,
+            '1U is solid; longer rails have a standard slot at this point');
+    }
+});
+
+test('narrow frames preserve four M3 holes and solid unslotted crossbars', async () => {
+    for (const horizontalPitch of [4, 6, 8, 9]) {
+        const width = horizontalPitch * 5.08, height = 2 * 44.45;
+        const m = mesh(await render({ rackWidthInches: 0,
+            horizontalPitch, verticalUnits: 2 }));
+        bounds(m, width, height);
+        for (const x of [-(width - 11)/2, (width - 11)/2])
+            for (const y of [-(height - 11)/2, (height - 11)/2]) {
+                assert.equal(m.inside(x, y), false, 'outer M3 hole');
+                assert.equal(m.inside(x, y + 2.5), true, 'hole wall');
+            }
+        assert.equal(m.inside(0, (height - 11)/2), true, 'solid top bar');
+        assert.equal(m.inside(0, -(height - 11)/2), true, 'solid bottom bar');
+        assert.equal(m.inside(0, 0), horizontalPitch === 4,
+            '4HP supports overlap; wider frames have an open center');
     }
 });
 
