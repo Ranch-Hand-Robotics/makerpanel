@@ -1,5 +1,10 @@
 export const dictionaryName = 'ARUCO_MIP_36h12';
-export const papers = { letter: [215.9, 279.4], a4: [210, 297] };
+export const papers = {
+  letter: [215.9, 279.4],
+  a4: [210, 297],
+  'xtool-omni-o1-mini': [121.92, 330.2],
+  'xtool-omni-o1-large': [330.2, 419.1],
+};
 const margin = 15;
 const guard = 34;
 const tagSize = 24;
@@ -39,7 +44,9 @@ function boardForLayout(paper, { orientation, pageWidth, pageHeight, tileWidth, 
   const markers = [];
   const tiles = [];
   // Change the ID window with the paper and grid; the geometric check also rejects mixed layouts.
-  const firstId = ((orientation === 'landscape' ? 32 : 0) + (paper === 'a4' ? 16 : 0) + (cols - 1) * 4 + rows - 1) * 7;
+  const paperIndex = Object.keys(papers).indexOf(paper);
+  const firstId = (Math.floor(paperIndex / 2) * 64 + (orientation === 'landscape' ? 32 : 0) +
+    (paperIndex % 2) * 16 + (cols - 1) * 4 + rows - 1) * 7;
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const tile = { row, col, markers: [] };

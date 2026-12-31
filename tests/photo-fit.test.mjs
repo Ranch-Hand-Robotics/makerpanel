@@ -56,6 +56,20 @@ test('calibration fits a tiled target and rejects missing corners and severely s
   assert.throws(() => calibrate(board, tags), /Marker check failed/);
 });
 
+test('xTool Omni O1 plates retain their exact inch dimensions and support fitting and tiling', () => {
+  const mini = makeBoard('xtool-omni-o1-mini', 150, 20);
+  assert.deepEqual([mini.pageWidth, mini.pageHeight, mini.cols, mini.rows], [330.2, 121.92, 1, 2]);
+  const large = makeBoard('xtool-omni-o1-large', 250, 200);
+  assert.deepEqual([large.pageWidth, large.pageHeight, large.cols, large.rows], [419.1, 330.2, 1, 1]);
+  for (const board of [mini, large]) {
+    assert.ok(board.scan.width >= 150 && board.scan.height >= 20);
+    for (const { x, y } of board.tiles.flatMap(tile => tile.markers)) {
+      assert.ok(x >= 15 && x <= board.pageWidth - 15);
+      assert.ok(y >= 15 && y <= board.pageHeight - 15);
+    }
+  }
+});
+
 test('overhead single-sheet photos warn above 1.2 mm, allow up to 5 mm and reject worse geometry', () => {
   const board = makeBoard('letter', 150, 60);
   const detections = shift => board.markers.map(({ id, x, y }, index) => ({
@@ -86,7 +100,9 @@ test('markers identify every paper, orientation and grid without print settings,
       for (let cols = 1; cols <= 4; cols++) {
         for (let rows = 1; rows <= 4; rows++) {
           // Fill this layout to ensure printing chooses its intended orientation.
-          const board = makeBoard(paper, cols*(width-30)-79, rows*(height-30)-79);
+          const objectWidth = cols*(width-30)-79, objectHeight = rows*(height-30)-79;
+          if (objectWidth < 20 || objectHeight < 20) continue;
+          const board = makeBoard(paper, objectWidth, objectHeight);
           const corners = [...new Map(board.markers.filter(marker => marker.corner).map(marker => [marker.corner, marker])).values()];
           const six = [...corners, ...board.markers.filter(marker => !corners.includes(marker)).slice(0, 2)];
           for (const visible of [board.markers, six]) {

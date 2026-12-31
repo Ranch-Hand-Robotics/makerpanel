@@ -22,7 +22,7 @@ description: Print a calibration target, trace a photo to SVG, and customize you
     <fieldset id="photo-target">
       <legend>Approximate object size</legend>
       <div class="photo-fit-fields">
-        <label>Paper <select id="photo-paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+        <label>Paper or plate <select id="photo-paper"><option value="letter">US Letter</option><option value="a4">A4</option><option value="xtool-omni-o1-mini">xTool Omni O1 Mini Plate (13" x 4.8")</option><option value="xtool-omni-o1-large">xTool Omni O1 Large Plate (13" x 16.5")</option></select></label>
         <label>Approximate width (mm) <input id="photo-width" type="number" min="20" step="any" value="150"></label>
         <label>Approximate height (mm) <input id="photo-height" type="number" min="20" step="any" value="60"></label>
       </div>
@@ -39,6 +39,12 @@ description: Print a calibration target, trace a photo to SVG, and customize you
   <fieldset>
     <legend>1. Print a calibration target</legend>
     <p id="photo-target-summary"></p>
+    <p>Print Calibration Target downloads an SVG with explicit white and black areas. Download Sparse SVG fills only the black areas, leaving the rest transparent; use it on a white surface. Tiled targets download as a ZIP containing one SVG per sheet. Keep the SVG at its original millimeter size.</p>
+    <div class="photo-fit-actions">
+      <button id="photo-download-target" class="button button-dark" type="button" disabled>Download SVG</button>
+      <button id="photo-download-sparse" class="button button-dark" type="button" disabled>Download Sparse SVG</button>
+    </div>
+    <p id="photo-download-status" role="status"></p>
     <button id="photo-print" class="button button-dark" type="button" disabled>Print or save target PDF</button>
     <details>
       <summary>Printing and joining sheets</summary>
@@ -107,4 +113,5 @@ description: Print a calibration target, trace a photo to SVG, and customize you
 </div>
 <script src="generated/photo-fit/cv.js"></script>
 <script src="generated/photo-fit/aruco.js"></script>
+<script src="generated/customizer/jszip.js"></script>
 <script type="module" src="js/photo-fit.js"></script>

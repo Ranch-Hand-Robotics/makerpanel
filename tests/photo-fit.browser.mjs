@@ -132,6 +132,84 @@ test('photo-fit stage actions match in size and styling while retaining disabled
   }
 });
 
+test('calibration SVG downloads preserve plate dimensions, black-only holes and tiled sheets', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  const download = async (selector, extension) => {
+    const pending = page.waitForEvent('download');
+    await page.locator(selector).click();
+    const file = await pending;
+    assert.ok(file.suggestedFilename().endsWith(extension));
+    return readFile(await file.path());
+  };
+  const standard = await download('#photo-open-target', '.svg');
+  const sparse = await download('#photo-download-sparse', '.svg');
+  const inspect = async bytes => page.evaluate(source => {
+    const document = new DOMParser().parseFromString(source, 'image/svg+xml');
+    return {
+      errors: document.querySelectorAll('parsererror').length,
+      width: document.documentElement.getAttribute('width'),
+      height: document.documentElement.getAttribute('height'),
+      fills: [...document.querySelectorAll('[fill]')].map(node => node.getAttribute('fill')),
+      strokes: [...document.querySelectorAll('[stroke]')].map(node => node.getAttribute('stroke')),
+      paths: document.querySelectorAll('path[fill-rule="evenodd"]').length,
+    };
+  }, bytes.toString());
+  const full = await inspect(standard), black = await inspect(sparse);
+  assert.equal(full.errors, 0);
+  assert.equal(black.errors, 0);
+  assert.deepEqual([full.width, full.height], ['279.4mm', '215.9mm']);
+  assert.ok(full.fills.includes('#fff') && full.fills.includes('black') && full.fills.includes('white'));
+  assert.ok(black.fills.every(fill => fill === '#000'));
+  assert.ok(black.strokes.every(stroke => stroke === '#000'));
+  assert.equal(black.paths, 8);
+  const raster = bytes => sharp(bytes, { density: 144 }).flatten({ background: 'white' }).raw().toBuffer();
+  assert.deepEqual(await raster(sparse), await raster(standard),
+    'Removing white fills must leave identical black pixels, including every marker hole');
+  const { data, info } = await sharp(sparse).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(data[3], 0, 'Sparse SVG background must be transparent');
+  let transparent = 0, opaque = 0;
+  for (let i = 3; i < data.length; i += info.channels) {
+    if (data[i] === 0) transparent++;
+    if (data[i] === 255) opaque++;
+  }
+  assert.ok(transparent > opaque && opaque > 0);
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-paper').selectOption({ label: 'xTool Omni O1 Large Plate (13" x 16.5")' });
+  await page.locator('#photo-width').fill('250');
+  await page.locator('#photo-height').fill('200');
+  const large = await inspect(await download('#photo-open-target', '.svg'));
+  assert.deepEqual([large.width, large.height], ['419.1mm', '330.2mm']);
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-paper').selectOption({ label: 'xTool Omni O1 Mini Plate (13" x 4.8")' });
+  await page.locator('#photo-width').fill('150');
+  await page.locator('#photo-height').fill('60');
+  for (const [selector, sparse] of [['#photo-open-target', false], ['#photo-download-sparse', true]]) {
+    const zip = await JSZip.loadAsync(await download(selector, '.zip'));
+    const sheets = Object.values(zip.files).filter(file => !file.dir);
+    assert.equal(sheets.length, 2);
+    for (const sheet of sheets) {
+      const svg = await inspect(await sheet.async('nodebuffer'));
+      assert.equal(svg.errors, 0);
+      assert.deepEqual([svg.width, svg.height], ['330.2mm', '121.92mm']);
+      if (sparse) assert.ok(svg.fills.every(fill => fill === '#000'));
+    }
+  }
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-width').fill('0');
+  await page.locator('#photo-open-target').click();
+  assert.equal(await page.locator('#photo-download-target').isDisabled(), true);
+  assert.equal(await page.locator('#photo-download-sparse').isDisabled(), true);
+  assert.match(await page.locator('#photo-download-status').textContent(), /Could not download.*valid object size/);
+  assert.deepEqual(errors, []);
+});
+
 test('photo-fit edits points, simplifies outlines and excludes attached shadows', { timeout: 60000 }, async t => {
   const origin = await serveSite(t);
   const browser = await chromium.launch();
