@@ -303,7 +303,7 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
                 'Antenna', 'grid_plate', 'iris_keyboard', 'joystick',
                 'lilygo_screen_4_7_s3', 'lilygo_t-encoder-pro',
                 'articulated_monitor_panel', 'fixed_monitor_panel',
-                'generic_keyboard_panel', 'mouse_panel', 'mount_panel',
+                'generic_keyboard_panel', 'blank_panel', 'mount_panel',
                 'prime79_panel', 'rail_panel',
                 'power_panel',
                 'streamdeck_panel', 'stud_compatible_panel',
@@ -322,6 +322,14 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
                              ['assembly', 'makerpanel', 'vesa_panel',
                               'brace', 'brace_2d'])
             self.assertNotIn('monitor_panel', entries)
+            blank = entries['blank_panel']
+            self.assertEqual(blank['title'], 'Blank Panel')
+            self.assertEqual(blank['category'], 'Other')
+            self.assertEqual(blank['scadFile'],
+                             'examples/blank_panel/blank_panel.scad')
+            self.assertEqual(blank['scadParts'],
+                             ['makerpanel', 'panel_2d', 'assembly'])
+            self.assertNotIn('mouse_panel', entries)
             fixed = entries['fixed_monitor_panel']
             self.assertEqual(fixed['title'], 'Fixed Monitor Panel')
             self.assertEqual(fixed['category'], 'Monitor')
@@ -375,8 +383,8 @@ class BuiltInCatalogPartsTests(unittest.TestCase):
 
 
 class BuiltInPanelDefaultsTests(unittest.TestCase):
-    def test_mouse_and_vent_heights_follow_scad(self):
-        for slug in ('mouse_panel', 'vent_panel'):
+    def test_blank_and_vent_heights_follow_scad(self):
+        for slug in ('blank_panel', 'vent_panel'):
             with self.subTest(slug=slug):
                 override = hooks.EXAMPLE_OVERRIDES[slug]
                 self.assertNotIn('verticalUnits', override)

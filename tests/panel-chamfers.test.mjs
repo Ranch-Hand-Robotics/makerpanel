@@ -19,7 +19,7 @@ const direct = [
     'lilygo_screen_4_7_s3/lilygo_screen.scad',
     'lilygo_t-encoder-pro/design/lilygo_t-encoder-pro.scad',
     'articulated_monitor_panel/monitor.scad',
-    'mouse_panel/MousePadPanel.scad',
+    'blank_panel/blank_panel.scad',
     'prime79_panel/prime97_panel.scad',
     'streamdeck_panel/streamdeck_panel.scad',
 ];

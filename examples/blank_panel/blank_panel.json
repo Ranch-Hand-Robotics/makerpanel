@@ -1,0 +1,25 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "1Ux9HP": {
+      "part": "makerpanel",
+      "verticalUnits": 1,
+      "horizontalPitch": 9
+    },
+    "2Ux18HP": {
+      "part": "makerpanel",
+      "verticalUnits": 2,
+      "horizontalPitch": 18
+    },
+    "3Ux27HP": {
+      "part": "makerpanel",
+      "verticalUnits": 3,
+      "horizontalPitch": 27
+    },
+    "4Ux36HP": {
+      "part": "makerpanel",
+      "verticalUnits": 4,
+      "horizontalPitch": 36
+    }
+  }
+}
