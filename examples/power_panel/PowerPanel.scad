@@ -1,10 +1,13 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // PowerPanel
 // Adapted from rear-interface connector geometry; source credited in README.md.
-// SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // See README.md for attribution, changes, and fabrication notes.
 
 include <makerpanel/common.scad>
 include <makerpanel/panel.scad>
+use <makerpanel/rear_panel.scad>
 
 /* [Part Selection] */
 part = "assembly"; // [assembly, makerpanel, panel_2d, outer, inner]
@@ -19,12 +22,16 @@ panelThickness = 3; // [1:0.5:6] Panel thickness in millimeters
 
 /* [Connector] */
 // Connector type
-type = "Neutrik powerCON"; // [Neutrik powerCON, AC Computer Power cable, Anderson Powerpole, Antenna]
+type = "Neutrik powerCON"; // [Neutrik powerCON, AC Computer Power cable, Anderson Powerpole, Antenna, Rear Maker Rail]
 
 /* [Antenna] */
 antennaCount = 4; // [0:1:16]
 antennaHoleDiameter = 8; // [4:0.5:20] Finished passthrough diameter in millimeters
 antennaSpacing = 20; // [10:1:40] Hole-center spacing in millimeters
+antennaPowercon = false;
+antennaPowerconRight = true;
+antennaPowerconGap = 10; // [1:1:30]
+antennaInsideDiameter = 8; // [4:0.5:30]
 
 /* [Hidden] */
 module hidden() {}
@@ -57,26 +64,17 @@ powerpoleKeyTaper = 0.5; // [0:0.1:1]
 
 /* [Cyberdeck Rear Panel] */
 // Snapshot of cyberdeck.scad's configured bay 0; independent of HP/U sizing.
-rearPanelWidth = 150.4;
+rearPanelWidth = 160;
 rearPanelHeight = 30;
 rearPanelThickness = 2;
 rearPanelBossDepth = 13;
 rearPanelFitClearance = 0.2;
+rearPanelBorder = 2;
+rearPanelScrewDiameter = 2.75;
+rearPanelScrewHeadDiameter = 5.25;
+rearPanelScrewMargin = 3;
 
 epsilon = 0.01;
-rear_panel_bounds = [-rearPanelHeight/2 + 2, rearPanelHeight/2 - 1.5];
-rear_panel_screw_inset = 8;
-rear_panel_mount_d = 2.75;
-rear_panel_opening = [
-    rearPanelWidth - 2*(rear_panel_screw_inset + 5.25/2 + 3),
-    rearPanelHeight - 4
-];
-rear_panel_boss_bounds = [
-    [-rear_panel_opening[0]/2 + rearPanelFitClearance,
-        max(rear_panel_bounds[0], -rear_panel_opening[1]/2 + rearPanelFitClearance)],
-    [rear_panel_opening[0]/2 - rearPanelFitClearance,
-        min(rear_panel_bounds[1], rear_panel_opening[1]/2 - rearPanelFitClearance)]
-];
 
 module power_panel_rounded_rect_2d(w, h, r) {
     rr = min(max(0, r), min(w, h) / 2);
@@ -210,107 +208,36 @@ module power_panel(thickness=panelThickness) {
     }
 }
 
-module power_panel_rear_cutouts_2d() {
-    if (type == "Neutrik powerCON") {
-        for (connector_x = [-powerconPairSpacing/2, powerconPairSpacing/2])
-            translate([connector_x, 0]) {
-                circle(d=powerconBodyDiameter + connectorClearance, $fn=48);
-                for (sx = [-1, 1], sy = [-1, 1])
-                    translate([sx*powerconMountSpacingX/2, sy*powerconMountSpacingY/2])
-                        circle(d=connectorMountHoleDiameter + connectorClearance, $fn=24);
-            }
-    } else {
-        power_panel_cutouts_2d();
-    }
-}
-
 module power_panel_rear_2d() {
-    required = type == "Neutrik powerCON"
-        ? [powerconPairSpacing +
-                max(powerconBodyDiameter, powerconMountSpacingX + connectorMountHoleDiameter)
-                + connectorClearance,
-            max(powerconBodyDiameter, powerconMountSpacingY + connectorMountHoleDiameter)
-                + connectorClearance]
-        : type == "AC Computer Power cable"
-            ? [max(iecC14CutoutWidth, iecC14MountSpacing + connectorMountHoleDiameter)
-                    + connectorClearance,
-                max(iecC14CutoutHeight, connectorMountHoleDiameter) + connectorClearance]
-            : type == "Antenna"
-                ? power_panel_antenna_size()
-                : [powerpolePairWidth + 2*powerpoleFitClearance + powerpoleKeyDepth,
-                    powerpolePairHeight + 2*powerpoleFitClearance];
-    assert(required[0] <= rear_panel_opening[0] &&
-        required[1] <= rear_panel_opening[1] &&
-        required[1]/2 <= min(-rear_panel_bounds[0], rear_panel_bounds[1]),
-        "Selected connector exceeds the cyberdeck rear-panel passthrough.");
-    assert(rearPanelThickness > 0 && rearPanelBossDepth > 0 &&
-        rearPanelFitClearance >= 0 &&
-        rear_panel_boss_bounds[1][0] > rear_panel_boss_bounds[0][0] &&
-        rear_panel_boss_bounds[1][1] > rear_panel_boss_bounds[0][1] &&
-        rear_panel_screw_inset > rear_panel_mount_d/2,
-        "Rear-panel dimensions leave no usable flange or insert boss.");
-    difference() {
-        translate([0, (rear_panel_bounds[0] + rear_panel_bounds[1])/2])
-            square([rearPanelWidth, rear_panel_bounds[1] - rear_panel_bounds[0]],
-                center=true);
-        for (side = [-1, 1])
-            translate([side*(rearPanelWidth/2 - rear_panel_screw_inset), 0])
-                circle(d=rear_panel_mount_d, $fn=32);
-        power_panel_rear_cutouts_2d();
-    }
+    power_panel_rear(flat=true);
 }
 
-// Exact no-shelf channel section from cyberdeck.scad: 11 x 7 mm,
-// 5 mm rounded shoulders, 35-degree roof, limited to 7.15 mm depth.
-module power_panel_rear_channel() {
-    w = 11/2;
-    angle = 35;
-    slope = tan(angle);
-    factor = 1/cos(angle) - slope;
-    depth = min(7 + (w - 5)*slope + 5*(1/cos(angle) - 1), 7.15);
-    r = min(5, max(0, (depth - w*slope)/factor));
-    roof = rearPanelHeight/2 - depth;
-    shoulder = roof + w*slope + r*factor;
-    arc = 90 - angle;
-    segments = ceil(arc*8/90);
-    profile = concat(
-        [[-w, rearPanelHeight/2], [w, rearPanelHeight/2]],
-        [for (i = [0:1:segments])
-            [w - r + r*cos(-min(arc, i*90/8)),
-                shoulder + r*sin(-min(arc, i*90/8))]],
-        [[0, roof]],
-        [for (i = [0:1:segments])
-            [-w + r + r*cos(-min(arc, (segments-i)*90/8) - 180),
-                shoulder + r*sin(-min(arc, (segments-i)*90/8))]]
+module power_panel_rear(inside=false, flat=false) {
+    power_panel_rear_geometry(
+        inside=inside, flat=flat,
+        width=rearPanelWidth, height=rearPanelHeight,
+        thickness=rearPanelThickness, boss_depth=rearPanelBossDepth,
+        fit=rearPanelFitClearance, border=rearPanelBorder,
+        screw_d=rearPanelScrewDiameter,
+        screw_head_d=rearPanelScrewHeadDiameter,
+        screw_margin=rearPanelScrewMargin, interface=type,
+        clearance=connectorClearance, mount_d=connectorMountHoleDiameter,
+        powercon_d=powerconBodyDiameter,
+        powercon_x=powerconMountSpacingX, powercon_y=powerconMountSpacingY,
+        powercon_count=2, powercon_spacing=powerconPairSpacing,
+        iec_w=iecC14CutoutWidth, iec_h=iecC14CutoutHeight,
+        iec_spacing=iecC14MountSpacing,
+        powerpole_w=powerpolePairWidth, powerpole_h=powerpolePairHeight,
+        powerpole_fit=powerpoleFitClearance,
+        key_depth=powerpoleKeyDepth, key_height=powerpoleKeyHeight,
+        key_taper=powerpoleKeyTaper,
+        antenna_count=antennaCount, antenna_spacing=antennaSpacing,
+        antenna_d=antennaHoleDiameter, antenna_powercon=antennaPowercon,
+        antenna_right=antennaPowerconRight, antenna_gap=antennaPowerconGap,
+        antenna_inside_d=antennaInsideDiameter,
+        rail_slot_width=T_SLOT_WIDTH, rail_slot_height=T_SLOT_HEIGHT,
+        rail_support=RACK_SUPPORT_WIDTH, rail_radius=T_SLOT_CORNER_RADIUS
     );
-    translate([0, 0, rearPanelThickness + rearPanelBossDepth/2])
-        rotate([-90, 0, 0])
-            rotate([90, 0, 90])
-                linear_extrude(height=rearPanelWidth + 2*epsilon, center=true)
-                    polygon(profile);
-}
-
-module power_panel_rear(inside=false) {
-    if (inside) {
-        difference() {
-            union() {
-                linear_extrude(height=rearPanelThickness)
-                    power_panel_rear_2d();
-                translate([0, 0, rearPanelThickness - epsilon])
-                    linear_extrude(height=rearPanelBossDepth + epsilon)
-                        intersection() {
-                            translate((rear_panel_boss_bounds[0] + rear_panel_boss_bounds[1])/2)
-                                square(rear_panel_boss_bounds[1] - rear_panel_boss_bounds[0],
-                                    center=true);
-                            power_panel_rear_2d();
-                        }
-            }
-            power_panel_rear_channel();
-        }
-    } else {
-        linear_extrude(height=rearPanelThickness)
-            power_panel_rear_2d();
-    }
 }
 
 module power_panel_assembly() {
@@ -323,7 +250,10 @@ module power_panel_assembly() {
 
 assert(style == "makerpanel" || style == "cyberdeck", "Unknown power panel style.");
 assert(type == "Neutrik powerCON" || type == "AC Computer Power cable" ||
-    type == "Anderson Powerpole" || type == "Antenna", "Unknown power connector type.");
+    type == "Anderson Powerpole" || type == "Antenna" ||
+    type == "Rear Maker Rail", "Unknown power connector type.");
+assert(type != "Rear Maker Rail" || style == "cyberdeck",
+    "Rear Maker Rail requires the cyberdeck style.");
 assert(part == "makerpanel" || part == "panel_2d" || part == "outer" ||
     part == "inner" || part == "assembly", "Unknown power panel part.");
 

@@ -2,6 +2,11 @@
 title: Explore panels
 description: Find your next starting point. Browse community MakerPanel designs and commercial panels for keyboards, controls, displays, and more.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 <section class="gallery-header" aria-labelledby="gallery-title">
   <div>

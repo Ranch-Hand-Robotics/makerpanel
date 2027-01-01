@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Source contracts only: no OpenSCAD executable or generated SCAD required.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -32,9 +35,8 @@ const samples = [
         ['assembly', 'bottom'], 'fixed_monitor_panel', 'fixed_monitor_assembly'],
     ['generic_keyboard_panel/generic_keyboard_panel.scad', 'assembly',
         ['assembly', 'bottom'], 'generic_keyboard_panel', 'generic_keyboard_assembly'],
-    ['mouse_panel/MousePadPanel.scad', 'makerpanel',
-        ['mousepad_panel_laser', 'assembly'],
-        'mousepad_panel', 'mousepad_assembly'],
+    ['blank_panel/blank_panel.scad', 'makerpanel',
+        ['panel_2d', 'assembly'], 'blank_panel', 'blank_panel_assembly'],
     ['mount_panel/mount_panel.scad', 'makerpanel', ['panel_2d'],
         'mount_panel', null],
     ['power_panel/PowerPanel.scad', 'assembly', ['panel_2d', 'outer', 'inner', 'assembly'],

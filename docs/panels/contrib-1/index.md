@@ -1,6 +1,11 @@
 ---
 title: "Rii 518BT Keyboard"
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 <h1>Rii 518BT Keyboard</h1>
 

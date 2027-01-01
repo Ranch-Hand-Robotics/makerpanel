@@ -15,6 +15,11 @@ otherItemsNeeded:
     url: https://link.amazon/B06CMNqVg
     notes: For the panel's 3.5 mm rail bores, not the trackball module's 2.2 mm holes. Order one per rail mounting hole; verify length and head fit.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Trackball MakerPanel
 

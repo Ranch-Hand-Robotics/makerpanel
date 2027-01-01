@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Maker Panel KiCad Templates
 
 This directory contains KiCad 8.0+ compatible PCB templates for the [Maker Panel](https://github.com/Ranch-Hand-Robotics/makerpanel) specification.

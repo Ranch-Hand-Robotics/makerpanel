@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import path from 'node:path';
 
 export function containedPath(root, relative) {

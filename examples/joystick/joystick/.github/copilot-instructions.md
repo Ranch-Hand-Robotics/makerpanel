@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # MakerPanel Joystick Firmware (RP2350) — Copilot Instructions
 
 ## Project summary

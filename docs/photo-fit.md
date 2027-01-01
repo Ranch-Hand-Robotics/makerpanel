@@ -2,6 +2,11 @@
 title: Photo to panel
 description: Print a calibration target, trace a photo to SVG, and customize your MakerPanel in OpenSCAD.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 <div class="photo-fit">
   <a class="text-link" href="create-panel.html">Back to Start building</a>

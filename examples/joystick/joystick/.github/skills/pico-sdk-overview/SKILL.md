@@ -5,6 +5,11 @@ argument-hint: 'What part of the Pico SDK do you want to understand?'
 user-invocable: true
 disable-model-invocation: false
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Pico SDK Overview
 

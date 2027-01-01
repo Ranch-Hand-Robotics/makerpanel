@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Single wall-bearing MakerStack tier with a flat bottom mounting plane.
 // Low-voltage prototype; not a load-rated mount or sealed enclosure.
 include <makerpanel/common.scad>
@@ -15,7 +18,7 @@ verticalUnits = 3; // [1:1:6] Length in U (panel span)
 /* [Appearance] */
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 greebles = true;
-greeble_style = "cyberpunk"; // [cyberpunk:Cyberpunk, spaceship:Spaceship, aircraft:Aircraft, airship:Airship, steampunk:Steampunk, none:None]
+greeble_style = "cyberpunk"; // [cyberpunk, spaceship, aircraft, steampunk, none]
 
 /* [Hidden] */
 $fn = 48;

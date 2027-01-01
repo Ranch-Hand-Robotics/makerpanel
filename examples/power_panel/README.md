@@ -28,6 +28,11 @@ otherItemsNeeded:
     url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Power Panel
 
@@ -36,12 +41,18 @@ as a flat MakerPanel.
 It follows the [vent panel](../vent_panel/README.md) example structure and
 uses the shared MakerPanel outline and mounting holes by default.
 The `cyberdeck` style includes a rear-panel outer skin and inner insert.
-It does not include the deck frame or a rear MakerRail interface.
+It does not include the deck frame. `Rear Maker Rail` provides the removable
+rail skin and insert for a cyberdeck host.
+
+Both PowerPanel and the deck use
+[makerpanel/rear_panel.scad](../../makerpanel/rear_panel.scad) for the flange,
+mounting datums, fitted boss, channel clearance, and connector geometry.
+Hosts can `use` this library without importing example customizer defaults.
 
 ## Customization
 
 - Set `type` to `Neutrik powerCON`, `AC Computer Power cable` (IEC C14),
-  `Anderson Powerpole`, or `Antenna`.
+  `Anderson Powerpole`, `Antenna`, or `Rear Maker Rail` (cyberdeck style).
 - The Antenna option provides a centered horizontal row in either style.
   Set `antennaCount` (0-16, default 4), `antennaHoleDiameter` (default 8 mm),
   and `antennaSpacing` (default 20 mm center-to-center). A count of 0 leaves
@@ -70,11 +81,11 @@ It does not include the deck frame or a rear MakerRail interface.
   per connector; the MakerPanel uses diagonal two-hole patterns.
   The pair is an intentional change from the source deck's single connector.
 - Cyberdeck dimensions are independent of HP/U and `panelThickness`.
-  The snapshot matches the source's default eligible bay 0: **150.4 mm** wide,
+  The default matches the deck's 35 HP rear interface: **160 mm** wide,
   **30 mm** nominal frame height, trimmed to Y = **-13 to +13.5 mm**.
   `rearPanelThickness` defaults to **2 mm**, and `rearPanelBossDepth` to
   **13 mm**, giving a **15 mm** inner insert and **17 mm** assembled stack.
-  The two **2.75 mm** mounting holes are at X = **+/-67.2 mm**, Y = 0.
+  The two **2.75 mm** mounting holes are at X = **+/-72 mm**, Y = 0.
   `rearPanelFitClearance` is **0.2 mm** per frame-facing boss edge.
   These dimensions are a snapshot, not a live link to later deck changes.
 
@@ -116,9 +127,8 @@ on the OpenSCAD library path.
 The [MakerStack Control Box rear interface](../makerstack_control_box/README.md#cyberdeck-rear-panel-option)
 instead uses the cyberdeck's universal two-skin rear-panel geometry.
 The `makerpanel` style is **not interchangeable** with those rear plates.
-The cyberdeck snapshot uses the source deck's **150.4 mm** plate width, not
-the control box's **160 mm** rear interface; adjust `rearPanelWidth` to match
-the host before exporting a control-box insert.
+The default uses the **160 mm** rear interface; adjust `rearPanelWidth` and
+the other `rearPanel*` dimensions to match the configured host before export.
 
 ## Fabrication notes
 
@@ -137,7 +147,7 @@ retention; assess retention and electrical safety for the intended use.
 
 ## License
 
-This design is licensed under the
-[CC BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-It is provided as-is, without warranties. The shared MakerPanel library
-retains its own license.
+This design is licensed under the [MIT License](../../LICENSE), as is the
+shared MakerPanel library. Retain the copyright and license notices when
+sharing copies or substantial portions. It is provided as-is, without
+warranties.

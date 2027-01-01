@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Rear-loaded monitor held by a front lip and removable rear clips or rim.
 // +Y is the monitor top; cable positions are measured downward from that edge.
 // Prototype: measure the bezel, PCB, connectors, and hardware before printing.

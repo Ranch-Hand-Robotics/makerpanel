@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // MakerStack: stackable MakerRail host prototype. Units: mm.
 // Documentation: ../docs/makerstack.md
 // Top-down joints are a fit-test concept, NOT a load-rated connector.

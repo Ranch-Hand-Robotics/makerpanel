@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Source-derived analytic checks; rendered geometry is validated separately.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

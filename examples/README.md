@@ -1,12 +1,17 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # Example part selectors
 
 Every panel sample uses the exact selector `part = "makerpanel"` for its
 3D mounting/measuring base, without attached preview components or separate
 fabrication parts. Existing assembly defaults remain `assembly`; standalone
-base defaults are `makerpanel`. Geometry module names have not been renamed:
-the shared library already defines `makerpanel()`.
+base defaults are `makerpanel`. Each example uses its own geometry module;
+the shared library defines `makerpanel()`.
 
-| Sample | Default | Other Customizer outputs (unchanged) |
+| Sample | Default | Other Customizer outputs |
 | --- | --- | --- |
 | [Antenna](Antenna/antenna.scad) | `assembly` | `assembly`, `panel_2d` |
 | [Grid plate](grid_plate/GridPlate.scad) | `makerpanel` | `panel_2d` |
@@ -19,7 +24,7 @@ the shared library already defines `makerpanel()`.
 | [Articulated monitor](articulated_monitor_panel/monitor.scad) | `assembly` | `assembly`, `vesa_panel`, `brace`, `brace_2d` |
 | [Fixed monitor](fixed_monitor_panel/fixed_monitor_panel.scad) | `assembly` | `assembly`, `bottom` |
 | [Generic keyboard](generic_keyboard_panel/generic_keyboard_panel.scad) | `assembly` | `assembly`, `bottom` |
-| [Mouse pad](mouse_panel/MousePadPanel.scad) | `makerpanel` | `mousepad_panel_laser`, `assembly` |
+| [Blank panel](blank_panel/blank_panel.scad) | `makerpanel` | `panel_2d`, `assembly` |
 | [Mount panel](mount_panel/mount_panel.scad) | `makerpanel` | `panel_2d` |
 | [Power](power_panel/PowerPanel.scad) | `makerpanel` | `panel_2d` |
 | [Prime79](prime79_panel/prime97_panel.scad) | `assembly` | `assembly`, `prime79_keyboard_laser` |
@@ -32,8 +37,8 @@ the shared library already defines `makerpanel()`.
 
 The monitor also retains its scripted pose, hardware, and pad outputs listed
 in its [README](articulated_monitor_panel/README.md#exports-and-validation). All existing
-2D selector names remain unchanged. Former 3D base selector names are not
-aliases; use `makerpanel` when scripting these samples.
+2D selector names are listed in the table above. Former 3D base selector
+names are not aliases; use `makerpanel` when scripting these samples.
 
 ## Filament colors
 

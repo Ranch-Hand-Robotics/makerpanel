@@ -10,6 +10,11 @@ verticalUnits: 3
 manufacturingNote: >-
   Single-piece print; qualify rail fit and fasteners. Low-voltage, unrated use only.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Mission Panel
 
@@ -38,7 +43,7 @@ and [MakerPanel specification](../../docs/specification.md).
 | `part` | `assembly` | Upright preview or bare model export |
 | `filament_color` | Dark Green | Preview color, not material selection |
 | `greebles` | true | Decorative relief on all four faces |
-| `greeble_style` | Cyberpunk | Cyberpunk, Spaceship, Aircraft, Airship, Steampunk or None |
+| `greeble_style` | Cyberpunk | Cyberpunk, Spaceship, Aircraft, Steampunk or None |
 
 Use whole units, at least 24HP and 1U. Tier depth is **14 mm**, independent
 of panel height; there is no 1U column extension or layer-count control.

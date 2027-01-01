@@ -10,6 +10,11 @@ verticalUnits: 3
 manufacturingNote: >-
   For Low-voltage, unrated use only.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # MakerStack Control Box
 
@@ -83,7 +88,7 @@ access to lower tier fasteners; assemble and service from the top down.
 | `layers` | 3 | Depth in layers, including the base; each added layer is 44.45 mm |
 | `part` | `assembly` | Preview or manufacturing output listed below |
 | `greebles` | true | Show or hide decorative relief on all four walls, including the base |
-| `greeble_style` | Cyberpunk | Choose Cyberpunk, Spaceship, Aircraft, Airship, Steampunk, or None for smooth walls |
+| `greeble_style` | Cyberpunk | Cyberpunk, Spaceship, Aircraft, Steampunk or None |
 | `mounting` | `none` | `none`, `tabs` or `keyslots`, on the bottom/base only |
 | `sbc` | `none` | Internal floor screw patterns: `none`, `nano`, `pi`, `latte`, `all` |
 | `power_panel` | false | Replace the base rear rail with the cyberdeck universal rear-panel interface |
@@ -98,9 +103,13 @@ fit adjustments, but are not required for normal preview or ZIP downloads.
 
 **Cyberpunk** keeps the original clipped armor, diagonal louvers and circuit
 traces. **Spaceship** adds angular hull panels with recessed cooling slots.
-**Aircraft** uses swept stiffeners and rivet rows. **Airship** adds a rounded
-envelope with recessed transverse ribs. **Steampunk** uses linked cog covers
+**Aircraft** uses swept stiffeners and rivet rows. **Steampunk** uses cog covers
 with recessed hubs.
+
+On larger faces (at least 96 x 44 mm of usable decoration area), Spaceship
+uses a hexagonal grid and Steampunk uses meshing gears and banded pipes.
+Smaller faces
+retain the compact designs.
 
 Patterns scale to the base and tier faces. Relief stays within **1.2 mm** of
 the walls; slots and recesses are decorative, not ventilation holes.

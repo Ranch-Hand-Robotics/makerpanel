@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Hook-rack monitor. +Y = rear, -Y = front, +Z = up.
 // Prototype, not load-rated. Unload, lift rearward, then reseat both bolts.
 include <makerpanel/common.scad>

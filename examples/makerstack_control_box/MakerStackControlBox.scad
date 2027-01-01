@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Open-top low-voltage box; prototype joints, not a rated enclosure.
 // HP/U size the rail footprint; layers count the base and 1U stack intervals.
 include <makerpanel/common.scad>
@@ -20,7 +23,7 @@ layers = 3; // [2:1:5] Depth in layer units (including base)
 filament_color = "Dark Green"; // [Lilac Purple, Dark Green, Ivory White, Marine Blue, Charcoal, Desert Tan, Dark Red, Ash Gray, Latte Brown, Dark Chocolate]
 greebles = true;
 // Greeble style
-greeble_style = "cyberpunk"; // [cyberpunk:Cyberpunk, spaceship:Spaceship, aircraft:Aircraft, airship:Airship, steampunk:Steampunk, none:None]
+greeble_style = "cyberpunk"; // [cyberpunk, spaceship, aircraft, steampunk, none]
 // Mounts belong to the bottom/base only; screw axes are vertical (Z).
 mounting = "none"; // [none,tabs,keyslots]
 

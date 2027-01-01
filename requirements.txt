@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 mkdocs>=1.5.0,<2.0
 pymdown-extensions>=10.0
 PyYAML>=6.0,<7.0

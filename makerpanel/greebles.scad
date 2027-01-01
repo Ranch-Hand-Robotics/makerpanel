@@ -1,7 +1,10 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Local XY is the decorated face; +Z is outward. Both ends are beveled
 // for upright and inverted printing, with <=45-degree flanks.
 function greeble_styles() =
-    ["cyberpunk", "spaceship", "aircraft", "airship", "steampunk", "none"];
+    ["cyberpunk", "spaceship", "aircraft", "steampunk", "none"];
 
 module greeble_relief(projection) {
     hull() {
@@ -58,8 +61,71 @@ module greeble_cyberpunk(w, h, projection) {
     }
 }
 
+module greeble_honeycomb(w, h, projection) {
+    pitch = min(21, h / 3);
+    dx = pitch * sqrt(3) / 2;
+    radius = (pitch - 1.8) / sqrt(3);
+    nx = floor((w / 2 - radius) / dx);
+    ny = ceil(h / (2 * pitch));
+    for (i = [-nx:nx], j = [-ny:ny])
+        let(y = (j + abs(i) % 2 / 2) * pitch)
+            if (abs(y) + radius * cos(30) <= h / 2)
+                translate([i * dx, y])
+                    greeble_relief(projection) circle(r = radius, $fn = 6);
+}
+
+module greeble_cog(teeth, unit, projection) {
+    r = teeth * unit;
+    difference() {
+        union() {
+            greeble_relief(projection) circle(r = r - unit, $fn = 64);
+            for (i = [0:teeth-1])
+                rotate(i * 360 / teeth)
+                    translate([r - unit * 0.45, 0])
+                        greeble_relief(projection)
+                            square([3 * unit, 2.6 * unit], center = true);
+        }
+        for (a = [0:60:300])
+            rotate(a)
+                translate([r * 0.56, 0])
+                    greeble_relief_cut(projection)
+                        circle(r = r * 0.16, $fn = 24);
+        greeble_relief_cut(projection) circle(r = r * 0.17, $fn = 6);
+    }
+}
+
+module greeble_clockwork(w, h, projection) {
+    rows = max(1, floor(h / 60));
+    pairs = max(1, floor(w / 92));
+    unit = min(w / (44 * pairs + 4), h / (40 * rows));
+    for (j = [0:rows-1])
+        translate([0, (j - (rows - 1) / 2) * h / rows]) {
+            for (side = [-1, 1])
+                translate([0, side * 17 * unit]) {
+                    greeble_relief(0.7)
+                        square([w, 2.2 * unit], center = true);
+                    for (i = [0:pairs*2-1])
+                        translate([(i + 0.5 - pairs) * 22 * unit, 0])
+                            greeble_relief(projection)
+                                square([3 * unit, 4 * unit], center = true);
+                }
+            for (i = [0:pairs-1])
+                translate([(i - (pairs - 1) / 2) * 44 * unit, 0]) {
+                    translate([-9 * unit, 0])
+                        greeble_cog(13, unit, projection);
+                    translate([13 * unit, 0])
+                        greeble_cog(9, unit, projection);
+                }
+        }
+}
+
 module greeble_themed(w, h, style, projection) {
-    if (style == "spaceship") {
+    large = w >= 96 && h >= 44;
+    if (large && style == "spaceship")
+        greeble_honeycomb(w, h, projection);
+    else if (large && style == "steampunk")
+        greeble_clockwork(w, h, projection);
+    else if (style == "spaceship") {
         for (x = [-w / 3, 0, w / 3])
             translate([x, 0, 0])
                 difference() {
@@ -84,17 +150,6 @@ module greeble_themed(w, h, style, projection) {
                     translate([w * (0.03 + 0.062 * i), y, 0])
                         greeble_relief(0.6) circle(d = 2.4, $fn = 16);
             }
-    } else if (style == "airship") {
-        difference() {
-            greeble_relief(projection)
-                hull()
-                    for (x = [-w / 2 + h / 2, w / 2 - h / 2])
-                        translate([x, 0]) circle(d = h);
-            for (i = [-2:2])
-                translate([i * w / 7, 0, 0.6])
-                    greeble_relief_cut(projection - 0.6)
-                        square([1.6, h + 2], center = true);
-        }
     } else if (style == "steampunk") {
         r = h * 0.36;
         greeble_relief(0.6) square([w, 3.2], center = true);

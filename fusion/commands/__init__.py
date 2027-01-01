@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 from .commandCreatePanel import entry as commandCreatePanel
 from .commandCreateRail import entry as commandCreateRail
 

@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # T-Encoder-Pro → DaVinci Resolve dial
 
 Turns a LilyGo T-Encoder-Pro into a jog/shuttle dial for the DaVinci Resolve

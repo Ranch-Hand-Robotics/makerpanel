@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 590" fill="none" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="rail-metal" x2="0" y2="1"><stop stop-color="#8c928f"/><stop offset=".2" stop-color="#434b48"/><stop offset=".65" stop-color="#161e1b"/><stop offset="1" stop-color="#646e67"/></linearGradient>

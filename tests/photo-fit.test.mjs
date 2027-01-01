@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bounds, calibrate, centeredOutline, detectBoard, makeBoard, nearestOutlineEdge, papers, project, simplifyOutline, TargetNotFoundError, trace, validOutline } from '../docs/js/photo-fit-geometry.mjs';

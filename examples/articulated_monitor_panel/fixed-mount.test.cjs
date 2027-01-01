@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Source-derived analytic checks, not an OpenSCAD mesh or strength test.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

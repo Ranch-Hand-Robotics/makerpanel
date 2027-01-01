@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 /* Pure catalog helpers shared by the browser and dependency-free tests. */
 export function selectPanels(panels, { query = '', category = '', sort = 'title' } = {}) {
   const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);

@@ -1,7 +1,8 @@
+// Copyright (c) 2025-2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // =============================================================================
 // MakerPanel Rail System - T-Slot Compatible Modules
-// Copyright (c) 2025 Ranch Hand Robotics, LLC. All rights reserved.
-// Licensed under MIT License: https://opensource.org/licenses/MIT
 // ============================================================================
 // All rail modules use standard T-slot nuts for universal compatibility
 // Supports M5/M6 T-slot twist nuts and drop-in T-nuts

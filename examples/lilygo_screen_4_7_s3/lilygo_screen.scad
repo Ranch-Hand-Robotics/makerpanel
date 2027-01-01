@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // LilyGo Screen 4.7" S3
 // This is a simple panel for the LilyGo Screen 4.7" S3,
 // which is a small screen with an attached PCB and optional battery, designed for handheld projects.

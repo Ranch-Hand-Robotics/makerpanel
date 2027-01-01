@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 export function customizerUrl(panel, base) {
   if (!panel.scadFile || !panel.slug) return null;
   const url = new URL('customizer.html', base);

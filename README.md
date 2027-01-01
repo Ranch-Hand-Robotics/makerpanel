@@ -1,4 +1,8 @@
-<!-- Copyright (c) 2025 Ranch Hand Robotics, LLC. All rights reserved. Licensed under MIT License. -->
+<!--
+Copyright (c) 2025-2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Makerpanel
 
@@ -123,8 +127,9 @@ design files. See the [contribution licensing policy](https://github.com/ranch-h
 
 ## License
 
-Ranch Hand Robotics' original repository tooling and documentation are licensed
-under the [MIT License](LICENSE), unless otherwise noted. Third-party designs,
+Ranch Hand Robotics' original designs, code, tooling, and documentation are
+licensed under the [MIT License](LICENSE). Retain the copyright and license
+notices in copies or substantial portions. Third-party designs,
 listing content, and bundled dependencies retain their stated licenses and
 notices; gallery inclusion does not relicense them or grant reuse rights.
 

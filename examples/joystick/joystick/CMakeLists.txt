@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 # Generated Cmake Pico project file
 
 cmake_minimum_required(VERSION 3.13)

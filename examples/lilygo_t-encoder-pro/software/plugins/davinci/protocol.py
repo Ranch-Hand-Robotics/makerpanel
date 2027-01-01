@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """Wire protocol v1 helpers (newline-delimited JSON over USB CDC)."""
 from __future__ import annotations
 

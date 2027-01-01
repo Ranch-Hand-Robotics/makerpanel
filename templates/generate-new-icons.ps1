@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 # Create PNG icons using .NET Bitmap (no Inkscape required)
 Add-Type -AssemblyName System.Drawing
 

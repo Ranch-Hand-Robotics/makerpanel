@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Antenna Panel
 // This a MakerPanel has holes for Wifi, bluetooth, LoRA, or other antennas. 
 // The MakerPanel is .25U in height by default, but configurable.

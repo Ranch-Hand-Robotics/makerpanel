@@ -11,6 +11,11 @@ otherItemsNeeded:
     url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Ventilation Panel
 

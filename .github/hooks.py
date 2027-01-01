@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """MkDocs hooks for dynamic gallery generation."""
 
 import json
@@ -51,12 +54,15 @@ EXAMPLE_OVERRIDES = {
         'scadFile': 'examples/iris_keyboard/IrisMakerPanel.scad',
         'description': 'Panel for mounting an Iris split keyboard, with an SVG-based keyboard cutout and MakerPanel-compatible mounting.'
     },
-    'mouse_panel': {
-        'title': 'Mouse Pad Panel',
-        'category': 'Tools',
+    'blank_panel': {
+        'title': 'Blank Panel',
+        'category': 'Other',
         'horizontalPitch': 35,
-        'scadFile': 'examples/mouse_panel/MousePadPanel.scad',
-        'description': 'Flat mouse pad panel design for MakerPanel-compatible decks with laser-cut and 3D printable outputs.'
+        'scadFile': 'examples/blank_panel/blank_panel.scad',
+        'description': (
+            'Blank MakerPanel with standard mounting holes '
+            'and no component cutouts.'
+        )
     },
     'rail_panel': {
         'title': 'MakerRail Panel',

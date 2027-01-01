@@ -16,6 +16,11 @@ otherItemsNeeded:
     url: https://link.amazon/B06CMNqVg
     notes: For panel-to-rail mounting only, not the M4 pivots or docking bolts. Order one per rail mounting hole; verify length and head fit.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Articulated monitor panel
 

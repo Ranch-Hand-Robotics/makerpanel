@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import { bounds, centeredOutline, hasRoomForOpening, validOutline } from './photo-fit-geometry.mjs';
 
 const hp = 5.08, unit = 44.45, rail = 11;

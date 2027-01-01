@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // rails_laser.scad
 // 2D rail profile for laser cutting (SVG/DXF export)
 

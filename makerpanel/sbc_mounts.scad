@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // SBC through-hole templates shared by control-box floors and mount panels.
 // Board dimensions come from MakerStack; verify the exact board revision.
 use <makerstack.scad>

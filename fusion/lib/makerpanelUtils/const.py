@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 # All dimensions are in centimetres — Fusion 360's internal length unit.
 # 1 cm = 10 mm.  Convert to mm with * 10, to inches with / 2.54.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 """
 Panel submission automation script.
 Parses a GitHub issue created from the panel submission template and generates

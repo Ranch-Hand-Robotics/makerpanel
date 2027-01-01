@@ -2,6 +2,11 @@
 title: Photo to panel troubleshooting
 description: How calibrated photo tracing works, how to take a usable photo, and how to fix marker and outline problems.
 ---
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 
 # Photo to panel: troubleshooting
 

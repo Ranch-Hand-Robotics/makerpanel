@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 import { bounds, centeredOutline, detectBoard, dictionaryName, isPrintPlate, makeBoard, nearestOutlineEdge, rectify, simplifyOutline, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
 import { createPhotoProject, photoProjectKey } from './photo-fit-project.mjs';
 

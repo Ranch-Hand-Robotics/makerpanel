@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Joystick panel design for MakerPanel
 // This design creates a panel with a cutout for a joystick, 
 // compatible with the MakerPanel.

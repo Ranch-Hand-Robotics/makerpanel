@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Flat, rear-loaded keyboard clamshell with a narrow, curved-shoulder grip.
 // Dimensions describe the case, not protruding keycaps, feet or battery covers.
 include <makerpanel/common.scad>

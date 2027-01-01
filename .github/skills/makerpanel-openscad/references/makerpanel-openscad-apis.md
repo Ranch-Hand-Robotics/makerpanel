@@ -1,3 +1,8 @@
+<!--
+Copyright (c) 2026 Ranch Hand Robotics, LLC.
+SPDX-License-Identifier: MIT
+-->
+
 # MakerPanel OpenSCAD APIs (Repository Reference)
 
 Use this reference when implementing MakerPanel-compatible geometry.

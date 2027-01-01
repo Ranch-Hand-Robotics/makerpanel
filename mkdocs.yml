@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Ranch Hand Robotics, LLC.
+# SPDX-License-Identifier: MIT
+
 site_name: MakerPanel.tech
 site_description: An open hardware standard for modular panels. Build a cyberdeck, a control surface, or something nobody has imagined yet.
 site_author: A Project by Ranch Hand Robotics, LLC

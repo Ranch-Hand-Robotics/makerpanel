@@ -1,5 +1,7 @@
-// Grid Plate MakerPanel: perforated carrier with optional SBC standoffs.
+// Copyright (c) 2026 Ranch Hand Robotics, LLC.
 // SPDX-License-Identifier: MIT
+
+// Grid Plate MakerPanel: perforated carrier with optional SBC standoffs.
 // Board patterns are shared with MakerStack; verify your board revision.
 
 include <makerpanel/common.scad>

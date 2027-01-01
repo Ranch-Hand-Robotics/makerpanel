@@ -1,6 +1,7 @@
+// Copyright (c) 2025-2026 Ranch Hand Robotics, LLC.
+// SPDX-License-Identifier: MIT
+
 // Makerpanel System OpenSCAD Models
-// Copyright (c) 2025 Ranch Hand Robotics, LLC. All rights reserved.
-// Licensed under MIT License: https://opensource.org/licenses/MIT
 // Modular maker panel system with rack mounting support
 // All dimensions in millimeters
 include <common.scad>

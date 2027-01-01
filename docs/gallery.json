@@ -43,6 +43,38 @@
       "updated_at": "2026-12-31T23:21:43Z"
     },
     {
+      "slug": "blank_panel",
+      "title": "Blank Panel",
+      "category": "Other",
+      "horizontalPitch": 35,
+      "verticalUnits": 4.0,
+      "contributor": "Ranch Hand Robotics",
+      "description": "Blank MakerPanel with standard mounting holes and no component cutouts.",
+      "thumbnail": "images/makerpanel.png",
+      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/blank_panel",
+      "buy_url": "",
+      "issue_number": 0,
+      "otherItemsNeeded": [
+        {
+          "name": "M3 T Nuts",
+          "url": "https://link.amazon/B03Go05sK",
+          "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
+        },
+        {
+          "name": "M3-0.5x8mm Flat Head Screws",
+          "url": "https://link.amazon/B06CMNqVg",
+          "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
+        }
+      ],
+      "scadFile": "examples/blank_panel/blank_panel.scad",
+      "scadParts": [
+        "makerpanel",
+        "panel_2d",
+        "assembly"
+      ],
+      "updated_at": "2026-12-30T00:53:39Z"
+    },
+    {
       "slug": "fixed_monitor_panel",
       "title": "Fixed Monitor Panel",
       "category": "Monitor",
@@ -416,38 +448,6 @@
         "panel_2d"
       ],
       "updated_at": "2026-12-09T05:56:13Z"
-    },
-    {
-      "slug": "mouse_panel",
-      "title": "Mouse Pad Panel",
-      "category": "Input",
-      "horizontalPitch": 35,
-      "verticalUnits": 4.0,
-      "contributor": "Ranch Hand Robotics",
-      "description": "Flat MakerPanel surface for a mouse pad.",
-      "thumbnail": "images/makerpanel.png",
-      "panel_url": "https://github.com/Ranch-Hand-Robotics/makerpanel/tree/main/examples/mouse_panel",
-      "buy_url": "",
-      "issue_number": 0,
-      "otherItemsNeeded": [
-        {
-          "name": "M3 T Nuts",
-          "url": "https://link.amazon/B03Go05sK",
-          "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify nut fit in your rail."
-        },
-        {
-          "name": "M3-0.5x8mm Flat Head Screws",
-          "url": "https://link.amazon/B06CMNqVg",
-          "notes": "For panel-to-rail mounting. Order one per rail mounting hole; verify length and head fit for your panel and rail."
-        }
-      ],
-      "scadFile": "examples/mouse_panel/MousePadPanel.scad",
-      "scadParts": [
-        "makerpanel",
-        "mousepad_panel_laser",
-        "assembly"
-      ],
-      "updated_at": "2026-12-07T00:51:10Z"
     },
     {
       "slug": "power_panel",
