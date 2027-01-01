@@ -59,6 +59,25 @@ test('calibration fits a tiled target and rejects missing corners and severely s
   assert.throws(() => calibrate(board, tags), /Marker check failed/);
 });
 
+test('xTool Omni O1 targets fill one exact-size plate independently of object size', () => {
+  const mini = makeBoard('xtool-omni-o1-mini');
+  assert.deepEqual([mini.pageWidth, mini.pageHeight, mini.cols, mini.rows], [330.2, 121.92, 1, 1]);
+  const large = makeBoard('xtool-omni-o1-large', 250, 200);
+  assert.deepEqual([large.pageWidth, large.pageHeight, large.cols, large.rows], [419.1, 330.2, 1, 1]);
+  for (const board of [mini, large]) {
+    for (const [width, height] of [[20, 20], [2000, 2000], [NaN, 0], [60, 150]]) {
+      assert.deepEqual(makeBoard(board.paper, width, height), board);
+    }
+    assert.equal(board.scan.width, board.pageWidth - 2 * (board.margin + board.scan.x));
+    assert.equal(board.scan.height, board.pageHeight - 2 * (board.margin + board.scan.y));
+    for (const { x, y } of board.tiles.flatMap(tile => tile.markers)) {
+      const quietRadius = board.tagSize * 10 / 8 / 2;
+      assert.ok(x - quietRadius >= 0 && x + quietRadius <= board.pageWidth);
+      assert.ok(y - quietRadius >= 0 && y + quietRadius <= board.pageHeight);
+    }
+  }
+});
+
 test('overhead single-sheet photos warn above 1.2 mm, allow up to 5 mm and reject worse geometry', () => {
   const board = makeBoard('letter', 150, 60);
   const detections = shift => board.markers.map(({ id, x, y }, index) => ({
@@ -85,11 +104,15 @@ test('markers identify every paper, orientation and grid without print settings,
   const matrix = [2.65, 0.12, 75, -0.29, 2.65, 150, 0.0004, -0.0002];
   for (const paper of Object.keys(papers)) {
     for (const orientation of ['landscape', 'portrait']) {
+      if (paper.startsWith('xtool-') && orientation !== 'landscape') continue;
       const [width, height] = orientation === 'portrait' ? papers[paper] : [...papers[paper]].reverse();
       for (let cols = 1; cols <= 4; cols++) {
         for (let rows = 1; rows <= 4; rows++) {
+          if (paper.startsWith('xtool-') && (cols !== 1 || rows !== 1)) continue;
           // Fill this layout to ensure printing chooses its intended orientation.
-          const board = makeBoard(paper, cols*(width-30)-79, rows*(height-30)-79);
+          const objectWidth = cols*(width-30)-79, objectHeight = rows*(height-30)-79;
+          if (!paper.startsWith('xtool-') && (objectWidth < 20 || objectHeight < 20)) continue;
+          const board = makeBoard(paper, objectWidth, objectHeight);
           const corners = [...new Map(board.markers.filter(marker => marker.corner).map(marker => [marker.corner, marker])).values()];
           const six = [...corners, ...board.markers.filter(marker => !corners.includes(marker)).slice(0, 2)];
           for (const visible of [board.markers, six]) {

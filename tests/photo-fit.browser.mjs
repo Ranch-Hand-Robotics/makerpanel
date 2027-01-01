@@ -135,6 +135,205 @@ test('photo-fit stage actions match in size and styling while retaining disabled
   }
 });
 
+test('calibration plates download directly while paper targets open the joining dialog', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  for (const [paper, dialogOpen, width, height] of [
+    ['letter', true, '279.4mm', '215.9mm'],
+    ['xtool-omni-o1-large', false, '419.1mm', '330.2mm'],
+    ['xtool-omni-o1-mini', false, '330.2mm', '121.92mm'],
+    ['a4', true, '297mm', '210mm'],
+  ]) {
+    await page.locator('#photo-paper').selectOption(paper);
+    const pending = page.waitForEvent('download');
+    await page.locator('#photo-open-target').click();
+    const download = await pending;
+    assert.equal(download.suggestedFilename(), `makerpanel-target-${paper}.svg`);
+    const source = await readFile(await download.path(), 'utf8');
+    assert.ok(source.includes(`width="${width}" height="${height}"`));
+    assert.equal(await page.locator('#photo-target-dialog').evaluate(dialog => dialog.open), dialogOpen, paper);
+    if (dialogOpen) await page.locator('#photo-close-target').click();
+    assert.equal(await page.locator('#photo-next-1').isVisible(), true);
+  }
+});
+
+test('calibration SVG downloads preserve plate dimensions, black-only holes and tiled sheets', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  const download = async (selector, extension) => {
+    const pending = page.waitForEvent('download');
+    await page.locator(selector).click();
+    const file = await pending;
+    assert.ok(file.suggestedFilename().endsWith(extension));
+    return readFile(await file.path());
+  };
+  const standard = await download('#photo-open-target', '.svg');
+  const sparse = await download('#photo-download-sparse', '.svg');
+  const inspect = async bytes => page.evaluate(source => {
+    const document = new DOMParser().parseFromString(source, 'image/svg+xml');
+    return {
+      errors: document.querySelectorAll('parsererror').length,
+      width: document.documentElement.getAttribute('width'),
+      height: document.documentElement.getAttribute('height'),
+      fills: [...document.querySelectorAll('[fill]')].map(node => node.getAttribute('fill')),
+      strokes: [...document.querySelectorAll('[stroke]')].map(node => node.getAttribute('stroke')),
+      paths: document.querySelectorAll('path[fill-rule="evenodd"]').length,
+    };
+  }, bytes.toString());
+  const full = await inspect(standard), black = await inspect(sparse);
+  assert.equal(full.errors, 0);
+  assert.equal(black.errors, 0);
+  assert.deepEqual([full.width, full.height], ['279.4mm', '215.9mm']);
+  assert.ok(full.fills.includes('#fff') && full.fills.includes('black') && full.fills.includes('white'));
+  assert.ok(black.fills.every(fill => fill === '#000'));
+  assert.ok(black.strokes.every(stroke => stroke === '#000'));
+  assert.equal(black.paths, 8);
+  const raster = bytes => sharp(bytes, { density: 144 }).flatten({ background: 'white' }).raw().toBuffer();
+  assert.ok((await raster(sparse)).equals(await raster(standard)),
+    'Removing white fills must leave identical black pixels, including every marker hole');
+  const { data, info } = await sharp(sparse).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(data[3], 0, 'Sparse SVG background must be transparent');
+  let transparent = 0, opaque = 0;
+  for (let i = 3; i < data.length; i += info.channels) {
+    if (data[i] === 0) transparent++;
+    if (data[i] === 255) opaque++;
+  }
+  assert.ok(transparent > opaque && opaque > 0);
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-width').fill('2000');
+  await page.locator('#photo-height').fill('0');
+  await page.locator('#photo-paper').selectOption({ label: 'xTool Omni O1 Large Plate (13" x 16.5")' });
+  assert.equal(await page.locator('#photo-width').isDisabled(), true);
+  assert.equal(await page.locator('#photo-height').isDisabled(), true);
+  assert.equal(await page.locator('#photo-width').isVisible(), false);
+  assert.equal(await page.locator('#photo-height').isVisible(), false);
+  assert.equal(await page.locator('#photo-open-target').textContent(), 'Download Calibration Plate');
+  assert.equal(await page.locator('#photo-target-title').textContent(), 'Download Calibration Plate');
+  assert.match(await page.locator('#photo-stage-1').textContent(), /Download Calibration Plate/);
+  assert.match(await page.locator('#photo-target-help').textContent(), /object size does not change/);
+  const large = await inspect(await download('#photo-open-target', '.svg'));
+  assert.deepEqual([large.width, large.height], ['419.1mm', '330.2mm']);
+  assert.match(await page.locator('#photo-target-summary').textContent(), /419.1 × 330.2 mm plate/);
+  await page.locator('#photo-paper').selectOption({ label: 'xTool Omni O1 Mini Plate (13" x 4.8")' });
+  for (const [selector, sparse] of [['#photo-open-target', false], ['#photo-download-sparse', true]]) {
+    if (sparse) await page.locator('#photo-target-dialog').evaluate(dialog => dialog.showModal());
+    const svg = await inspect(await download(selector, '.svg'));
+    assert.equal(svg.errors, 0);
+    assert.deepEqual([svg.width, svg.height], ['330.2mm', '121.92mm']);
+    if (sparse) assert.ok(svg.fills.every(fill => fill === '#000'));
+  }
+  const printed = await page.evaluate(() => {
+    window.print = () => {};
+    document.querySelector('#photo-print').click();
+    const sheet = document.querySelector('.photo-fit-print svg');
+    return [sheet.getAttribute('width'), sheet.getAttribute('height')];
+  });
+  assert.deepEqual(printed, ['330.2mm', '121.92mm']);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-paper').selectOption('letter');
+  assert.equal(await page.locator('#photo-width').isDisabled(), false);
+  assert.equal(await page.locator('#photo-height').isDisabled(), false);
+  assert.equal(await page.locator('#photo-width').isVisible(), true);
+  assert.equal(await page.locator('#photo-height').isVisible(), true);
+  assert.equal(await page.locator('#photo-open-target').textContent(), 'Print Calibration Target');
+  await page.locator('#photo-width').fill('300');
+  await page.locator('#photo-height').fill('60');
+  const zip = await JSZip.loadAsync(await download('#photo-open-target', '.zip'));
+  const sheets = Object.values(zip.files).filter(file => !file.dir);
+  assert.equal(sheets.length, 2);
+  for (const sheet of sheets) {
+    const svg = await inspect(await sheet.async('nodebuffer'));
+    assert.equal(svg.errors, 0);
+    assert.deepEqual([svg.width, svg.height], ['279.4mm', '215.9mm']);
+  }
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-width').fill('0');
+  await page.locator('#photo-open-target').click();
+  assert.equal(await page.locator('#photo-download-target').isDisabled(), true);
+  assert.equal(await page.locator('#photo-download-sparse').isDisabled(), true);
+  assert.match(await page.locator('#photo-download-status').textContent(), /Could not download.*valid object size/);
+  assert.deepEqual(errors, []);
+});
+
+test('xTool SVGs are transparent outside markers while preserving white cells and quiet borders', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  for (const paper of ['xtool-omni-o1-mini', 'xtool-omni-o1-large']) {
+    await page.locator('#photo-paper').selectOption(paper);
+    const pending = page.waitForEvent('download');
+    await page.locator('#photo-open-target').click();
+    const file = await pending;
+    const source = await readFile(await file.path());
+    const target = await page.evaluate(source => {
+      const document = new DOMParser().parseFromString(source, 'image/svg+xml');
+      const sheet = document.documentElement;
+      return {
+        width: parseFloat(sheet.getAttribute('width')),
+        height: parseFloat(sheet.getAttribute('height')),
+        backgrounds: sheet.querySelectorAll(':scope > rect').length,
+        markers: [...sheet.querySelectorAll('svg')].map(marker => ({
+          x: Number(marker.getAttribute('x')), y: Number(marker.getAttribute('y')),
+          size: Number(marker.getAttribute('width')),
+          whites: [...marker.querySelectorAll('rect[fill="white"]')].slice(1).map(cell => ({
+            x: Number(cell.getAttribute('x')), y: Number(cell.getAttribute('y')),
+          })),
+        })),
+      };
+    }, source.toString());
+    assert.equal(target.backgrounds, 0, 'Plates must not contain a full-sheet background');
+    assert.equal(target.markers.length, 8);
+    const { data, info } = await sharp(source, { density: 72 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const pixel = (x, y) => {
+      const offset = (Math.floor(y * info.height / target.height) * info.width +
+        Math.floor(x * info.width / target.width)) * info.channels;
+      return [...data.subarray(offset, offset + 4)];
+    };
+    assert.equal(pixel(1, 1)[3], 0, 'Plate corners must be transparent');
+    assert.equal(pixel(target.width / 2, target.height / 2)[3], 0, 'Scan area must be transparent');
+    for (const marker of target.markers) {
+      const cell = marker.size / 10;
+      for (const [x, y] of [[0.5, 0.5], [9.5, 0.5], [0.5, 9.5], [9.5, 9.5]]) {
+        assert.deepEqual(pixel(marker.x + x * cell, marker.y + y * cell), [255, 255, 255, 255],
+          'Keep the white quiet border on every side of each marker');
+      }
+      assert.deepEqual(pixel(marker.x + 1.5 * cell, marker.y + 1.5 * cell), [0, 0, 0, 255],
+        'Keep the black marker border');
+      assert.ok(marker.whites.length > 0);
+      for (const white of marker.whites) {
+        assert.deepEqual(pixel(marker.x + (white.x + 0.5) * cell, marker.y + (white.y + 0.5) * cell),
+          [255, 255, 255, 255], 'Keep white cells inside the marker opaque');
+      }
+    }
+    const edgeTolerance = Math.max(target.width / info.width, target.height / info.height);
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        const offset = (y * info.width + x) * info.channels;
+        if (data[offset] !== 255 || data[offset + 1] !== 255 || data[offset + 2] !== 255 || !data[offset + 3]) continue;
+        const mmX = (x + 0.5) * target.width / info.width, mmY = (y + 0.5) * target.height / info.height;
+        assert.ok(target.markers.some(marker =>
+          mmX >= marker.x - edgeTolerance && mmX <= marker.x + marker.size + edgeTolerance &&
+          mmY >= marker.y - edgeTolerance && mmY <= marker.y + marker.size + edgeTolerance),
+        `White ink at ${mmX}, ${mmY} must be confined to markers and their quiet borders`);
+      }
+    }
+  }
+});
+
 test('photo-fit edits points, simplifies outlines and excludes attached shadows', { timeout: 60000 }, async t => {
   const origin = await serveSite(t);
   const browser = await chromium.launch();

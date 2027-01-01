@@ -43,7 +43,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install -r requirements.txt
+          npm run python:setup
 
       - name: Install thumbnail dependencies
         run: |
@@ -74,7 +74,7 @@ jobs:
       - name: Build customizer and MkDocs site
         run: |
           npm run customizer:build
-          python -m mkdocs build --strict
+          npm run docs:build
 
       - name: Upload artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

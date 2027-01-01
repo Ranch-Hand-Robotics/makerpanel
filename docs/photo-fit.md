@@ -23,15 +23,15 @@ SPDX-License-Identifier: MIT
   </nav>
   <section id="photo-phase-1" class="photo-fit-panel" role="tabpanel" aria-labelledby="photo-stage-1">
     <h2>Print a calibration target if needed</h2>
-    <p>Enter the object's approximate width and height to print a target with enough room. Already have a target? Select Next; its layout is detected from the markers in your photo.</p>
+    <p>For Letter or A4, enter the object's approximate width and height to print a target with enough room. xTool targets always fill one plate at its exact outer dimensions, with calibration content inset from the edges. Already have a target? Select Next; its layout is detected from the markers in your photo.</p>
     <fieldset id="photo-target">
       <legend>Approximate object size</legend>
       <div class="photo-fit-fields">
-        <label>Paper <select id="photo-paper"><option value="letter">US Letter</option><option value="a4">A4</option></select></label>
+        <label>Paper or plate <select id="photo-paper"><option value="letter">US Letter</option><option value="a4">A4</option><option value="xtool-omni-o1-mini">xTool Omni O1 Mini Plate (13" x 4.8")</option><option value="xtool-omni-o1-large">xTool Omni O1 Large Plate (13" x 16.5")</option></select></label>
         <label>Approximate width (mm) <input id="photo-width" type="number" min="20" step="any" value="150"></label>
         <label>Approximate height (mm) <input id="photo-height" type="number" min="20" step="any" value="60"></label>
       </div>
-      <p>The tool adds room for the markers and defaults to landscape, switching to portrait only when it uses fewer sheets, and tiling if needed. A 150 × 60 mm object fits on one landscape Letter or A4 sheet.</p>
+      <p id="photo-target-help">The tool adds room for the markers and defaults to landscape, switching to portrait only when it uses fewer sheets, and tiling if needed. A 150 × 60 mm object fits on one landscape Letter or A4 sheet.</p>
       <p id="photo-target-status" role="status"></p>
     </fieldset>
     <div class="photo-fit-actions photo-fit-stage-actions">
@@ -44,6 +44,12 @@ SPDX-License-Identifier: MIT
   <fieldset>
     <legend>1. Print a calibration target</legend>
     <p id="photo-target-summary"></p>
+    <p>The standard paper SVG has a white background. xTool SVGs have a transparent background, keeping white inside each marker and around it as a border. Download Sparse SVG fills only the black areas, leaving the rest transparent; use it on a white surface. Tiled paper targets download as a ZIP containing one SVG per sheet. Keep the SVG at its original millimeter size.</p>
+    <div class="photo-fit-actions">
+      <button id="photo-download-target" class="button button-dark" type="button" disabled>Download SVG</button>
+      <button id="photo-download-sparse" class="button button-dark" type="button" disabled>Download Sparse SVG</button>
+    </div>
+    <p id="photo-download-status" role="status"></p>
     <button id="photo-print" class="button button-dark" type="button" disabled>Print or save target PDF</button>
     <details>
       <summary>Printing and joining sheets</summary>
@@ -112,4 +118,5 @@ SPDX-License-Identifier: MIT
 </div>
 <script src="generated/photo-fit/cv.js"></script>
 <script src="generated/photo-fit/aruco.js"></script>
+<script src="generated/customizer/jszip.js"></script>
 <script type="module" src="js/photo-fit.js"></script>

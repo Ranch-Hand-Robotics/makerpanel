@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Ranch Hand Robotics, LLC.
 // SPDX-License-Identifier: MIT
 
-import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, nearestOutlineEdge, rectify, simplifyOutline, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
+import { bounds, centeredOutline, detectBoard, dictionaryName, isPrintPlate, makeBoard, nearestOutlineEdge, rectify, simplifyOutline, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
 import { createPhotoProject, photoProjectKey } from './photo-fit-project.mjs';
 
 const $ = id => document.getElementById(`photo-${id}`);
@@ -59,6 +59,15 @@ function updateDesign() {
 }
 
 function updateTarget() {
+  const plate = isPrintPlate($('paper').value);
+  $('width').disabled = $('height').disabled = plate;
+  $('width').closest('label').hidden = $('height').closest('label').hidden = plate;
+  const action = plate ? 'Download Calibration Plate' : 'Print Calibration Target';
+  $('open-target').textContent = $('target-title').textContent = action;
+  $('stage-1').querySelector('strong').textContent = `1. ${action}`;
+  $('target-help').textContent = plate
+    ? 'The target fills one plate at its exact outer dimensions. Markers and the usable scan area are inset from the edges; object size does not change the target.'
+    : 'The tool adds room for the markers and defaults to landscape, switching to portrait only when it uses fewer sheets, and tiling if needed. A 150 × 60 mm object fits on one landscape Letter or A4 sheet.';
   try {
     board = makeBoard($('paper').value, number('width'), number('height'));
     $('target-status').textContent = `${board.cols * board.rows} sheet(s), ${board.cols} across by ${board.rows} down, ${board.orientation}. ` +
@@ -67,50 +76,64 @@ function updateTarget() {
     board = undefined;
     $('target-status').textContent = error.message;
   }
-  $('target-summary').textContent = `${number('width')} × ${number('height')} mm object. ${$('target-status').textContent}`;
+  $('target-summary').textContent = (plate && board
+    ? `${board.pageWidth} × ${board.pageHeight} mm plate. `
+    : `${number('width')} × ${number('height')} mm object. `) + $('target-status').textContent;
   $('print').disabled = !board;
+  $('download-target').disabled = $('download-sparse').disabled = !board;
 }
 
-function printTarget() {
-  document.querySelector('.photo-fit-print')?.remove();
+function targetSheets(sparse = false, printing = false) {
   const dictionary = new window.AR.Dictionary(dictionaryName);
-  const root = document.createElement('div');
-  root.className = 'photo-fit-print';
+  const sheets = [];
   const { margin: m, tileWidth: w, tileHeight: h, pageWidth, pageHeight } = board;
-  const style = document.createElement('style');
-  style.textContent = `@page { size: ${pageWidth}mm ${pageHeight}mm; margin: 0; }`;
-  root.append(style);
   for (const tile of board.tiles) {
-    // Leave 1 mm at the far page edges to avoid blank pages from print-engine rounding.
+    // Paper prints leave 1 mm for print-engine rounding; plates retain their absolute dimensions.
+    const width = pageWidth - (printing && !isPrintPlate(board.paper) ? 1 : 0);
+    const height = pageHeight - (printing && !isPrintPlate(board.paper) ? 1 : 0);
     const sheet = svg('svg', {
-      class: 'photo-fit-sheet', width: `${pageWidth-1}mm`, height: `${pageHeight-1}mm`,
-      viewBox: `0 0 ${pageWidth-1} ${pageHeight-1}`,
-    }, root);
+      class: 'photo-fit-sheet', width: `${width}mm`, height: `${height}mm`,
+      viewBox: `0 0 ${width} ${height}`,
+    });
+    sheets.push(sheet);
+    if (!sparse && !isPrintPlate(board.paper)) svg('rect', { width, height, fill: '#fff' }, sheet);
     const line = (x1, y1, x2, y2, attributes = {}) => svg('line',
       { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 0.25, ...attributes }, sheet);
     const text = (x, y, value, attributes = {}) => {
       svg('text', { x, y, fill: '#000', 'font-family': 'sans-serif', 'font-size': 2.8, ...attributes }, sheet).textContent = value;
     };
     const label = `MakerPanel ${board.paper.toUpperCase()} ${board.orientation} | sheet ${tile.col+1}/${board.cols} across, ${tile.row+1}/${board.rows} down`;
-    text(m, 7, `${label} | ${number('width')} x ${number('height')} mm object | Print at 100%`);
+    const size = isPrintPlate(board.paper)
+      ? `${pageWidth} x ${pageHeight} mm plate`
+      : `${number('width')} x ${number('height')} mm object`;
+    text(m, 7, `${label} | ${size} | Print at 100%`);
     text(m, m+h+8, 'Match corner ticks. Trim only dashed internal left/top edges.');
     for (const y of [m, m+h]) for (const x of [m, m+w]) {
       line(x + (x === m ? -5 : 2), y, x + (x === m ? -1 : 6), y);
       line(x, y + (y === m ? -4 : 1), x, y + (y === m ? -1 : 5));
     }
-    if (tile.col) line(m, m, m, m+h, { 'stroke-dasharray': '1 1', 'stroke-width': 0.15, stroke: '#666' });
-    if (tile.row) line(m, m, m+w, m, { 'stroke-dasharray': '1 1', 'stroke-width': 0.15, stroke: '#666' });
-    const startX = m + 26, startY = m + 26;
+    if (tile.col) line(m, m, m, m+h, { 'stroke-dasharray': '1 1', 'stroke-width': 0.15 });
+    if (tile.row) line(m, m, m+w, m, { 'stroke-dasharray': '1 1', 'stroke-width': 0.15 });
+    const startX = Math.min(m + 26, pageWidth - 105), startY = Math.min(m + 26, pageHeight - 105);
     line(startX, 11, startX+100, 11);
     line(11, startY, 11, startY+100);
     for (const offset of [0, 100]) {
       line(startX+offset, 9.5, startX+offset, 12.5);
       line(9.5, startY+offset, 12.5, startY+offset);
     }
-    text(startX+102, 12, '100 mm');
+    text(startX+50, 9, '100 mm', { 'text-anchor': 'middle' });
     text(8, startY+50, '100 mm', { transform: `rotate(-90 8 ${startY+50})` });
     for (const marker of tile.markers) {
       const image = new DOMParser().parseFromString(dictionary.generateSVG(marker.id), 'image/svg+xml').documentElement;
+      if (sparse) {
+        const whites = [...image.querySelectorAll('rect[fill="white"]')].slice(1);
+        const holes = whites.map(cell => {
+          const x = Number(cell.getAttribute('x')), y = Number(cell.getAttribute('y'));
+          return `M${x} ${y}h1v1h-1Z`;
+        }).join('');
+        image.replaceChildren();
+        svg('path', { d: `M1 1h8v8H1Z${holes}`, fill: '#000', 'fill-rule': 'evenodd' }, image);
+      }
       const total = board.tagSize * 10 / 8; // Quiet zone surrounds the 8-cell black square.
       for (const [key, value] of Object.entries({
         x: marker.x-total/2, y: marker.y-total/2, width: total, height: total,
@@ -118,6 +141,49 @@ function printTarget() {
       sheet.append(image);
     }
   }
+  return sheets;
+}
+
+async function downloadTarget(sparse = false) {
+  try {
+    if (!board) throw new Error('Enter a valid object size before downloading a target.');
+    const sheets = targetSheets(sparse);
+    const name = `makerpanel-target-${board.paper}${sparse ? '-sparse' : ''}`;
+    const serialize = sheet => new XMLSerializer().serializeToString(sheet);
+    let blob, filename;
+    if (sheets.length === 1) {
+      blob = new Blob([serialize(sheets[0])], { type: 'image/svg+xml' });
+      filename = `${name}.svg`;
+    } else {
+      const zip = new window.JSZip();
+      sheets.forEach((sheet, index) => {
+        const { col, row } = board.tiles[index];
+        zip.file(`${name}-${col+1}-${row+1}.svg`, serialize(sheet));
+      });
+      blob = await zip.generateAsync({ type: 'blob' });
+      filename = `${name}.zip`;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    $('download-status').textContent = `Downloaded ${filename}. Keep the original size and check the 100 mm bars.`;
+  } catch (error) {
+    $('download-status').textContent = `Could not download the target: ${error.message}`;
+  }
+}
+
+function printTarget() {
+  document.querySelector('.photo-fit-print')?.remove();
+  const root = document.createElement('div');
+  root.className = 'photo-fit-print';
+  const style = document.createElement('style');
+  style.textContent = `@page { size: ${board.pageWidth}mm ${board.pageHeight}mm; margin: 0; }`;
+  root.append(style, ...targetSheets(false, true));
   document.body.append(root);
   const cleanup = () => root.remove();
   window.addEventListener('afterprint', cleanup, { once: true });
@@ -374,6 +440,8 @@ function movePoint(index, pos) {
 
 $('target').addEventListener('input', updateTarget);
 $('print').addEventListener('click', printTarget);
+$('download-target').addEventListener('click', () => downloadTarget());
+$('download-sparse').addEventListener('click', () => downloadTarget(true));
 $('image').addEventListener('change', loadPhoto);
 $('choose').addEventListener('click', () => {
   $('image').removeAttribute('capture');
@@ -436,7 +504,10 @@ window.addEventListener('message', event => {
   const style = getComputedStyle(frame);
   frame.style.height = `${Math.ceil(height) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)}px`;
 });
-$('open-target').addEventListener('click', () => $('target-dialog').showModal());
+$('open-target').addEventListener('click', () => {
+  if (!isPrintPlate($('paper').value)) $('target-dialog').showModal();
+  downloadTarget();
+});
 $('close-target').addEventListener('click', () => $('target-dialog').close());
 $('next-1').addEventListener('click', () => selectPhase(2));
 $('next-2').addEventListener('click', () => selectPhase(3));

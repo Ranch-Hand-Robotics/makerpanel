@@ -2,7 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 export const dictionaryName = 'ARUCO_MIP_36h12';
-export const papers = { letter: [215.9, 279.4], a4: [210, 297] };
+export const papers = {
+  letter: [215.9, 279.4],
+  a4: [210, 297],
+  'xtool-omni-o1-mini': [121.92, 330.2],
+  'xtool-omni-o1-large': [330.2, 419.1],
+};
+export const isPrintPlate = paper => paper.startsWith('xtool-');
 const margin = 15;
 const guard = 34;
 const tagSize = 24;
@@ -24,7 +30,11 @@ function paperLayout(paper, orientation) {
 }
 
 export function makeBoard(paper, width, height) {
-  if (!Object.hasOwn(papers, paper) || ![width, height].every(value => Number.isFinite(value) && value >= 20)) {
+  if (!Object.hasOwn(papers, paper)) throw new Error('Choose a supported paper or plate.');
+  if (isPrintPlate(paper)) {
+    return boardForLayout(paper, { ...paperLayout(paper, 'landscape'), cols: 1, rows: 1 });
+  }
+  if (![width, height].every(value => Number.isFinite(value) && value >= 20)) {
     throw new Error('Enter an object width and height of at least 20 mm.');
   }
   const layouts = ['landscape', 'portrait'].map(orientation => {
@@ -42,7 +52,9 @@ function boardForLayout(paper, { orientation, pageWidth, pageHeight, tileWidth, 
   const markers = [];
   const tiles = [];
   // Change the ID window with the paper and grid; the geometric check also rejects mixed layouts.
-  const firstId = ((orientation === 'landscape' ? 32 : 0) + (paper === 'a4' ? 16 : 0) + (cols - 1) * 4 + rows - 1) * 7;
+  const paperIndex = Object.keys(papers).indexOf(paper);
+  const firstId = (Math.floor(paperIndex / 2) * 64 + (orientation === 'landscape' ? 32 : 0) +
+    (paperIndex % 2) * 16 + (cols - 1) * 4 + rows - 1) * 7;
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const tile = { row, col, markers: [] };

@@ -13,11 +13,17 @@ Authenticate with an account that can close contribution issues.
 ```bash
 gh auth login --hostname github.com
 git submodule update --init --recursive
-python -m pip install -r requirements.txt
+npm run python:setup
 npm ci
 npx playwright install chromium
 npm run thumbnails:setup
 ```
+
+Run `npm run python:setup` in each checkout or worktree. It creates an ignored
+local `.venv` using `python` on PATH and installs `requirements.txt`; rerun it
+when those requirements change. npm's Python commands use that environment
+without activation. Use `npm run dev` for preview, `npm run docs:build` for a
+strict documentation build, or `npm run python -- <arguments>` for other Python commands.
 
 ## Import contributions
 
