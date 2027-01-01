@@ -96,7 +96,7 @@ function targetSheets(sparse = false, printing = false) {
       viewBox: `0 0 ${width} ${height}`,
     });
     sheets.push(sheet);
-    if (!sparse) svg('rect', { width, height, fill: '#fff' }, sheet);
+    if (!sparse && !isPrintPlate(board.paper)) svg('rect', { width, height, fill: '#fff' }, sheet);
     const line = (x1, y1, x2, y2, attributes = {}) => svg('line',
       { x1, y1, x2, y2, stroke: '#000', 'stroke-width': 0.25, ...attributes }, sheet);
     const text = (x, y, value, attributes = {}) => {

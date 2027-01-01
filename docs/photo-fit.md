@@ -44,7 +44,7 @@ SPDX-License-Identifier: MIT
   <fieldset>
     <legend>1. Print a calibration target</legend>
     <p id="photo-target-summary"></p>
-    <p>The standard SVG download has explicit white and black areas. Download Sparse SVG fills only the black areas, leaving the rest transparent; use it on a white surface. Tiled paper targets download as a ZIP containing one SVG per sheet. Keep the SVG at its original millimeter size.</p>
+    <p>The standard paper SVG has a white background. xTool SVGs have a transparent background, keeping white inside each marker and around it as a border. Download Sparse SVG fills only the black areas, leaving the rest transparent; use it on a white surface. Tiled paper targets download as a ZIP containing one SVG per sheet. Keep the SVG at its original millimeter size.</p>
     <div class="photo-fit-actions">
       <button id="photo-download-target" class="button button-dark" type="button" disabled>Download SVG</button>
       <button id="photo-download-sparse" class="button button-dark" type="button" disabled>Download Sparse SVG</button>

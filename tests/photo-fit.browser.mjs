@@ -199,7 +199,7 @@ test('calibration SVG downloads preserve plate dimensions, black-only holes and 
   assert.ok(black.strokes.every(stroke => stroke === '#000'));
   assert.equal(black.paths, 8);
   const raster = bytes => sharp(bytes, { density: 144 }).flatten({ background: 'white' }).raw().toBuffer();
-  assert.deepEqual(await raster(sparse), await raster(standard),
+  assert.ok((await raster(sparse)).equals(await raster(standard)),
     'Removing white fills must leave identical black pixels, including every marker hole');
   const { data, info } = await sharp(sparse).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   assert.equal(data[3], 0, 'Sparse SVG background must be transparent');
@@ -264,6 +264,74 @@ test('calibration SVG downloads preserve plate dimensions, black-only holes and 
   assert.equal(await page.locator('#photo-download-sparse').isDisabled(), true);
   assert.match(await page.locator('#photo-download-status').textContent(), /Could not download.*valid object size/);
   assert.deepEqual(errors, []);
+});
+
+test('xTool SVGs are transparent outside markers while preserving white cells and quiet borders', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  for (const paper of ['xtool-omni-o1-mini', 'xtool-omni-o1-large']) {
+    await page.locator('#photo-paper').selectOption(paper);
+    const pending = page.waitForEvent('download');
+    await page.locator('#photo-open-target').click();
+    const file = await pending;
+    const source = await readFile(await file.path());
+    const target = await page.evaluate(source => {
+      const document = new DOMParser().parseFromString(source, 'image/svg+xml');
+      const sheet = document.documentElement;
+      return {
+        width: parseFloat(sheet.getAttribute('width')),
+        height: parseFloat(sheet.getAttribute('height')),
+        backgrounds: sheet.querySelectorAll(':scope > rect').length,
+        markers: [...sheet.querySelectorAll('svg')].map(marker => ({
+          x: Number(marker.getAttribute('x')), y: Number(marker.getAttribute('y')),
+          size: Number(marker.getAttribute('width')),
+          whites: [...marker.querySelectorAll('rect[fill="white"]')].slice(1).map(cell => ({
+            x: Number(cell.getAttribute('x')), y: Number(cell.getAttribute('y')),
+          })),
+        })),
+      };
+    }, source.toString());
+    assert.equal(target.backgrounds, 0, 'Plates must not contain a full-sheet background');
+    assert.equal(target.markers.length, 8);
+    const { data, info } = await sharp(source, { density: 72 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const pixel = (x, y) => {
+      const offset = (Math.floor(y * info.height / target.height) * info.width +
+        Math.floor(x * info.width / target.width)) * info.channels;
+      return [...data.subarray(offset, offset + 4)];
+    };
+    assert.equal(pixel(1, 1)[3], 0, 'Plate corners must be transparent');
+    assert.equal(pixel(target.width / 2, target.height / 2)[3], 0, 'Scan area must be transparent');
+    for (const marker of target.markers) {
+      const cell = marker.size / 10;
+      for (const [x, y] of [[0.5, 0.5], [9.5, 0.5], [0.5, 9.5], [9.5, 9.5]]) {
+        assert.deepEqual(pixel(marker.x + x * cell, marker.y + y * cell), [255, 255, 255, 255],
+          'Keep the white quiet border on every side of each marker');
+      }
+      assert.deepEqual(pixel(marker.x + 1.5 * cell, marker.y + 1.5 * cell), [0, 0, 0, 255],
+        'Keep the black marker border');
+      assert.ok(marker.whites.length > 0);
+      for (const white of marker.whites) {
+        assert.deepEqual(pixel(marker.x + (white.x + 0.5) * cell, marker.y + (white.y + 0.5) * cell),
+          [255, 255, 255, 255], 'Keep white cells inside the marker opaque');
+      }
+    }
+    const edgeTolerance = Math.max(target.width / info.width, target.height / info.height);
+    for (let y = 0; y < info.height; y++) {
+      for (let x = 0; x < info.width; x++) {
+        const offset = (y * info.width + x) * info.channels;
+        if (data[offset] !== 255 || data[offset + 1] !== 255 || data[offset + 2] !== 255 || !data[offset + 3]) continue;
+        const mmX = (x + 0.5) * target.width / info.width, mmY = (y + 0.5) * target.height / info.height;
+        assert.ok(target.markers.some(marker =>
+          mmX >= marker.x - edgeTolerance && mmX <= marker.x + marker.size + edgeTolerance &&
+          mmY >= marker.y - edgeTolerance && mmY <= marker.y + marker.size + edgeTolerance),
+        `White ink at ${mmX}, ${mmY} must be confined to markers and their quiet borders`);
+      }
+    }
+  }
 });
 
 test('photo-fit edits points, simplifies outlines and excludes attached shadows', { timeout: 60000 }, async t => {
