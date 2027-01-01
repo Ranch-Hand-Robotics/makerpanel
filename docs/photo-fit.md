@@ -18,7 +18,7 @@ description: Print a calibration target, trace a photo to SVG, and customize you
   </nav>
   <section id="photo-phase-1" class="photo-fit-panel" role="tabpanel" aria-labelledby="photo-stage-1">
     <h2>Print a calibration target if needed</h2>
-    <p>Enter the object's approximate width and height to print a target with enough room. Already have a target? Select Next; its layout is detected from the markers in your photo.</p>
+    <p>For Letter or A4, enter the object's approximate width and height to print a target with enough room. xTool targets always fill one plate at its exact outer dimensions, with calibration content inset from the edges. Already have a target? Select Next; its layout is detected from the markers in your photo.</p>
     <fieldset id="photo-target">
       <legend>Approximate object size</legend>
       <div class="photo-fit-fields">
@@ -26,7 +26,7 @@ description: Print a calibration target, trace a photo to SVG, and customize you
         <label>Approximate width (mm) <input id="photo-width" type="number" min="20" step="any" value="150"></label>
         <label>Approximate height (mm) <input id="photo-height" type="number" min="20" step="any" value="60"></label>
       </div>
-      <p>The tool adds room for the markers and defaults to landscape, switching to portrait only when it uses fewer sheets, and tiling if needed. A 150 × 60 mm object fits on one landscape Letter or A4 sheet.</p>
+      <p id="photo-target-help">The tool adds room for the markers and defaults to landscape, switching to portrait only when it uses fewer sheets, and tiling if needed. A 150 × 60 mm object fits on one landscape Letter or A4 sheet.</p>
       <p id="photo-target-status" role="status"></p>
     </fieldset>
     <div class="photo-fit-actions photo-fit-stage-actions">
@@ -39,7 +39,7 @@ description: Print a calibration target, trace a photo to SVG, and customize you
   <fieldset>
     <legend>1. Print a calibration target</legend>
     <p id="photo-target-summary"></p>
-    <p>Print Calibration Target downloads an SVG with explicit white and black areas. Download Sparse SVG fills only the black areas, leaving the rest transparent; use it on a white surface. Tiled targets download as a ZIP containing one SVG per sheet. Keep the SVG at its original millimeter size.</p>
+    <p>The standard SVG download has explicit white and black areas. Download Sparse SVG fills only the black areas, leaving the rest transparent; use it on a white surface. Tiled paper targets download as a ZIP containing one SVG per sheet. Keep the SVG at its original millimeter size.</p>
     <div class="photo-fit-actions">
       <button id="photo-download-target" class="button button-dark" type="button" disabled>Download SVG</button>
       <button id="photo-download-sparse" class="button button-dark" type="button" disabled>Download Sparse SVG</button>

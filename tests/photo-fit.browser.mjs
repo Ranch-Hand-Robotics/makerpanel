@@ -132,6 +132,32 @@ test('photo-fit stage actions match in size and styling while retaining disabled
   }
 });
 
+test('calibration plates download directly while paper targets open the joining dialog', { timeout: 60000 }, async t => {
+  const origin = await serveSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.goto(`${origin}${base}photo-fit.html`);
+  await page.waitForFunction(() => window.AR && !document.querySelector('#photo-print').disabled);
+  for (const [paper, dialogOpen, width, height] of [
+    ['letter', true, '279.4mm', '215.9mm'],
+    ['xtool-omni-o1-large', false, '419.1mm', '330.2mm'],
+    ['xtool-omni-o1-mini', false, '330.2mm', '121.92mm'],
+    ['a4', true, '297mm', '210mm'],
+  ]) {
+    await page.locator('#photo-paper').selectOption(paper);
+    const pending = page.waitForEvent('download');
+    await page.locator('#photo-open-target').click();
+    const download = await pending;
+    assert.equal(download.suggestedFilename(), `makerpanel-target-${paper}.svg`);
+    const source = await readFile(await download.path(), 'utf8');
+    assert.ok(source.includes(`width="${width}" height="${height}"`));
+    assert.equal(await page.locator('#photo-target-dialog').evaluate(dialog => dialog.open), dialogOpen, paper);
+    if (dialogOpen) await page.locator('#photo-close-target').click();
+    assert.equal(await page.locator('#photo-next-1').isVisible(), true);
+  }
+});
+
 test('calibration SVG downloads preserve plate dimensions, black-only holes and tiled sheets', { timeout: 60000 }, async t => {
   const origin = await serveSite(t);
   const browser = await chromium.launch();
@@ -181,25 +207,52 @@ test('calibration SVG downloads preserve plate dimensions, black-only holes and 
   }
   assert.ok(transparent > opaque && opaque > 0);
   await page.locator('#photo-close-target').click();
+  await page.locator('#photo-width').fill('2000');
+  await page.locator('#photo-height').fill('0');
   await page.locator('#photo-paper').selectOption({ label: 'xTool Omni O1 Large Plate (13" x 16.5")' });
-  await page.locator('#photo-width').fill('250');
-  await page.locator('#photo-height').fill('200');
+  assert.equal(await page.locator('#photo-width').isDisabled(), true);
+  assert.equal(await page.locator('#photo-height').isDisabled(), true);
+  assert.equal(await page.locator('#photo-width').isVisible(), false);
+  assert.equal(await page.locator('#photo-height').isVisible(), false);
+  assert.equal(await page.locator('#photo-open-target').textContent(), 'Download Calibration Plate');
+  assert.equal(await page.locator('#photo-target-title').textContent(), 'Download Calibration Plate');
+  assert.match(await page.locator('#photo-stage-1').textContent(), /Download Calibration Plate/);
+  assert.match(await page.locator('#photo-target-help').textContent(), /object size does not change/);
   const large = await inspect(await download('#photo-open-target', '.svg'));
   assert.deepEqual([large.width, large.height], ['419.1mm', '330.2mm']);
-  await page.locator('#photo-close-target').click();
+  assert.match(await page.locator('#photo-target-summary').textContent(), /419.1 × 330.2 mm plate/);
   await page.locator('#photo-paper').selectOption({ label: 'xTool Omni O1 Mini Plate (13" x 4.8")' });
-  await page.locator('#photo-width').fill('150');
-  await page.locator('#photo-height').fill('60');
   for (const [selector, sparse] of [['#photo-open-target', false], ['#photo-download-sparse', true]]) {
-    const zip = await JSZip.loadAsync(await download(selector, '.zip'));
-    const sheets = Object.values(zip.files).filter(file => !file.dir);
-    assert.equal(sheets.length, 2);
-    for (const sheet of sheets) {
-      const svg = await inspect(await sheet.async('nodebuffer'));
-      assert.equal(svg.errors, 0);
-      assert.deepEqual([svg.width, svg.height], ['330.2mm', '121.92mm']);
-      if (sparse) assert.ok(svg.fills.every(fill => fill === '#000'));
-    }
+    if (sparse) await page.locator('#photo-target-dialog').evaluate(dialog => dialog.showModal());
+    const svg = await inspect(await download(selector, '.svg'));
+    assert.equal(svg.errors, 0);
+    assert.deepEqual([svg.width, svg.height], ['330.2mm', '121.92mm']);
+    if (sparse) assert.ok(svg.fills.every(fill => fill === '#000'));
+  }
+  const printed = await page.evaluate(() => {
+    window.print = () => {};
+    document.querySelector('#photo-print').click();
+    const sheet = document.querySelector('.photo-fit-print svg');
+    return [sheet.getAttribute('width'), sheet.getAttribute('height')];
+  });
+  assert.deepEqual(printed, ['330.2mm', '121.92mm']);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.locator('#photo-close-target').click();
+  await page.locator('#photo-paper').selectOption('letter');
+  assert.equal(await page.locator('#photo-width').isDisabled(), false);
+  assert.equal(await page.locator('#photo-height').isDisabled(), false);
+  assert.equal(await page.locator('#photo-width').isVisible(), true);
+  assert.equal(await page.locator('#photo-height').isVisible(), true);
+  assert.equal(await page.locator('#photo-open-target').textContent(), 'Print Calibration Target');
+  await page.locator('#photo-width').fill('300');
+  await page.locator('#photo-height').fill('60');
+  const zip = await JSZip.loadAsync(await download('#photo-open-target', '.zip'));
+  const sheets = Object.values(zip.files).filter(file => !file.dir);
+  assert.equal(sheets.length, 2);
+  for (const sheet of sheets) {
+    const svg = await inspect(await sheet.async('nodebuffer'));
+    assert.equal(svg.errors, 0);
+    assert.deepEqual([svg.width, svg.height], ['279.4mm', '215.9mm']);
   }
   await page.locator('#photo-close-target').click();
   await page.locator('#photo-width').fill('0');

@@ -5,6 +5,7 @@ export const papers = {
   'xtool-omni-o1-mini': [121.92, 330.2],
   'xtool-omni-o1-large': [330.2, 419.1],
 };
+export const isPrintPlate = paper => paper.startsWith('xtool-');
 const margin = 15;
 const guard = 34;
 const tagSize = 24;
@@ -26,7 +27,11 @@ function paperLayout(paper, orientation) {
 }
 
 export function makeBoard(paper, width, height) {
-  if (!Object.hasOwn(papers, paper) || ![width, height].every(value => Number.isFinite(value) && value >= 20)) {
+  if (!Object.hasOwn(papers, paper)) throw new Error('Choose a supported paper or plate.');
+  if (isPrintPlate(paper)) {
+    return boardForLayout(paper, { ...paperLayout(paper, 'landscape'), cols: 1, rows: 1 });
+  }
+  if (![width, height].every(value => Number.isFinite(value) && value >= 20)) {
     throw new Error('Enter an object width and height of at least 20 mm.');
   }
   const layouts = ['landscape', 'portrait'].map(orientation => {

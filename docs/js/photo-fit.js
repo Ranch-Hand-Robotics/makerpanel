@@ -1,4 +1,4 @@
-import { bounds, centeredOutline, detectBoard, dictionaryName, makeBoard, nearestOutlineEdge, rectify, simplifyOutline, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
+import { bounds, centeredOutline, detectBoard, dictionaryName, isPrintPlate, makeBoard, nearestOutlineEdge, rectify, simplifyOutline, TargetNotFoundError, trace, validOutline } from './photo-fit-geometry.mjs';
 import { createPhotoProject, photoProjectKey } from './photo-fit-project.mjs';
 
 const $ = id => document.getElementById(`photo-${id}`);
@@ -56,6 +56,15 @@ function updateDesign() {
 }
 
 function updateTarget() {
+  const plate = isPrintPlate($('paper').value);
+  $('width').disabled = $('height').disabled = plate;
+  $('width').closest('label').hidden = $('height').closest('label').hidden = plate;
+  const action = plate ? 'Download Calibration Plate' : 'Print Calibration Target';
+  $('open-target').textContent = $('target-title').textContent = action;
+  $('stage-1').querySelector('strong').textContent = `1. ${action}`;
+  $('target-help').textContent = plate
+    ? 'The target fills one plate at its exact outer dimensions. Markers and the usable scan area are inset from the edges; object size does not change the target.'
+    : 'The tool adds room for the markers and defaults to landscape, switching to portrait only when it uses fewer sheets, and tiling if needed. A 150 × 60 mm object fits on one landscape Letter or A4 sheet.';
   try {
     board = makeBoard($('paper').value, number('width'), number('height'));
     $('target-status').textContent = `${board.cols * board.rows} sheet(s), ${board.cols} across by ${board.rows} down, ${board.orientation}. ` +
@@ -64,7 +73,9 @@ function updateTarget() {
     board = undefined;
     $('target-status').textContent = error.message;
   }
-  $('target-summary').textContent = `${number('width')} × ${number('height')} mm object. ${$('target-status').textContent}`;
+  $('target-summary').textContent = (plate && board
+    ? `${board.pageWidth} × ${board.pageHeight} mm plate. `
+    : `${number('width')} × ${number('height')} mm object. `) + $('target-status').textContent;
   $('print').disabled = !board;
   $('download-target').disabled = $('download-sparse').disabled = !board;
 }
@@ -74,8 +85,9 @@ function targetSheets(sparse = false, printing = false) {
   const sheets = [];
   const { margin: m, tileWidth: w, tileHeight: h, pageWidth, pageHeight } = board;
   for (const tile of board.tiles) {
-    // Leave 1 mm at the far page edges to avoid blank pages from print-engine rounding.
-    const width = pageWidth - (printing ? 1 : 0), height = pageHeight - (printing ? 1 : 0);
+    // Paper prints leave 1 mm for print-engine rounding; plates retain their absolute dimensions.
+    const width = pageWidth - (printing && !isPrintPlate(board.paper) ? 1 : 0);
+    const height = pageHeight - (printing && !isPrintPlate(board.paper) ? 1 : 0);
     const sheet = svg('svg', {
       class: 'photo-fit-sheet', width: `${width}mm`, height: `${height}mm`,
       viewBox: `0 0 ${width} ${height}`,
@@ -88,7 +100,10 @@ function targetSheets(sparse = false, printing = false) {
       svg('text', { x, y, fill: '#000', 'font-family': 'sans-serif', 'font-size': 2.8, ...attributes }, sheet).textContent = value;
     };
     const label = `MakerPanel ${board.paper.toUpperCase()} ${board.orientation} | sheet ${tile.col+1}/${board.cols} across, ${tile.row+1}/${board.rows} down`;
-    text(m, 7, `${label} | ${number('width')} x ${number('height')} mm object | Print at 100%`);
+    const size = isPrintPlate(board.paper)
+      ? `${pageWidth} x ${pageHeight} mm plate`
+      : `${number('width')} x ${number('height')} mm object`;
+    text(m, 7, `${label} | ${size} | Print at 100%`);
     text(m, m+h+8, 'Match corner ticks. Trim only dashed internal left/top edges.');
     for (const y of [m, m+h]) for (const x of [m, m+w]) {
       line(x + (x === m ? -5 : 2), y, x + (x === m ? -1 : 6), y);
@@ -487,7 +502,7 @@ window.addEventListener('message', event => {
   frame.style.height = `${Math.ceil(height) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)}px`;
 });
 $('open-target').addEventListener('click', () => {
-  $('target-dialog').showModal();
+  if (!isPrintPlate($('paper').value)) $('target-dialog').showModal();
   downloadTarget();
 });
 $('close-target').addEventListener('click', () => $('target-dialog').close());

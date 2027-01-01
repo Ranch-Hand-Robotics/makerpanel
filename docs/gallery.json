@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-21T03:45:47Z",
+  "updated_at": "2026-12-31T23:21:43Z",
   "panels": [
     {
       "slug": "articulated_monitor_panel",
@@ -40,10 +40,7 @@
         "brace",
         "brace_2d"
       ],
-      "scadAssets": [
-        "monitor.brace_2d.svg"
-      ],
-      "updated_at": "2026-12-18T06:53:14Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     },
     {
       "slug": "fixed_monitor_panel",
@@ -342,11 +339,7 @@
         "makerpanel",
         "rail_panel_2d"
       ],
-      "scadAssets": [
-        "Default.RailPanel.rail_panel_2d.svg",
-        "RailPanel.rail_panel_2d.svg"
-      ],
-      "updated_at": "2026-12-20T23:43:04Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     },
     {
       "slug": "makerstack_control_box",
@@ -513,14 +506,7 @@
         "outer",
         "inner"
       ],
-      "scadAssets": [
-        "Cyberdeck_-_Antenna.PowerPanel.panel_2d.svg",
-        "Cyberdeck_-_IEC_C14.PowerPanel.panel_2d.svg",
-        "Cyberdeck_-_powerCON.PowerPanel.panel_2d.svg",
-        "Cyberdeck_-_Powerpole.PowerPanel.panel_2d.svg",
-        "PowerPanel.panel_2d.svg"
-      ],
-      "updated_at": "2026-12-14T06:04:54Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     },
     {
       "slug": "prime79_panel",
@@ -688,10 +674,7 @@
         "makerpanel",
         "panel_2d"
       ],
-      "scadAssets": [
-        "StudCompatiblePanel.panel_2d.svg"
-      ],
-      "updated_at": "2026-12-14T06:04:54Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     },
     {
       "slug": "switch_panel",
@@ -728,10 +711,7 @@
         "makerpanel",
         "panel_2d"
       ],
-      "scadAssets": [
-        "switch_panel.panel_2d.svg"
-      ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     },
     {
       "slug": "trackball_panel",
@@ -770,11 +750,7 @@
         "assembly",
         "footprint"
       ],
-      "scadAssets": [
-        "trackball_panel.footprint.svg",
-        "trackball_panel.panel_2d.svg"
-      ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     },
     {
       "slug": "vent_panel",
@@ -805,10 +781,7 @@
         "makerpanel",
         "panel_2d"
       ],
-      "scadAssets": [
-        "VentPanel.panel_2d.svg"
-      ],
-      "updated_at": "2026-12-07T00:51:10Z"
+      "updated_at": "2026-12-31T23:21:43Z"
     }
   ]
 }
